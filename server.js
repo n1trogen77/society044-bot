@@ -88,21 +88,33 @@ app.post('/api/login', (req, res) => {
 });
 
 app.post('/api/logout', requireAuth, (req, res) => {
-  const token = req.cookies[SESSION_COOKIE] || req.headers['x-token'];
+  const authHeader = req.headers['authorization'];
+  const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  const token = bearerToken || req.cookies[SESSION_COOKIE] || req.headers['x-token'];
   auth.logout(token);
   res.clearCookie(SESSION_COOKIE);
   res.json({ ok: true });
 });
 
 app.get('/api/me', requireAuth, (req, res) => {
-  const poSession = poBridge.getStoredSession(req.user.user_id);
-  res.json({
-    userId: req.user.user_id,
-    email: req.user.email,
-    isAdmin: !!req.user.is_admin,
-    poConnected: !!poSession,
-    poIsDemo: poSession?.is_demo,
-  });
+  try {
+    const poSession = poBridge.getStoredSession(req.user.user_id);
+    res.json({
+      userId: req.user.user_id,
+      email: req.user.email,
+      isAdmin: !!req.user.is_admin,
+      poConnected: !!poSession,
+      poIsDemo: poSession?.is_demo,
+    });
+  } catch (err) {
+    console.error('GET /api/me error:', err.message);
+    res.json({
+      userId: req.user.user_id,
+      email: req.user.email,
+      isAdmin: !!req.user.is_admin,
+      poConnected: false,
+    });
+  }
 });
 
 // ── Invite Codes (admin) ─────────────────────────────────
