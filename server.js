@@ -158,6 +158,33 @@ app.get('/api/codes/validate/:code', async (req, res) => {
   }
 });
 
+// ── PO Manual SSID ───────────────────────────────────────
+
+app.post('/api/po/manual-ssid', requireAuth, async (req, res) => {
+  const { ssid, isDemo } = req.body;
+  if (!ssid || ssid.length < 10) {
+    return res.status(400).json({ error: 'invalid_ssid', message: 'SSID is required (min 10 chars)' });
+  }
+
+  try {
+    await query(`
+      INSERT INTO po_sessions (user_id, ssid, is_demo, connected_at, last_active, status)
+      VALUES ($1, $2, $3, NOW(), NOW(), 'active')
+      ON CONFLICT(user_id) DO UPDATE SET
+        ssid = EXCLUDED.ssid,
+        is_demo = EXCLUDED.is_demo,
+        connected_at = NOW(),
+        last_active = NOW(),
+        status = 'active'
+    `, [req.user.user_id, ssid, isDemo !== false]);
+
+    res.json({ ok: true, message: 'SSID saved' });
+  } catch (err) {
+    console.error('Manual SSID error:', err.message);
+    res.status(500).json({ error: 'server_error' });
+  }
+});
+
 // ── PO Bridge Routes ─────────────────────────────────────
 
 app.post('/api/po/start-login', requireAuth, async (req, res) => {
