@@ -25,7 +25,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Auth middleware — attaches req.user if valid session
 function withAuth(req, res, next) {
-  const token = req.cookies[SESSION_COOKIE] || req.headers['x-token'];
+  const authHeader = req.headers['authorization'];
+  const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  const token = bearerToken || req.cookies[SESSION_COOKIE] || req.headers['x-token'];
   const user = auth.validateSession(token);
   req.user = user;
   next();
@@ -66,13 +68,7 @@ app.post('/api/register', (req, res) => {
     return res.status(statusMap[result.error] || 400).json({ error: result.error });
   }
 
-  res.cookie(SESSION_COOKIE, result.token, {
-    httpOnly: true,
-    maxAge: 72 * 3600 * 1000,
-    sameSite: 'lax',
-  });
-
-  res.json({ ok: true, userId: result.userId });
+  res.json({ ok: true, userId: result.userId, token: result.token });
 });
 
 app.post('/api/login', (req, res) => {
@@ -88,13 +84,7 @@ app.post('/api/login', (req, res) => {
     return res.status(401).json({ error: result.error });
   }
 
-  res.cookie(SESSION_COOKIE, result.token, {
-    httpOnly: true,
-    maxAge: 72 * 3600 * 1000,
-    sameSite: 'lax',
-  });
-
-  res.json({ ok: true, userId: result.userId });
+  res.json({ ok: true, userId: result.userId, token: result.token });
 });
 
 app.post('/api/logout', requireAuth, (req, res) => {

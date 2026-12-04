@@ -503,8 +503,16 @@ body {
 const API = '';
 let wsConnection = null;
 
-// All fetch calls must include credentials for cookie auth
-const apiFetch = (url, opts = {}) => fetch(url, { credentials: 'include', ...opts });
+function getToken() { return localStorage.getItem('s044_token'); }
+function setToken(t) { localStorage.setItem('s044_token', t); }
+function clearToken() { localStorage.removeItem('s044_token'); }
+
+function apiFetch(url, opts = {}) {
+  const token = getToken();
+  const headers = { ...(opts.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  return fetch(url, { ...opts, headers });
+}
 
 // ── Tab Switching ───────────────────────────────
 document.querySelectorAll('.tab').forEach(tab => {
@@ -535,6 +543,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
+    setToken(data.token);
     loadDashboard();
   } catch (err) {
     errEl.textContent = errorMsg(err.message);
@@ -560,6 +569,7 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
+    setToken(data.token);
     loadDashboard();
   } catch (err) {
     errEl.textContent = errorMsg(err.message);
@@ -569,6 +579,7 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
 
 document.getElementById('logoutBtn').addEventListener('click', async () => {
   await apiFetch(API + '/api/logout', { method: 'POST' });
+  clearToken();
   document.getElementById('dashboard').style.display = 'none';
   document.getElementById('authScreen').style.display = '';
 });
