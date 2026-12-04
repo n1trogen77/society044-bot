@@ -581,7 +581,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   await apiFetch(API + '/api/logout', { method: 'POST' });
   clearToken();
   document.getElementById('dashboard').style.display = 'none';
-  document.getElementById('authScreen').style.display = '';
+  document.getElementById('authScreen').style.display = 'flex';
 });
 
 // ── Dashboard Load ──────────────────────────────
@@ -592,7 +592,7 @@ async function loadDashboard() {
     const me = await res.json();
 
     document.getElementById('authScreen').style.display = 'none';
-    document.getElementById('dashboard').style.display = '';
+    document.getElementById('dashboard').style.display = 'block';
     document.getElementById('userEmail').textContent = me.email;
 
     // PO connection status
