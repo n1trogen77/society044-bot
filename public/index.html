@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Society 044 — Trading Bot</title>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #12121a;
+  --bg3: #1a1a26;
+  --border: #2a2a3a;
+  --text: #e0e0e8;
+  --text2: #8888a0;
+  --accent: #00e676;
+  --accent-dim: rgba(0,230,118,0.15);
+  --red: #ff4444;
+  --red-dim: rgba(255,68,68,0.15);
+  --radius: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ── Auth Screen ────────────────────────────── */
+.auth-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.auth-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.auth-logo h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.auth-logo span {
+  color: var(--accent);
+}
+
+.auth-logo p {
+  color: var(--text2);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text2);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  font-size: 14px;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+  border-color: var(--accent);
+}
+
+.btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.error-msg {
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 12px;
+  text-align: center;
+  display: none;
+}
+
+.error-msg.show {
+  display: block;
+}
+
+/* ── Dashboard ──────────────────────────────── */
+.dashboard {
+  display: none;
+  min-height: 100vh;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+}
+
+.top-bar .logo {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.top-bar .logo span { color: var(--accent); }
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  color: var(--text2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-sm:hover {
+  border-color: var(--text2);
+  color: var(--text);
+}
+
+.content {
+  padding: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* ── Status Cards ───────────────────────────── */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.status-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.status-card .label {
+  font-size: 11px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.status-card .value {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.status-card .value.green { color: var(--accent); }
+.status-card .value.red { color: var(--red); }
+
+/* ── PO Connection ──────────────────────────── */
+.po-connect {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.po-connect h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.po-connect p {
+  color: var(--text2);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.po-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.dot.connected { background: var(--accent); }
+
+.po-form {
+  display: grid;
+  gap: 12px;
+}
+
+.po-form input {
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+.po-form input:focus {
+  border-color: var(--accent);
+}
+
+.screenshot-preview {
+  margin-top: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: none;
+}
+
+.screenshot-preview img {
+  width: 100%;
+  display: block;
+}
+
+/* ── Trade History ──────────────────────────── */
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.trade-list {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.trade-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  gap: 12px;
+}
+
+.trade-row:last-child { border-bottom: none; }
+
+.trade-asset { font-weight: 600; flex: 1; }
+
+.trade-dir {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.trade-dir.call { background: var(--accent-dim); color: var(--accent); }
+.trade-dir.put { background: var(--red-dim); color: var(--red); }
+
+.trade-pnl { font-weight: 600; min-width: 70px; text-align: right; }
+.trade-pnl.win { color: var(--accent); }
+.trade-pnl.loss { color: var(--red); }
+
+.empty-state {
+  padding: 40px;
+  text-align: center;
+  color: var(--text2);
+  font-size: 14px;
+}
+
+/* ── Loading ────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Mobile ─────────────────────────────────── */
+@media (max-width: 600px) {
+  .auth-card { padding: 24px; }
+  .content { padding: 12px; }
+  .status-grid { grid-template-columns: 1fr 1fr; }
+  .trade-row { font-size: 12px; padding: 10px 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div class="auth-container" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>SOCIETY <span>044</span></h1>
+      <p>Trading Bot Platform</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Вход</button>
+      <button class="tab" data-tab="register">Регистрация</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" name="password" required autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary" type="submit">Войти</button>
+      <div class="error-msg" id="loginError"></div>
+    </form>
+
+    <!-- Register Form -->
+    <form id="registerForm" style="display:none">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" name="password" required minlength="6" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label>Инвайт-код</label>
+        <input type="text" name="inviteCode" required placeholder="S044-XXXX-XXXX" autocomplete="off">
+      </div>
+      <button class="btn btn-primary" type="submit">Создать аккаунт</button>
+      <div class="error-msg" id="registerError"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div class="dashboard" id="dashboard">
+  <div class="top-bar">
+    <div class="logo">SOCIETY <span>044</span></div>
+    <div class="user-info">
+      <span id="userEmail"></span>
+      <button class="btn-sm" id="logoutBtn">Выход</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Status Cards -->
+    <div class="status-grid">
+      <div class="status-card">
+        <div class="label">Баланс</div>
+        <div class="value green" id="balanceValue">—</div>
+      </div>
+      <div class="status-card">
+        <div class="label">Сделки</div>
+        <div class="value" id="tradesCount">0</div>
+      </div>
+      <div class="status-card">
+        <div class="label">Winrate</div>
+        <div class="value" id="winrateValue">—</div>
+      </div>
+      <div class="status-card">
+        <div class="label">PnL</div>
+        <div class="value" id="pnlValue">$0</div>
+      </div>
+    </div>
+
+    <!-- PO Connection -->
+    <div class="po-connect" id="poConnect">
+      <h3>Подключение Pocket Option</h3>
+      <div class="po-status">
+        <div class="dot" id="poDot"></div>
+        <span id="poStatusText">Не подключен</span>
+      </div>
+
+      <div id="poLoginSection">
+        <p>Введите данные от аккаунта PO. Сервер безопасно авторизуется и получит токен для торговли.</p>
+        <div class="po-form">
+          <input type="email" id="poEmail" placeholder="Email от PO">
+          <input type="password" id="poPassword" placeholder="Пароль от PO">
+          <button class="btn btn-primary" id="poConnectBtn">Подключить</button>
+        </div>
+        <div class="error-msg" id="poError"></div>
+        <div class="screenshot-preview" id="screenshotPreview">
+          <img id="screenshotImg">
+        </div>
+      </div>
+
+      <div id="poConnectedSection" style="display:none">
+        <p style="color: var(--accent);">✓ Аккаунт подключен. Бот готов к торговле.</p>
+        <button class="btn-sm" id="poDisconnectBtn" style="margin-top: 12px;">Отключить</button>
+      </div>
+    </div>
+
+    <!-- Trade History -->
+    <h3 class="section-title">История сделок</h3>
+    <div class="trade-list" id="tradeList">
+      <div class="empty-state">Нет сделок</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let wsConnection = null;
+
+// ── Tab Switching ───────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const target = tab.dataset.tab;
+    document.getElementById('loginForm').style.display = target === 'login' ? '' : 'none';
+    document.getElementById('registerForm').style.display = target === 'register' ? '' : 'none';
+  });
+});
+
+// ── Auth ────────────────────────────────────────
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const errEl = document.getElementById('loginError');
+  errEl.classList.remove('show');
+
+  try {
+    const res = await fetch(API + '/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: fd.get('email'),
+        password: fd.get('password'),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    loadDashboard();
+  } catch (err) {
+    errEl.textContent = errorMsg(err.message);
+    errEl.classList.add('show');
+  }
+});
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const errEl = document.getElementById('registerError');
+  errEl.classList.remove('show');
+
+  try {
+    const res = await fetch(API + '/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: fd.get('email'),
+        password: fd.get('password'),
+        inviteCode: fd.get('inviteCode'),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    loadDashboard();
+  } catch (err) {
+    errEl.textContent = errorMsg(err.message);
+    errEl.classList.add('show');
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch(API + '/api/logout', { method: 'POST' });
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('authScreen').style.display = '';
+});
+
+// ── Dashboard Load ──────────────────────────────
+async function loadDashboard() {
+  try {
+    const res = await fetch(API + '/api/me');
+    if (!res.ok) return;
+    const me = await res.json();
+
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display = '';
+    document.getElementById('userEmail').textContent = me.email;
+
+    // PO connection status
+    if (me.poConnected) {
+      showPoConnected();
+    }
+
+    // Load stats
+    loadStats();
+    loadTrades();
+
+  } catch (e) {
+    // Not logged in
+  }
+}
+
+async function loadStats() {
+  try {
+    const res = await fetch(API + '/api/trade/stats');
+    const s = await res.json();
+    document.getElementById('tradesCount').textContent = s.total || 0;
+    if (s.total > 0) {
+      const wr = ((s.wins / s.total) * 100).toFixed(1);
+      document.getElementById('winrateValue').textContent = wr + '%';
+      document.getElementById('winrateValue').className = 'value ' + (parseFloat(wr) >= 50 ? 'green' : 'red');
+    }
+    const pnl = s.totalPnl || 0;
+    document.getElementById('pnlValue').textContent = (pnl >= 0 ? '+' : '') + '$' + pnl.toFixed(2);
+    document.getElementById('pnlValue').className = 'value ' + (pnl >= 0 ? 'green' : 'red');
+  } catch (e) {}
+}
+
+async function loadTrades() {
+  try {
+    const res = await fetch(API + '/api/trade/history?limit=20');
+    const { trades } = await res.json();
+    const list = document.getElementById('tradeList');
+
+    if (!trades || trades.length === 0) {
+      list.innerHTML = '<div class="empty-state">Нет сделок</div>';
+      return;
+    }
+
+    list.innerHTML = trades.map(t => `
+      <div class="trade-row">
+        <span class="trade-asset">${t.asset}</span>
+        <span class="trade-dir ${t.direction}">${t.direction.toUpperCase()}</span>
+        <span>$${t.amount}</span>
+        <span class="trade-pnl ${t.result || ''}">${
+          t.pnl != null ? (t.pnl >= 0 ? '+' : '') + '$' + t.pnl.toFixed(2) : '—'
+        }</span>
+      </div>
+    `).join('');
+  } catch (e) {}
+}
+
+// ── PO Connection ───────────────────────────────
+document.getElementById('poConnectBtn').addEventListener('click', async () => {
+  const email = document.getElementById('poEmail').value;
+  const password = document.getElementById('poPassword').value;
+  const errEl = document.getElementById('poError');
+  const btn = document.getElementById('poConnectBtn');
+
+  if (!email || !password) {
+    errEl.textContent = 'Введите email и пароль от PO';
+    errEl.classList.add('show');
+    return;
+  }
+
+  errEl.classList.remove('show');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Подключение...';
+
+  try {
+    // Step 1: Start Puppeteer login
+    let res = await fetch(API + '/api/po/start-login', { method: 'POST' });
+    let data = await res.json();
+    if (!data.ok) throw new Error(data.message || 'Failed to start');
+
+    // Show screenshot
+    if (data.screenshot) showScreenshot(data.screenshot);
+
+    // Step 2: Submit credentials
+    btn.innerHTML = '<span class="spinner"></span> Авторизация...';
+    res = await fetch(API + '/api/po/submit-credentials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    data = await res.json();
+
+    if (data.screenshot) showScreenshot(data.screenshot);
+
+    if (data.error === 'captcha_needed') {
+      errEl.textContent = 'Требуется капча. Попробуйте позже или используйте другой IP.';
+      errEl.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'Подключить';
+      return;
+    }
+
+    if (!data.ok && data.error !== 'captcha_needed') {
+      throw new Error(data.message || data.error);
+    }
+
+    // Step 3: Extract SSID
+    btn.innerHTML = '<span class="spinner"></span> Извлечение токена...';
+    res = await fetch(API + '/api/po/extract-ssid', { method: 'POST' });
+    data = await res.json();
+
+    if (!data.ok) throw new Error(data.message || 'Could not extract SSID');
+
+    showPoConnected();
+    loadStats();
+
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Подключить';
+  }
+});
+
+document.getElementById('poDisconnectBtn')?.addEventListener('click', async () => {
+  await fetch(API + '/api/po/disconnect', { method: 'POST' });
+  showPoDisconnected();
+});
+
+function showPoConnected() {
+  document.getElementById('poDot').classList.add('connected');
+  document.getElementById('poStatusText').textContent = 'Подключен';
+  document.getElementById('poLoginSection').style.display = 'none';
+  document.getElementById('poConnectedSection').style.display = '';
+}
+
+function showPoDisconnected() {
+  document.getElementById('poDot').classList.remove('connected');
+  document.getElementById('poStatusText').textContent = 'Не подключен';
+  document.getElementById('poLoginSection').style.display = '';
+  document.getElementById('poConnectedSection').style.display = 'none';
+}
+
+function showScreenshot(base64) {
+  const preview = document.getElementById('screenshotPreview');
+  document.getElementById('screenshotImg').src = 'data:image/jpeg;base64,' + base64;
+  preview.style.display = '';
+}
+
+// ── Helpers ─────────────────────────────────────
+function errorMsg(code) {
+  const map = {
+    invalid_credentials: 'Неверный email или пароль',
+    email_taken: 'Email уже зарегистрирован',
+    invalid_code: 'Недействительный инвайт-код',
+    missing_fields: 'Заполните все поля',
+    password_too_short: 'Пароль минимум 6 символов',
+  };
+  return map[code] || code;
+}
+
+// ── Init ────────────────────────────────────────
+loadDashboard();
+</script>
+</body>
+</html>
