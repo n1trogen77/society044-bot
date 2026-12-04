@@ -503,6 +503,9 @@ body {
 const API = '';
 let wsConnection = null;
 
+// All fetch calls must include credentials for cookie auth
+const apiFetch = (url, opts = {}) => fetch(url, { credentials: 'include', ...opts });
+
 // ── Tab Switching ───────────────────────────────
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -522,7 +525,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   errEl.classList.remove('show');
 
   try {
-    const res = await fetch(API + '/api/login', {
+    const res = await apiFetch(API + '/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -546,7 +549,7 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
   errEl.classList.remove('show');
 
   try {
-    const res = await fetch(API + '/api/register', {
+    const res = await apiFetch(API + '/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -565,7 +568,7 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
 });
 
 document.getElementById('logoutBtn').addEventListener('click', async () => {
-  await fetch(API + '/api/logout', { method: 'POST' });
+  await apiFetch(API + '/api/logout', { method: 'POST' });
   document.getElementById('dashboard').style.display = 'none';
   document.getElementById('authScreen').style.display = '';
 });
@@ -573,7 +576,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
 // ── Dashboard Load ──────────────────────────────
 async function loadDashboard() {
   try {
-    const res = await fetch(API + '/api/me');
+    const res = await apiFetch(API + '/api/me');
     if (!res.ok) return;
     const me = await res.json();
 
@@ -597,7 +600,7 @@ async function loadDashboard() {
 
 async function loadStats() {
   try {
-    const res = await fetch(API + '/api/trade/stats');
+    const res = await apiFetch(API + '/api/trade/stats');
     const s = await res.json();
     document.getElementById('tradesCount').textContent = s.total || 0;
     if (s.total > 0) {
@@ -613,7 +616,7 @@ async function loadStats() {
 
 async function loadTrades() {
   try {
-    const res = await fetch(API + '/api/trade/history?limit=20');
+    const res = await apiFetch(API + '/api/trade/history?limit=20');
     const { trades } = await res.json();
     const list = document.getElementById('tradeList');
 
@@ -654,7 +657,7 @@ document.getElementById('poConnectBtn').addEventListener('click', async () => {
 
   try {
     // Step 1: Start Puppeteer login
-    let res = await fetch(API + '/api/po/start-login', { method: 'POST' });
+    let res = await apiFetch(API + '/api/po/start-login', { method: 'POST' });
     let data = await res.json();
     if (!data.ok) throw new Error(data.message || 'Failed to start');
 
@@ -663,7 +666,7 @@ document.getElementById('poConnectBtn').addEventListener('click', async () => {
 
     // Step 2: Submit credentials
     btn.innerHTML = '<span class="spinner"></span> Авторизация...';
-    res = await fetch(API + '/api/po/submit-credentials', {
+    res = await apiFetch(API + '/api/po/submit-credentials', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -686,7 +689,7 @@ document.getElementById('poConnectBtn').addEventListener('click', async () => {
 
     // Step 3: Extract SSID
     btn.innerHTML = '<span class="spinner"></span> Извлечение токена...';
-    res = await fetch(API + '/api/po/extract-ssid', { method: 'POST' });
+    res = await apiFetch(API + '/api/po/extract-ssid', { method: 'POST' });
     data = await res.json();
 
     if (!data.ok) throw new Error(data.message || 'Could not extract SSID');
@@ -704,7 +707,7 @@ document.getElementById('poConnectBtn').addEventListener('click', async () => {
 });
 
 document.getElementById('poDisconnectBtn')?.addEventListener('click', async () => {
-  await fetch(API + '/api/po/disconnect', { method: 'POST' });
+  await apiFetch(API + '/api/po/disconnect', { method: 'POST' });
   showPoDisconnected();
 });
 
