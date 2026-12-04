@@ -9,8 +9,6 @@
   "dependencies": {
     "express": "^4.21.0",
     "pg": "^8.13.0",
-    "puppeteer-extra": "^3.3.6",
-    "puppeteer-extra-plugin-stealth": "^2.11.2",
     "puppeteer": "^23.7.0",
     "ws": "^8.18.0",
     "bcryptjs": "^2.4.3",
