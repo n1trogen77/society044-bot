@@ -5,7 +5,7 @@ const { WebSocketServer } = require('ws');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 
-const { getDb } = require('./lib/db');
+const { initDb, query, getOne, getAll } = require('./lib/db');
 const auth = require('./lib/auth');
 const codes = require('./lib/codes');
 const poBridge = require('./lib/po-bridge');
@@ -24,12 +24,11 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Auth middleware — attaches req.user if valid session
-function withAuth(req, res, next) {
+async function withAuth(req, res, next) {
   const authHeader = req.headers['authorization'];
   const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   const token = bearerToken || req.cookies[SESSION_COOKIE] || req.headers['x-token'];
-  const user = auth.validateSession(token);
-  req.user = user;
+  req.user = await auth.validateSession(token);
   next();
 }
 
@@ -50,7 +49,7 @@ function requireAdmin(req, res, next) {
 
 // ── Auth Routes ──────────────────────────────────────────
 
-app.post('/api/register', (req, res) => {
+app.post('/api/register', async (req, res) => {
   const { email, password, inviteCode } = req.body;
 
   if (!email || !password || !inviteCode) {
@@ -61,44 +60,54 @@ app.post('/api/register', (req, res) => {
     return res.status(400).json({ error: 'password_too_short' });
   }
 
-  const result = auth.register(email, password, inviteCode);
+  try {
+    const result = await auth.register(email, password, inviteCode);
 
-  if (!result.ok) {
-    const statusMap = { invalid_code: 400, email_taken: 409 };
-    return res.status(statusMap[result.error] || 400).json({ error: result.error });
+    if (!result.ok) {
+      const statusMap = { invalid_code: 400, email_taken: 409 };
+      return res.status(statusMap[result.error] || 400).json({ error: result.error });
+    }
+
+    res.json({ ok: true, userId: result.userId, token: result.token });
+  } catch (err) {
+    console.error('Register error:', err.message);
+    res.status(500).json({ error: 'server_error' });
   }
-
-  res.json({ ok: true, userId: result.userId, token: result.token });
 });
 
-app.post('/api/login', (req, res) => {
+app.post('/api/login', async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
     return res.status(400).json({ error: 'missing_fields' });
   }
 
-  const result = auth.login(email, password);
+  try {
+    const result = await auth.login(email, password);
 
-  if (!result.ok) {
-    return res.status(401).json({ error: result.error });
+    if (!result.ok) {
+      return res.status(401).json({ error: result.error });
+    }
+
+    res.json({ ok: true, userId: result.userId, token: result.token });
+  } catch (err) {
+    console.error('Login error:', err.message);
+    res.status(500).json({ error: 'server_error' });
   }
-
-  res.json({ ok: true, userId: result.userId, token: result.token });
 });
 
-app.post('/api/logout', requireAuth, (req, res) => {
+app.post('/api/logout', requireAuth, async (req, res) => {
   const authHeader = req.headers['authorization'];
   const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   const token = bearerToken || req.cookies[SESSION_COOKIE] || req.headers['x-token'];
-  auth.logout(token);
+  await auth.logout(token);
   res.clearCookie(SESSION_COOKIE);
   res.json({ ok: true });
 });
 
-app.get('/api/me', requireAuth, (req, res) => {
+app.get('/api/me', requireAuth, async (req, res) => {
   try {
-    const poSession = poBridge.getStoredSession(req.user.user_id);
+    const poSession = await poBridge.getStoredSession(req.user.user_id);
     res.json({
       userId: req.user.user_id,
       email: req.user.email,
@@ -119,20 +128,34 @@ app.get('/api/me', requireAuth, (req, res) => {
 
 // ── Invite Codes (admin) ─────────────────────────────────
 
-app.post('/api/codes/generate', requireAdmin, (req, res) => {
-  const count = Math.min(req.body.count || 1, 50);
-  const newCodes = codes.generateCodes(count);
-  res.json({ ok: true, codes: newCodes });
+app.post('/api/codes/generate', requireAdmin, async (req, res) => {
+  try {
+    const count = Math.min(req.body.count || 1, 50);
+    const newCodes = await codes.generateCodes(count);
+    res.json({ ok: true, codes: newCodes });
+  } catch (err) {
+    console.error('Code generation error:', err.message);
+    res.status(500).json({ error: 'server_error' });
+  }
 });
 
-app.get('/api/codes', requireAdmin, (req, res) => {
-  const allCodes = codes.listCodes();
-  res.json({ codes: allCodes });
+app.get('/api/codes', requireAdmin, async (req, res) => {
+  try {
+    const allCodes = await codes.listCodes();
+    res.json({ codes: allCodes });
+  } catch (err) {
+    console.error('List codes error:', err.message);
+    res.status(500).json({ error: 'server_error' });
+  }
 });
 
-app.get('/api/codes/validate/:code', (req, res) => {
-  const valid = codes.validateCode(req.params.code);
-  res.json({ valid });
+app.get('/api/codes/validate/:code', async (req, res) => {
+  try {
+    const valid = await codes.validateCode(req.params.code);
+    res.json({ valid });
+  } catch (err) {
+    res.status(500).json({ error: 'server_error' });
+  }
 });
 
 // ── PO Bridge Routes ─────────────────────────────────────
@@ -169,24 +192,29 @@ app.post('/api/po/extract-ssid', requireAuth, async (req, res) => {
   }
 });
 
-app.get('/api/po/status', requireAuth, (req, res) => {
-  const session = poBridge.getStoredSession(req.user.user_id);
-  if (!session) {
-    return res.json({ connected: false });
+app.get('/api/po/status', requireAuth, async (req, res) => {
+  try {
+    const session = await poBridge.getStoredSession(req.user.user_id);
+    if (!session) {
+      return res.json({ connected: false });
+    }
+    res.json({
+      connected: true,
+      isDemo: !!session.is_demo,
+      lastActive: session.last_active,
+      status: session.status,
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'server_error' });
   }
-  res.json({
-    connected: true,
-    isDemo: !!session.is_demo,
-    lastActive: session.last_active,
-    status: session.status,
-  });
 });
 
 app.post('/api/po/disconnect', requireAuth, async (req, res) => {
   await poBridge.closeBridge(req.user.user_id);
-  const db = getDb();
-  db.prepare('UPDATE po_sessions SET status = "disconnected" WHERE user_id = ?')
-    .run(req.user.user_id);
+  await query(
+    "UPDATE po_sessions SET status = 'disconnected' WHERE user_id = $1",
+    [req.user.user_id]
+  );
   res.json({ ok: true });
 });
 
@@ -210,42 +238,46 @@ app.post('/api/trade/open', requireAuth, async (req, res) => {
   }
 });
 
-app.get('/api/trade/history', requireAuth, (req, res) => {
-  const db = getDb();
-  const limit = Math.min(parseInt(req.query.limit) || 50, 200);
-  const trades = db.prepare(`
-    SELECT * FROM trades
-    WHERE user_id = ?
-    ORDER BY opened_at DESC
-    LIMIT ?
-  `).all(req.user.user_id, limit);
-  res.json({ trades });
+app.get('/api/trade/history', requireAuth, async (req, res) => {
+  try {
+    const limit = Math.min(parseInt(req.query.limit) || 50, 200);
+    const trades = await getAll(
+      'SELECT * FROM trades WHERE user_id = $1 ORDER BY opened_at DESC LIMIT $2',
+      [req.user.user_id, limit]
+    );
+    res.json({ trades });
+  } catch (err) {
+    res.status(500).json({ error: 'server_error' });
+  }
 });
 
-app.get('/api/trade/stats', requireAuth, (req, res) => {
-  const db = getDb();
-  const stats = db.prepare(`
-    SELECT
-      COUNT(*) as total,
-      SUM(CASE WHEN result = 'win' THEN 1 ELSE 0 END) as wins,
-      SUM(CASE WHEN result = 'loss' THEN 1 ELSE 0 END) as losses,
-      SUM(CASE WHEN result = 'tie' THEN 1 ELSE 0 END) as ties,
-      COALESCE(SUM(pnl), 0) as totalPnl
-    FROM trades
-    WHERE user_id = ?
-  `).get(req.user.user_id);
-  res.json(stats);
+app.get('/api/trade/stats', requireAuth, async (req, res) => {
+  try {
+    const stats = await getOne(`
+      SELECT
+        COUNT(*) as total,
+        SUM(CASE WHEN result = 'win' THEN 1 ELSE 0 END) as wins,
+        SUM(CASE WHEN result = 'loss' THEN 1 ELSE 0 END) as losses,
+        SUM(CASE WHEN result = 'tie' THEN 1 ELSE 0 END) as ties,
+        COALESCE(SUM(pnl), 0) as "totalPnl"
+      FROM trades
+      WHERE user_id = $1
+    `, [req.user.user_id]);
+    res.json(stats);
+  } catch (err) {
+    res.status(500).json({ error: 'server_error' });
+  }
 });
 
 // ── WebSocket (live trading feed) ────────────────────────
 
 const wss = new WebSocketServer({ server, path: '/ws' });
 
-wss.on('connection', (ws, req) => {
+wss.on('connection', async (ws, req) => {
   // Extract token from query string
   const url = new URL(req.url, `http://${req.headers.host}`);
   const token = url.searchParams.get('token');
-  const user = auth.validateSession(token);
+  const user = await auth.validateSession(token);
 
   if (!user) {
     ws.send(JSON.stringify({ type: 'error', error: 'unauthorized' }));
@@ -287,14 +319,16 @@ app.get('*', (req, res) => {
 });
 
 // ── Startup ──────────────────────────────────────────────
-getDb(); // Init database
+(async () => {
+  await initDb();
 
-// Cleanup expired sessions every hour
-setInterval(() => auth.cleanupExpiredSessions(), 3600 * 1000);
+  // Cleanup expired sessions every hour
+  setInterval(() => auth.cleanupExpiredSessions(), 3600 * 1000);
 
-server.listen(PORT, () => {
-  console.log(`Society 044 Bot running on http://localhost:${PORT}`);
-});
+  server.listen(PORT, () => {
+    console.log(`Society 044 Bot running on http://localhost:${PORT}`);
+  });
+})();
 
 // Graceful shutdown
 process.on('SIGINT', async () => {
