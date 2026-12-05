@@ -687,8 +687,15 @@ document.getElementById('poConnectBtn').addEventListener('click', async () => {
     if (data.screenshot) showScreenshot(data.screenshot);
 
     if (data.error === 'captcha_needed') {
-      errEl.textContent = 'Требуется капча. Попробуйте позже или используйте другой IP.';
+      const ci = data.captchaInfo;
+      let msg = 'Требуется капча';
+      if (ci && ci.type !== 'unknown') {
+        msg += ` (${ci.type}${ci.siteKey ? ', key: ' + ci.siteKey.substring(0,12) + '...' : ''})`;
+      }
+      msg += '. Попробуйте позже или используйте другой IP.';
+      errEl.textContent = msg;
       errEl.classList.add('show');
+      console.log('Captcha info:', JSON.stringify(data.captchaInfo));
       btn.disabled = false;
       btn.textContent = 'Подключить';
       return;
