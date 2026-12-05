@@ -688,14 +688,14 @@ document.getElementById('poConnectBtn').addEventListener('click', async () => {
 
     if (data.error === 'captcha_needed') {
       const ci = data.captchaInfo;
-      let msg = 'Требуется капча';
+      const cs = data.captchaStatus || 'unknown';
+      let msg = 'Solver: ' + cs;
       if (ci && ci.type !== 'unknown') {
-        msg += ` (${ci.type}${ci.siteKey ? ', key: ' + ci.siteKey.substring(0,12) + '...' : ''})`;
+        msg += ' | ' + ci.type;
       }
-      msg += '. Попробуйте позже или используйте другой IP.';
       errEl.textContent = msg;
       errEl.classList.add('show');
-      console.log('Captcha info:', JSON.stringify(data.captchaInfo));
+      console.log('Captcha status:', cs, 'Info:', JSON.stringify(data.captchaInfo));
       btn.disabled = false;
       btn.textContent = 'Подключить';
       return;
