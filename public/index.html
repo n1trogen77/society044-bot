@@ -675,8 +675,8 @@ document.getElementById('poConnectBtn').addEventListener('click', async () => {
     // Show screenshot
     if (data.screenshot) showScreenshot(data.screenshot);
 
-    // Step 2: Submit credentials
-    btn.innerHTML = '<span class="spinner"></span> Авторизация...';
+    // Step 2: Submit credentials (may include captcha solving — takes up to 60s)
+    btn.innerHTML = '<span class="spinner"></span> Авторизация (капча ~30с)...';
     res = await apiFetch(API + '/api/po/submit-credentials', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
