@@ -2,6 +2,8 @@ require('dotenv').config();
 const express = require('express');
 const http = require('http');
 const { WebSocketServer } = require('ws');
+const WsClient = require('ws');
+const { HttpsProxyAgent } = require('https-proxy-agent');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 
@@ -343,6 +345,109 @@ wss.on('connection', async (ws, req) => {
 // ── SPA fallback ─────────────────────────────────────────
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// PO WebSocket Proxy
+const poProxy = new WebSocketServer({ server, path: '/po-proxy' });
+
+poProxy.on('connection', async (ws, req) => {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  const token = url.searchParams.get('token');
+  const user = await auth.validateSession(token);
+
+  if (!user) {
+    ws.send(JSON.stringify({ type: 'error', error: 'unauthorized' }));
+    ws.close();
+    return;
+  }
+
+  let poWs = null;
+  let storedSSID = null;
+
+  try {
+    const session = await poBridge.getStoredSession(user.user_id);
+    if (session && session.ssid) storedSSID = session.ssid;
+  } catch (e) {
+    console.error('PO proxy: failed to get stored session', e.message);
+  }
+
+  ws.on('message', (raw) => {
+    try {
+      const msg = JSON.parse(raw.toString());
+      switch (msg.cmd) {
+        case 'connect': {
+          const ssid = storedSSID || msg.ssid;
+          if (!ssid) {
+            ws.send(JSON.stringify({ type: 'status', state: 'error', error: 'No SSID. Connect PO account first.' }));
+            return;
+          }
+          const demo = msg.demo !== undefined ? msg.demo : true;
+          const poUrl = 'wss://api-l.po.market/socket.io/?EIO=4&transport=websocket';
+          try {
+            const wsOpts = {
+              headers: { 'Origin': 'https://po.trade', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+            };
+            // Route through residential proxy to avoid datacenter IP blocks
+            if (process.env.PROXY_URL && process.env.PROXY_USER && process.env.PROXY_PASS) {
+              const proxyUser = process.env.PROXY_COUNTRY
+                ? `${process.env.PROXY_USER}__cr.${process.env.PROXY_COUNTRY}`
+                : process.env.PROXY_USER;
+              const proxyUrl = process.env.PROXY_URL.replace('://', `://${proxyUser}:${process.env.PROXY_PASS}@`);
+              wsOpts.agent = new HttpsProxyAgent(proxyUrl);
+              console.log('[PO WS Proxy] Using residential proxy');
+            }
+            poWs = new WsClient(poUrl, wsOpts);
+          } catch (e) {
+            ws.send(JSON.stringify({ type: 'status', state: 'error', error: e.message }));
+            return;
+          }
+          poWs.on('open', () => {
+            ws.send(JSON.stringify({ type: 'status', state: 'ws_open' }));
+          });
+          poWs.on('message', (data) => {
+            const frame = data.toString();
+            if (frame.startsWith('0{')) { poWs.send('40'); return; }
+            if (frame.startsWith('40')) {
+              ws.send(JSON.stringify({ type: 'status', state: 'auth_ready' }));
+              let sessionToken = ssid, uid = '0', isDemo = demo;
+              if (ssid.startsWith('42')) {
+                try {
+                  const arr = JSON.parse(ssid.replace(/^42/, ''));
+                  if (Array.isArray(arr) && arr[1]) {
+                    sessionToken = arr[1].session || arr[1].sessionToken || ssid;
+                    uid = String(arr[1].uid || 0);
+                    if (arr[1].isDemo !== undefined) isDemo = arr[1].isDemo;
+                  }
+                } catch (e) {}
+              }
+              const demoPath = isDemo ? 'demo-quick-high-low' : 'quick-high-low';
+              poWs.send('42["auth",{"sessionToken":"' + sessionToken + '","uid":"' + uid + '","lang":"en","currentUrl":"cabinet/' + demoPath + '","isChart":1}]');
+              return;
+            }
+            try { ws.send(JSON.stringify({ type: 'msg', data: frame })); } catch (e) {}
+          });
+          poWs.on('close', () => {
+            try { ws.send(JSON.stringify({ type: 'status', state: 'disconnected' })); } catch (e) {}
+            poWs = null;
+          });
+          poWs.on('error', (err) => {
+            try { ws.send(JSON.stringify({ type: 'status', state: 'error', error: err.message })); } catch (e) {}
+          });
+          break;
+        }
+        case 'send':
+          if (poWs && poWs.readyState === WsClient.OPEN) poWs.send(msg.data);
+          break;
+        case 'disconnect':
+          if (poWs) { try { poWs.close(); } catch (e) {} poWs = null; }
+          break;
+      }
+    } catch (e) { console.error('PO proxy message error:', e.message); }
+  });
+
+  ws.on('close', () => {
+    if (poWs) { try { poWs.close(); } catch (e) {} poWs = null; }
+  });
 });
 
 // ── Startup ──────────────────────────────────────────────
