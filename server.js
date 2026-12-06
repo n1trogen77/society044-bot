@@ -351,36 +351,48 @@ app.get('*', (req, res) => {
 const poProxy = new WebSocketServer({ server, path: '/po-proxy' });
 
 poProxy.on('connection', async (ws, req) => {
+  console.log('[PO WS Proxy] Client connected');
+  try {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const token = url.searchParams.get('token');
   const user = await auth.validateSession(token);
 
   if (!user) {
+    console.log('[PO WS Proxy] Unauthorized — invalid token');
     ws.send(JSON.stringify({ type: 'error', error: 'unauthorized' }));
     ws.close();
     return;
   }
+  console.log('[PO WS Proxy] Authenticated user:', user.user_id);
 
   let poWs = null;
   let storedSSID = null;
 
   try {
     const session = await poBridge.getStoredSession(user.user_id);
-    if (session && session.ssid) storedSSID = session.ssid;
+    if (session && session.ssid) {
+      storedSSID = session.ssid;
+      console.log('[PO WS Proxy] Stored SSID found:', storedSSID.substring(0, 8) + '...');
+    } else {
+      console.log('[PO WS Proxy] No stored SSID found');
+    }
   } catch (e) {
-    console.error('PO proxy: failed to get stored session', e.message);
+    console.error('[PO WS Proxy] Failed to get stored session:', e.message);
   }
 
   ws.on('message', (raw) => {
     try {
       const msg = JSON.parse(raw.toString());
+      console.log('[PO WS Proxy] Client msg:', msg.cmd);
       switch (msg.cmd) {
         case 'connect': {
           const ssid = storedSSID || msg.ssid;
           if (!ssid) {
+            console.log('[PO WS Proxy] No SSID available');
             ws.send(JSON.stringify({ type: 'status', state: 'error', error: 'No SSID. Connect PO account first.' }));
             return;
           }
+          console.log('[PO WS Proxy] Connecting to PO with SSID:', ssid.substring(0, 8) + '...');
           const demo = msg.demo !== undefined ? msg.demo : true;
           const poUrl = 'wss://api-l.po.market/socket.io/?EIO=4&transport=websocket';
           try {
@@ -392,16 +404,25 @@ poProxy.on('connection', async (ws, req) => {
               const proxyUser = process.env.PROXY_COUNTRY
                 ? `${process.env.PROXY_USER}__cr.${process.env.PROXY_COUNTRY}`
                 : process.env.PROXY_USER;
-              const proxyUrl = process.env.PROXY_URL.replace('://', `://${proxyUser}:${process.env.PROXY_PASS}@`);
+              let pUrl = process.env.PROXY_URL;
+              // Ensure proxy URL has protocol prefix
+              if (!pUrl.startsWith('http://') && !pUrl.startsWith('https://')) {
+                pUrl = 'http://' + pUrl;
+              }
+              const proxyUrl = pUrl.replace('://', `://${proxyUser}:${process.env.PROXY_PASS}@`);
               wsOpts.agent = new HttpsProxyAgent(proxyUrl);
-              console.log('[PO WS Proxy] Using residential proxy');
+              console.log('[PO WS Proxy] Using residential proxy, country:', process.env.PROXY_COUNTRY || 'any');
+            } else {
+              console.log('[PO WS Proxy] WARNING: No proxy configured — PROXY_URL:', !!process.env.PROXY_URL, 'PROXY_USER:', !!process.env.PROXY_USER, 'PROXY_PASS:', !!process.env.PROXY_PASS);
             }
             poWs = new WsClient(poUrl, wsOpts);
           } catch (e) {
+            console.error('[PO WS Proxy] WS create error:', e.message);
             ws.send(JSON.stringify({ type: 'status', state: 'error', error: e.message }));
             return;
           }
           poWs.on('open', () => {
+            console.log('[PO WS Proxy] PO WS opened successfully');
             ws.send(JSON.stringify({ type: 'status', state: 'ws_open' }));
           });
           poWs.on('message', (data) => {
@@ -426,11 +447,13 @@ poProxy.on('connection', async (ws, req) => {
             }
             try { ws.send(JSON.stringify({ type: 'msg', data: frame })); } catch (e) {}
           });
-          poWs.on('close', () => {
+          poWs.on('close', (code, reason) => {
+            console.log('[PO WS Proxy] PO WS closed, code:', code, 'reason:', reason?.toString());
             try { ws.send(JSON.stringify({ type: 'status', state: 'disconnected' })); } catch (e) {}
             poWs = null;
           });
           poWs.on('error', (err) => {
+            console.error('[PO WS Proxy] PO WS error:', err.message);
             try { ws.send(JSON.stringify({ type: 'status', state: 'error', error: err.message })); } catch (e) {}
           });
           break;
@@ -446,8 +469,18 @@ poProxy.on('connection', async (ws, req) => {
   });
 
   ws.on('close', () => {
+    console.log('[PO WS Proxy] Client disconnected');
     if (poWs) { try { poWs.close(); } catch (e) {} poWs = null; }
   });
+
+  ws.on('error', (err) => {
+    console.error('[PO WS Proxy] Client WS error:', err.message);
+  });
+
+  } catch (err) {
+    console.error('[PO WS Proxy] Connection handler error:', err.message, err.stack);
+    try { ws.send(JSON.stringify({ type: 'error', error: 'server_error' })); ws.close(); } catch (e) {}
+  }
 });
 
 // ── Startup ──────────────────────────────────────────────
