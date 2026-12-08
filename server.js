@@ -386,12 +386,14 @@ poProxy.on('connection', async (ws, req) => {
 
   let poWs = null;
   let storedSSID = null;
+  let storedUid = null;
 
   try {
     const session = await poBridge.getStoredSession(user.user_id);
     if (session && session.ssid) {
       storedSSID = session.ssid;
-      console.log('[PO WS Proxy] Stored SSID found:', storedSSID.substring(0, 8) + '...');
+      storedUid = session.po_uid || null;
+      console.log('[PO WS Proxy] Stored SSID found:', storedSSID.substring(0, 8) + '...', 'uid:', storedUid || '(none)');
     } else {
       console.log('[PO WS Proxy] No stored SSID found');
     }
@@ -444,24 +446,31 @@ poProxy.on('connection', async (ws, req) => {
             console.log('[PO WS Proxy] PO WS opened successfully');
             ws.send(JSON.stringify({ type: 'status', state: 'ws_open' }));
           });
-          poWs.on('message', (data) => {
+          poWs.on('message', (data, isBinary) => {
+            // Binary frames from PO (price updates, balance, trade results)
+            if (isBinary) {
+              try {
+                const b64 = Buffer.from(data).toString('base64');
+                ws.send(JSON.stringify({ type: 'bin', data: b64 }));
+              } catch (e) {}
+              return;
+            }
             const frame = data.toString();
             if (frame.startsWith('0{')) { poWs.send('40'); return; }
             if (frame.startsWith('40')) {
               ws.send(JSON.stringify({ type: 'status', state: 'auth_ready' }));
-              let sessionToken = ssid, uid = '0', isDemo = demo;
-              if (ssid.startsWith('42')) {
-                try {
-                  const arr = JSON.parse(ssid.replace(/^42/, ''));
-                  if (Array.isArray(arr) && arr[1]) {
-                    sessionToken = arr[1].session || arr[1].sessionToken || ssid;
-                    uid = String(arr[1].uid || 0);
-                    if (arr[1].isDemo !== undefined) isDemo = arr[1].isDemo;
-                  }
-                } catch (e) {}
-              }
+              const isDemo = demo;
               const demoPath = isDemo ? 'demo-quick-high-low' : 'quick-high-low';
-              poWs.send('42["auth",{"sessionToken":"' + sessionToken + '","uid":"' + uid + '","lang":"en","currentUrl":"cabinet/' + demoPath + '","isChart":1}]');
+              const authPayload = {
+                session: ssid,
+                isDemo: isDemo ? 1 : 0,
+                uid: storedUid || 0,
+                lang: 'en',
+                currentUrl: 'cabinet/' + demoPath,
+                isChart: 1
+              };
+              poWs.send('42["auth",' + JSON.stringify(authPayload) + ']');
+              console.log('[PO WS Proxy] Auth sent with uid:', storedUid || '0');
               return;
             }
             try { ws.send(JSON.stringify({ type: 'msg', data: frame })); } catch (e) {}
