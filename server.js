@@ -382,8 +382,24 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// PO WebSocket Proxy
-const poProxy = new WebSocketServer({ server, path: '/po-proxy' });
+// PO WebSocket Proxy — noServer mode for reliable upgrade handling
+const poProxy = new WebSocketServer({ noServer: true });
+
+// Manual upgrade handler — bypasses any middleware/proxy path-matching issues
+server.on('upgrade', (request, socket, head) => {
+  const { pathname } = new URL(request.url, `http://${request.headers.host}`);
+  console.log('[WS Upgrade] path:', pathname);
+
+  if (pathname === '/po-proxy') {
+    poProxy.handleUpgrade(request, socket, head, (ws) => {
+      console.log('[WS Upgrade] Upgraded OK');
+      poProxy.emit('connection', ws, request);
+    });
+  } else {
+    console.log('[WS Upgrade] Unknown path, closing');
+    socket.destroy();
+  }
+});
 
 poProxy.on('error', (err) => {
   console.error('[PO WS Proxy] Server error:', err.message);
