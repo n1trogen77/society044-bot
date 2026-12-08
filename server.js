@@ -190,7 +190,11 @@ app.post('/api/po/manual-ssid', requireAuth, async (req, res) => {
 // ── PO Bridge Routes ─────────────────────────────────────
 
 // Diagnostic: direct HTTP login (bypasses Puppeteer)
-app.post('/api/po/direct-login', requireAuth, async (req, res) => {
+app.post('/api/po/direct-login', (req, res, next) => {
+  // Allow admin key OR normal auth
+  if (req.headers['x-admin-key'] === process.env.ADMIN_KEY) return next();
+  requireAuth(req, res, next);
+}, async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: 'missing_fields' });
