@@ -21,11 +21,30 @@ const ADMIN_KEY = process.env.ADMIN_KEY || 'change-me';
 const SESSION_COOKIE = 's044_token';
 
 // ── Middleware ────────────────────────────────────────────
-// Block Express from handling WebSocket upgrade paths — let the upgrade handler take them
+// Handle WebSocket upgrade INSIDE Express middleware (before socket becomes non-writable)
+// Railway's proxy fires both 'request' and 'upgrade' events; by the time 'upgrade' fires
+// the socket is already read-only. Doing handleUpgrade here, in the 'request' event context,
+// catches the socket while it's still writable.
 app.use((req, res, next) => {
   if (req.headers.upgrade && req.headers.upgrade.toLowerCase() === 'websocket') {
-    // Do NOT send any response — the upgrade handler will deal with this
-    return;
+    const { pathname } = new URL(req.url, `http://${req.headers.host}`);
+    console.log('[WS via Express] path:', pathname, 'writable:', req.socket.writable);
+
+    if (pathname === '/po-proxy') {
+      poProxy.handleUpgrade(req, req.socket, Buffer.alloc(0), (ws) => {
+        console.log('[WS via Express] Upgraded /po-proxy OK');
+        poProxy.emit('connection', ws, req);
+      });
+    } else if (pathname === '/ws-test') {
+      testWss.handleUpgrade(req, req.socket, Buffer.alloc(0), (ws) => {
+        console.log('[WS via Express] Upgraded /ws-test OK');
+        ws.send('hello from server');
+        ws.on('message', (d) => { ws.send('echo: ' + d.toString()); });
+      });
+    } else {
+      req.socket.destroy();
+    }
+    return; // Don't call next() — we handled it
   }
   next();
 });
@@ -410,48 +429,23 @@ const poProxy = new WebSocketServer({ noServer: true });
 const testWss = new WebSocketServer({ noServer: true });
 
 // Manual upgrade handler — bypasses any middleware/proxy path-matching issues
+// Fallback upgrade handler — only fires if Express middleware didn't catch it
 server.on('upgrade', (request, socket, head) => {
   const { pathname } = new URL(request.url, `http://${request.headers.host}`);
-  console.log('[WS Upgrade] path:', pathname,
-    'writable:', socket.writable,
-    'destroyed:', socket.destroyed,
-    'readyState:', socket.readyState,
-    'method:', request.method,
-    'httpVersion:', request.httpVersion);
-
-  socket.on('error', (err) => {
-    console.error('[WS Upgrade] Socket error:', err.message);
-  });
-  socket.on('close', () => {
-    console.log('[WS Upgrade] Socket closed prematurely');
-  });
-
-  if (pathname === '/po-proxy' || pathname === '/ws-test') {
-    const wss = pathname === '/po-proxy' ? poProxy : testWss;
-
-    // Check if socket is still usable
-    if (!socket.writable) {
-      console.error('[WS Upgrade] Socket not writable, aborting');
-      return;
-    }
-
-    try {
+  console.log('[WS Upgrade Fallback] path:', pathname,
+    'writable:', socket.writable, 'destroyed:', socket.destroyed);
+  // If we get here, middleware already handled it or socket is dead
+  if (!socket.destroyed && socket.writable) {
+    console.log('[WS Upgrade Fallback] Socket still writable — handling here');
+    const wss = pathname === '/po-proxy' ? poProxy : (pathname === '/ws-test' ? testWss : null);
+    if (wss) {
       wss.handleUpgrade(request, socket, head, (ws) => {
-        console.log('[WS Upgrade] Upgraded OK for', pathname);
-        if (pathname === '/po-proxy') {
-          poProxy.emit('connection', ws, request);
-        } else {
-          ws.send('hello from server');
-          ws.on('message', (d) => { ws.send('echo: ' + d.toString()); });
-        }
+        console.log('[WS Upgrade Fallback] Upgraded OK for', pathname);
+        wss.emit('connection', ws, request);
       });
-    } catch (err) {
-      console.error('[WS Upgrade] handleUpgrade threw:', err.message, err.stack);
+    } else {
       socket.destroy();
     }
-  } else {
-    console.log('[WS Upgrade] Unknown path, closing');
-    socket.destroy();
   }
 });
 
