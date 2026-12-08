@@ -441,14 +441,15 @@ poProxy.on('connection', async (ws, req) => {
             } else {
               console.log('[PO WS Proxy] WARNING: No proxy configured — PROXY_URL:', !!process.env.PROXY_URL, 'PROXY_USER:', !!process.env.PROXY_USER, 'PROXY_PASS:', !!process.env.PROXY_PASS);
             }
+            console.log('[PO WS Proxy] Creating WS to:', poUrl);
             poWs = new WsClient(poUrl, wsOpts);
           } catch (e) {
-            console.error('[PO WS Proxy] WS create error:', e.message);
+            console.error('[PO WS Proxy] WS create error:', e.message, e.stack);
             ws.send(JSON.stringify({ type: 'status', state: 'error', error: e.message }));
             return;
           }
           poWs.on('open', () => {
-            console.log('[PO WS Proxy] PO WS opened successfully');
+            console.log('[PO WS Proxy] PO WS opened to', poUrl);
             ws.send(JSON.stringify({ type: 'status', state: 'ws_open' }));
           });
           poWs.on('message', (data, isBinary) => {
@@ -486,7 +487,7 @@ poProxy.on('connection', async (ws, req) => {
             poWs = null;
           });
           poWs.on('error', (err) => {
-            console.error('[PO WS Proxy] PO WS error:', err.message);
+            console.error('[PO WS Proxy] PO WS error:', err.message, err.code || '', err.stack?.split('\n')[1] || '');
             try { ws.send(JSON.stringify({ type: 'status', state: 'error', error: err.message })); } catch (e) {}
           });
           break;
