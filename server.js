@@ -189,6 +189,21 @@ app.post('/api/po/manual-ssid', requireAuth, async (req, res) => {
 
 // ── PO Bridge Routes ─────────────────────────────────────
 
+// Diagnostic: direct HTTP login (bypasses Puppeteer)
+app.post('/api/po/direct-login', requireAuth, async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) {
+    return res.status(400).json({ error: 'missing_fields' });
+  }
+  try {
+    const result = await poBridge.directHttpLogin(email, password);
+    res.json(result);
+  } catch (err) {
+    console.error('[DirectHTTP] Error:', err);
+    res.status(500).json({ error: 'direct_login_error', message: err.message, stack: err.stack?.substring(0, 500) });
+  }
+});
+
 app.post('/api/po/start-login', requireAuth, async (req, res) => {
   try {
     const result = await poBridge.startLogin(req.user.user_id);
