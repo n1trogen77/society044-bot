@@ -21,6 +21,14 @@ const ADMIN_KEY = process.env.ADMIN_KEY || 'change-me';
 const SESSION_COOKIE = 's044_token';
 
 // ── Middleware ────────────────────────────────────────────
+// Block Express from handling WebSocket upgrade paths — let the upgrade handler take them
+app.use((req, res, next) => {
+  if (req.headers.upgrade && req.headers.upgrade.toLowerCase() === 'websocket') {
+    // Do NOT send any response — the upgrade handler will deal with this
+    return;
+  }
+  next();
+});
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
