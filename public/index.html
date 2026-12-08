@@ -447,11 +447,12 @@ function poConnect(){
   PO.state='connecting';PO.error=null;render();
   const proto=location.protocol==='https:'?'wss:':'ws:';
   const u=proto+'//'+location.host+'/po-proxy?token='+encodeURIComponent(TOKEN);
-  try{PO.ws=new WebSocket(u);}catch(e){PO.state='error';PO.error=e.message;render();return;}
-  PO.ws.onopen=()=>{PO.ws.send(JSON.stringify({cmd:'connect',demo:PO.demo}));};
-  PO.ws.onmessage=ev=>{try{poHandleProxy(JSON.parse(ev.data));}catch(e){}};
-  PO.ws.onclose=()=>{PO.state='offline';poStopKeepalive();render();};
-  PO.ws.onerror=()=>{PO.state='error';PO.error='WebSocket ошибка';render();};
+  console.log('[PO] connecting to',u.replace(/token=[^&]+/,'token=***'));
+  try{PO.ws=new WebSocket(u);}catch(e){console.error('[PO] WS create failed:',e);PO.state='error';PO.error=e.message;render();return;}
+  PO.ws.onopen=()=>{console.log('[PO] ws opened, sending connect cmd');PO.ws.send(JSON.stringify({cmd:'connect',demo:PO.demo}));};
+  PO.ws.onmessage=ev=>{try{const d=JSON.parse(ev.data);console.log('[PO] msg:',d.type,d.state||'');poHandleProxy(d);}catch(e){}};
+  PO.ws.onclose=(ev)=>{console.log('[PO] ws closed code:',ev.code,'wasClean:',ev.wasClean);PO.state='offline';poStopKeepalive();render();};
+  PO.ws.onerror=()=>{console.error('[PO] ws error');PO.state='error';PO.error='WebSocket ошибка';render();};
 }
 function poDisconnect(){poStopKeepalive();if(PO.ws){try{PO.ws.send(JSON.stringify({cmd:'disconnect'}));}catch(e){}try{PO.ws.close();}catch(e){}PO.ws=null;}PO.state='offline';PO.balance=null;PO.lastPrice=null;PO.ticks=[];PO._pendingOrders.clear();render();}
 function poSend(d){if(PO.ws&&PO.ws.readyState===1)PO.ws.send(JSON.stringify({cmd:'send',data:d}));}

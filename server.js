@@ -362,12 +362,32 @@ wss.on('connection', async (ws, req) => {
 });
 
 // ── SPA fallback ─────────────────────────────────────────
+// Debug endpoint to check PO session state
+app.get('/api/po/debug', requireAuth, async (req, res) => {
+  try {
+    const session = await poBridge.getStoredSession(req.user.user_id);
+    res.json({
+      hasSession: !!session,
+      ssid: session?.ssid ? session.ssid.substring(0, 8) + '...' : null,
+      uid: session?.po_uid || null,
+      isDemo: session?.is_demo,
+      bridgeStatus: poBridge.getStatus?.() || 'unknown',
+    });
+  } catch (e) {
+    res.json({ error: e.message });
+  }
+});
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // PO WebSocket Proxy
 const poProxy = new WebSocketServer({ server, path: '/po-proxy' });
+
+poProxy.on('error', (err) => {
+  console.error('[PO WS Proxy] Server error:', err.message);
+});
 
 poProxy.on('connection', async (ws, req) => {
   console.log('[PO WS Proxy] Client connected');
