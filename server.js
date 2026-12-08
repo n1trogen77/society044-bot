@@ -398,39 +398,49 @@ app.get('*', (req, res) => {
 // PO WebSocket Proxy — noServer mode for reliable upgrade handling
 const poProxy = new WebSocketServer({ noServer: true });
 
+// WS test server (singleton, not per-connection)
+const testWss = new WebSocketServer({ noServer: true });
+
 // Manual upgrade handler — bypasses any middleware/proxy path-matching issues
 server.on('upgrade', (request, socket, head) => {
   const { pathname } = new URL(request.url, `http://${request.headers.host}`);
-  console.log('[WS Upgrade] path:', pathname, 'headers:', JSON.stringify({
-    upgrade: request.headers.upgrade,
-    connection: request.headers.connection,
-    secWsKey: request.headers['sec-websocket-key'] ? 'present' : 'missing',
-    secWsVersion: request.headers['sec-websocket-version'],
-  }));
+  console.log('[WS Upgrade] path:', pathname,
+    'writable:', socket.writable,
+    'destroyed:', socket.destroyed,
+    'readyState:', socket.readyState,
+    'method:', request.method,
+    'httpVersion:', request.httpVersion);
 
   socket.on('error', (err) => {
     console.error('[WS Upgrade] Socket error:', err.message);
   });
+  socket.on('close', () => {
+    console.log('[WS Upgrade] Socket closed prematurely');
+  });
 
-  if (pathname === '/po-proxy') {
+  if (pathname === '/po-proxy' || pathname === '/ws-test') {
+    const wss = pathname === '/po-proxy' ? poProxy : testWss;
+
+    // Check if socket is still usable
+    if (!socket.writable) {
+      console.error('[WS Upgrade] Socket not writable, aborting');
+      return;
+    }
+
     try {
-      poProxy.handleUpgrade(request, socket, head, (ws) => {
-        console.log('[WS Upgrade] Upgraded OK');
-        poProxy.emit('connection', ws, request);
+      wss.handleUpgrade(request, socket, head, (ws) => {
+        console.log('[WS Upgrade] Upgraded OK for', pathname);
+        if (pathname === '/po-proxy') {
+          poProxy.emit('connection', ws, request);
+        } else {
+          ws.send('hello from server');
+          ws.on('message', (d) => { ws.send('echo: ' + d.toString()); });
+        }
       });
     } catch (err) {
       console.error('[WS Upgrade] handleUpgrade threw:', err.message, err.stack);
       socket.destroy();
     }
-  } else if (pathname === '/ws-test') {
-    // Simple echo WS for testing if Railway supports WebSocket at all
-    const testWss = new WebSocketServer({ noServer: true });
-    testWss.handleUpgrade(request, socket, head, (ws) => {
-      console.log('[WS Test] Connected!');
-      ws.send('hello from server');
-      ws.on('message', (d) => { ws.send('echo: ' + d.toString()); });
-      ws.on('close', () => console.log('[WS Test] Closed'));
-    });
   } else {
     console.log('[WS Upgrade] Unknown path, closing');
     socket.destroy();
