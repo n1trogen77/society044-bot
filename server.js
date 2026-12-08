@@ -421,7 +421,7 @@ poProxy.on('connection', async (ws, req) => {
           console.log('[PO WS Proxy] Target:', poUrl, 'demo:', demo);
           try {
             const wsOpts = {
-              headers: { 'Origin': 'https://po.trade', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+              headers: { 'Origin': 'https://pocketoption.com', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' }
             };
             // Route through residential proxy to avoid datacenter IP blocks
             if (process.env.PROXY_URL && process.env.PROXY_USER && process.env.PROXY_PASS) {
@@ -465,18 +465,18 @@ poProxy.on('connection', async (ws, req) => {
             if (frame.startsWith('0{')) { poWs.send('40'); return; }
             if (frame.startsWith('40')) {
               ws.send(JSON.stringify({ type: 'status', state: 'auth_ready' }));
-              const isDemo = demo;
-              const demoPath = isDemo ? 'demo-quick-high-low' : 'quick-high-low';
+              // Match exact auth format from PO page (from extractSSID logs)
+              const uidNum = storedUid ? parseInt(storedUid, 10) || 0 : 0;
               const authPayload = {
                 session: ssid,
-                isDemo: isDemo ? 1 : 0,
-                uid: storedUid || 0,
-                lang: 'en',
-                currentUrl: 'cabinet/' + demoPath,
-                isChart: 1
+                isDemo: demo ? 1 : 0,
+                uid: uidNum,
+                platform: 2,
+                isFastHistory: true,
+                isOptimized: true
               };
               poWs.send('42["auth",' + JSON.stringify(authPayload) + ']');
-              console.log('[PO WS Proxy] Auth sent with uid:', storedUid || '0');
+              console.log('[PO WS Proxy] Auth sent — uid:', uidNum, 'demo:', demo, 'ssid:', ssid.substring(0, 8) + '...');
               return;
             }
             try { ws.send(JSON.stringify({ type: 'msg', data: frame })); } catch (e) {}
