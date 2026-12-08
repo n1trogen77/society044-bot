@@ -378,6 +378,19 @@ app.get('/api/po/debug', requireAuth, async (req, res) => {
   }
 });
 
+// WS test page — open /ws-test-page to verify WebSocket works on Railway
+app.get('/ws-test-page', (req, res) => {
+  res.send(`<!DOCTYPE html><html><body><h2>WS Test</h2><pre id="log"></pre><script>
+const l=document.getElementById('log');function log(m){l.textContent+=m+'\\n';}
+const proto=location.protocol==='https:'?'wss:':'ws:';
+const ws=new WebSocket(proto+'//'+location.host+'/ws-test');
+ws.onopen=()=>{log('OPEN');ws.send('ping');};
+ws.onmessage=e=>log('MSG: '+e.data);
+ws.onerror=()=>log('ERROR');
+ws.onclose=e=>log('CLOSE code:'+e.code+' clean:'+e.wasClean);
+</script></body></html>`);
+});
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
@@ -388,12 +401,35 @@ const poProxy = new WebSocketServer({ noServer: true });
 // Manual upgrade handler — bypasses any middleware/proxy path-matching issues
 server.on('upgrade', (request, socket, head) => {
   const { pathname } = new URL(request.url, `http://${request.headers.host}`);
-  console.log('[WS Upgrade] path:', pathname);
+  console.log('[WS Upgrade] path:', pathname, 'headers:', JSON.stringify({
+    upgrade: request.headers.upgrade,
+    connection: request.headers.connection,
+    secWsKey: request.headers['sec-websocket-key'] ? 'present' : 'missing',
+    secWsVersion: request.headers['sec-websocket-version'],
+  }));
+
+  socket.on('error', (err) => {
+    console.error('[WS Upgrade] Socket error:', err.message);
+  });
 
   if (pathname === '/po-proxy') {
-    poProxy.handleUpgrade(request, socket, head, (ws) => {
-      console.log('[WS Upgrade] Upgraded OK');
-      poProxy.emit('connection', ws, request);
+    try {
+      poProxy.handleUpgrade(request, socket, head, (ws) => {
+        console.log('[WS Upgrade] Upgraded OK');
+        poProxy.emit('connection', ws, request);
+      });
+    } catch (err) {
+      console.error('[WS Upgrade] handleUpgrade threw:', err.message, err.stack);
+      socket.destroy();
+    }
+  } else if (pathname === '/ws-test') {
+    // Simple echo WS for testing if Railway supports WebSocket at all
+    const testWss = new WebSocketServer({ noServer: true });
+    testWss.handleUpgrade(request, socket, head, (ws) => {
+      console.log('[WS Test] Connected!');
+      ws.send('hello from server');
+      ws.on('message', (d) => { ws.send('echo: ' + d.toString()); });
+      ws.on('close', () => console.log('[WS Test] Closed'));
     });
   } else {
     console.log('[WS Upgrade] Unknown path, closing');
