@@ -415,16 +415,21 @@ poProxy.on('connection', async (ws, req) => {
           }
           console.log('[PO WS Proxy] Connecting to PO with SSID:', ssid.substring(0, 8) + '...');
           const demo = msg.demo !== undefined ? msg.demo : true;
-          const poUrl = 'wss://api-l.po.market/socket.io/?EIO=4&transport=websocket';
+          // Use correct endpoint: demo-api-eu for demo, api-eu for live
+          const poHost = demo ? 'demo-api-eu.po.market' : 'api-eu.po.market';
+          const poUrl = `wss://${poHost}/socket.io/?EIO=4&transport=websocket`;
+          console.log('[PO WS Proxy] Target:', poUrl, 'demo:', demo);
           try {
             const wsOpts = {
               headers: { 'Origin': 'https://po.trade', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
             };
             // Route through residential proxy to avoid datacenter IP blocks
             if (process.env.PROXY_URL && process.env.PROXY_USER && process.env.PROXY_PASS) {
-              const proxyUser = process.env.PROXY_COUNTRY
+              let proxyUser = process.env.PROXY_COUNTRY
                 ? `${process.env.PROXY_USER}__cr.${process.env.PROXY_COUNTRY}`
                 : process.env.PROXY_USER;
+              // Sticky session for consistent IP during WS connection
+              proxyUser += `__s.ws${Date.now()}`;
               let pUrl = process.env.PROXY_URL;
               // Ensure proxy URL has protocol prefix
               if (!pUrl.startsWith('http://') && !pUrl.startsWith('https://')) {
