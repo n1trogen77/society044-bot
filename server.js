@@ -504,13 +504,6 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// PO WebSocket Proxy — noServer mode for reliable upgrade handling
-const poProxy = new WebSocketServer({ noServer: true });
-
-// WS test server (singleton, not per-connection)
-const testWss = new WebSocketServer({ noServer: true });
-
-// Manual upgrade handler — bypasses any middleware/proxy path-matching issues
 // Fallback upgrade handler — only fires if Express middleware didn't catch it
 server.on('upgrade', (request, socket, head) => {
   const { pathname } = new URL(request.url, `http://${request.headers.host}`);
