@@ -619,6 +619,12 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 </div>
 </div></div>
 <div class="t-sb-foot">Engine <b>S044 v5.1</b> · Latency <b id="latencyVal">12ms</b></div>
+<div style="padding:12px 16px;border-top:1px solid var(--border)">
+<div onclick="doLogout()" style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--t3);transition:all .2s" onmouseover="this.style.background='var(--surface)';this.style.color='var(--short)'" onmouseout="this.style.background='';this.style.color='var(--t3)'">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+Выйти
+</div>
+</div>
 </aside>
 
 <!-- Main -->
@@ -632,7 +638,6 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <span class="t-topbar-dot"></span>
 <span class="t-topbar-label">Online</span>
 </div>
-<div class="t-topbar-close" onclick="closeTerminal()" role="button" aria-label="Закрыть терминал" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeTerminal()}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
 </div>
 
 <div class="t-content">
@@ -894,7 +899,7 @@ function enterTerminal(){
 if(!localStorage.getItem('s044_token')){go('#/login');return}
 go('#/terminal');
 }
-function closeTerminal(){localStorage.removeItem('s044_token');localStorage.removeItem('s044_user');go('#/')}
+function closeTerminal(){doLogout()}
 function showWelcome(){go('#/terminal')}
 function openChat(id){go('#/chat/'+id)}
 function startNewChat(){go('#/chat/analysis')}
@@ -1066,6 +1071,7 @@ setInterval(tickTimers,1000);
 
 // Notification toast
 function showNotify(pid,p){
+if(!localStorage.getItem('s044_token'))return;
 if(p._ln&&Date.now()-p._ln<20000)return;p._ln=Date.now();
 var t=document.getElementById('notifyToast');if(!t)return;
 document.getElementById('notifyTitle').textContent=pairNames[pid]+' — '+p.pct+'% '+(p.dir==='long'?'LONG':'SHORT');
@@ -1149,6 +1155,18 @@ _showFormError('reg-error',d.error||'Ошибка регистрации');
 _btnLoading('reg-btn',false,'Создать аккаунт');
 _showFormError('reg-error','Ошибка сервера — попробуйте позже');
 });
+}
+
+function doLogout(){
+var token=localStorage.getItem('s044_token');
+if(token)_apiCall('POST','/api/logout',{}).catch(function(){});
+localStorage.removeItem('s044_token');
+localStorage.removeItem('s044_user');
+var term=document.getElementById('terminal');
+term.classList.remove('active');
+if(window._chartPause)window._chartPause(false);
+if(window._latencyTicker)window._latencyTicker(false);
+go('#/');
 }
 
 // ══════ AI ANALYSIS CHAT ══════
