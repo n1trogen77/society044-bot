@@ -401,6 +401,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .lf-live{display:flex;align-items:center;gap:10px;margin-bottom:24px;animation:fadeInUp .5s var(--ease-expo) both}
 .lf-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 14px #ef4444;animation:pulse 1.5s infinite}
 .lf-live-label{font-size:10px;font-weight:800;letter-spacing:.14em;color:#ef4444}
+.lf-otc-tag{font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--accent);background:rgba(139,111,71,.15);padding:2px 6px;border-radius:4px}
 .lf-upd{font-size:10px;color:var(--t3);margin-left:auto;font-weight:500}
 .lf-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-xl);padding:40px 48px;margin-bottom:24px;position:relative;overflow:hidden;animation:fadeInUp .6s var(--ease-expo) .1s both;transition:all .4s var(--ease-expo);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);flex:1;min-height:400px;display:flex;flex-direction:column;justify-content:center;box-shadow:var(--shadow-glass)}
 .lf-card::before{content:'';position:absolute;top:0;left:48px;right:48px;height:1px}
@@ -697,6 +698,34 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:22</span></div>
 <div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 68% — Trend Following</div>
 </div>
+<!-- OTC separator -->
+<div class="t-sb-sep"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> OTC Сигналы</div>
+<!-- OTC Signal feeds -->
+<div class="t-sb-item" data-chat="eurusd_otc" onclick="openChat('eurusd_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('eurusd_otc')}">
+<div class="t-sb-pair">EUR/USD <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
+<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:10</span></div>
+<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 83% — Trend Following</div>
+</div>
+<div class="t-sb-item" data-chat="eurgbp_otc" onclick="openChat('eurgbp_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('eurgbp_otc')}">
+<div class="t-sb-pair">EUR/GBP <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
+<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:05</span></div>
+<div class="t-sb-preview"><span style="color:var(--short)">↓ ЗАХОДИ В ШОРТ</span> · 78% — Mean Reversion</div>
+</div>
+<div class="t-sb-item" data-chat="usdchf_otc" onclick="openChat('usdchf_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('usdchf_otc')}">
+<div class="t-sb-pair">USD/CHF <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
+<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:58</span></div>
+<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 71% — Trend Following</div>
+</div>
+<div class="t-sb-item" data-chat="gbpusd_otc" onclick="openChat('gbpusd_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('gbpusd_otc')}">
+<div class="t-sb-pair">GBP/USD <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
+<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:50</span></div>
+<div class="t-sb-preview"><span style="color:var(--short)">↓ ЗАХОДИ В ШОРТ</span> · 85% — Mean Reversion</div>
+</div>
+<div class="t-sb-item" data-chat="audcad_otc" onclick="openChat('audcad_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('audcad_otc')}">
+<div class="t-sb-pair">AUD/CAD <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
+<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:42</span></div>
+<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 74% — Trend Following</div>
+</div>
 </div></div>
 <div class="t-sb-foot">Engine <b>S044 v5.1</b> · Latency <b id="latencyVal">12ms</b></div>
 <div style="padding:12px 16px;border-top:1px solid var(--border)">
@@ -852,6 +881,116 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-audusd">20</span></div>
 </div>
 <div class="lf-strat" id="lf-strat-audusd">Trend Following · EMA + RSI</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ OTC: EUR/USD OTC ═══ -->
+<div class="t-chat" id="chat-eurusd_otc">
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-otc-tag">OTC</span><span class="lf-upd" id="lf-upd-eurusd_otc">обновлено 2с назад</span></div>
+<div class="lf-card long" id="lf-card-eurusd_otc">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-eurusd_otc">↑</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-eurusd_otc">ЗАХОДИ В ЛОНГ</div><div class="lf-pair">EUR/USD OTC · M1</div></div>
+<div class="lf-pct" id="lf-pct-eurusd_otc">83<span>%</span></div>
+</div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-eurusd_otc" style="width:83%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-eurusd_otc">64</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-eurusd_otc">1.0852</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-eurusd_otc">1.0838</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-eurusd_otc">26</span></div>
+</div>
+<div class="lf-strat" id="lf-strat-eurusd_otc">Trend Following · EMA + RSI</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ OTC: EUR/GBP OTC ═══ -->
+<div class="t-chat" id="chat-eurgbp_otc">
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-otc-tag">OTC</span><span class="lf-upd" id="lf-upd-eurgbp_otc">обновлено 2с назад</span></div>
+<div class="lf-card short" id="lf-card-eurgbp_otc">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-eurgbp_otc">↓</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-eurgbp_otc">ЗАХОДИ В ШОРТ</div><div class="lf-pair">EUR/GBP OTC · M1</div></div>
+<div class="lf-pct" id="lf-pct-eurgbp_otc">78<span>%</span></div>
+</div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-eurgbp_otc" style="width:78%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-eurgbp_otc">72</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-eurgbp_otc">0.8345</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-eurgbp_otc">0.8358</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-eurgbp_otc">19</span></div>
+</div>
+<div class="lf-strat" id="lf-strat-eurgbp_otc">Mean Reversion · BB + RSI</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ OTC: USD/CHF OTC ═══ -->
+<div class="t-chat" id="chat-usdchf_otc">
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-otc-tag">OTC</span><span class="lf-upd" id="lf-upd-usdchf_otc">обновлено 2с назад</span></div>
+<div class="lf-card long" id="lf-card-usdchf_otc">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-usdchf_otc">↑</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-usdchf_otc">ЗАХОДИ В ЛОНГ</div><div class="lf-pair">USD/CHF OTC · M1</div></div>
+<div class="lf-pct" id="lf-pct-usdchf_otc">71<span>%</span></div>
+</div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-usdchf_otc" style="width:71%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-usdchf_otc">57</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-usdchf_otc">0.8912</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-usdchf_otc">0.8898</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-usdchf_otc">21</span></div>
+</div>
+<div class="lf-strat" id="lf-strat-usdchf_otc">Trend Following · EMA + RSI</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ OTC: GBP/USD OTC ═══ -->
+<div class="t-chat" id="chat-gbpusd_otc">
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-otc-tag">OTC</span><span class="lf-upd" id="lf-upd-gbpusd_otc">обновлено 2с назад</span></div>
+<div class="lf-card short" id="lf-card-gbpusd_otc">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-gbpusd_otc">↓</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-gbpusd_otc">ЗАХОДИ В ШОРТ</div><div class="lf-pair">GBP/USD OTC · M1</div></div>
+<div class="lf-pct" id="lf-pct-gbpusd_otc">85<span>%</span></div>
+</div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-gbpusd_otc" style="width:85%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-gbpusd_otc">76</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-gbpusd_otc">1.2648</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-gbpusd_otc">1.2665</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-gbpusd_otc">25</span></div>
+</div>
+<div class="lf-strat" id="lf-strat-gbpusd_otc">Mean Reversion · BB + RSI</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ OTC: AUD/CAD OTC ═══ -->
+<div class="t-chat" id="chat-audcad_otc">
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-otc-tag">OTC</span><span class="lf-upd" id="lf-upd-audcad_otc">обновлено 2с назад</span></div>
+<div class="lf-card long" id="lf-card-audcad_otc">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-audcad_otc">↑</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-audcad_otc">ЗАХОДИ В ЛОНГ</div><div class="lf-pair">AUD/CAD OTC · M1</div></div>
+<div class="lf-pct" id="lf-pct-audcad_otc">74<span>%</span></div>
+</div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-audcad_otc" style="width:74%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-audcad_otc">52</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-audcad_otc">0.9145</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-audcad_otc">0.9130</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-audcad_otc">18</span></div>
+</div>
+<div class="lf-strat" id="lf-strat-audcad_otc">Trend Following · EMA + RSI</div>
 </div>
 </div>
 </div>
@@ -1074,10 +1213,15 @@ eurusd:{pct:87,rsi:62,dir:'long',ema9:1.0847,ema21:1.0832,adx:28},
 gbpjpy:{pct:92,rsi:78,dir:'short',ema9:193.65,ema21:193.80,adx:18},
 btcusd:{pct:76,rsi:58,dir:'long',ema9:103450,ema21:103200,adx:24},
 usdjpy:{pct:81,rsi:74,dir:'short',ema9:149.85,ema21:149.70,adx:22},
-audusd:{pct:68,rsi:55,dir:'long',ema9:0.6535,ema21:0.6520,adx:20}
+audusd:{pct:68,rsi:55,dir:'long',ema9:0.6535,ema21:0.6520,adx:20},
+eurusd_otc:{pct:83,rsi:64,dir:'long',ema9:1.0852,ema21:1.0838,adx:26},
+eurgbp_otc:{pct:78,rsi:72,dir:'short',ema9:0.8345,ema21:0.8358,adx:19},
+usdchf_otc:{pct:71,rsi:57,dir:'long',ema9:0.8912,ema21:0.8898,adx:21},
+gbpusd_otc:{pct:85,rsi:76,dir:'short',ema9:1.2648,ema21:1.2665,adx:25},
+audcad_otc:{pct:74,rsi:52,dir:'long',ema9:0.9145,ema21:0.9130,adx:18}
 };
 var strats={long:'Trend Following · EMA + RSI',short:'Mean Reversion · BB + RSI'};
-var pairNames={eurusd:'EUR/USD',gbpjpy:'GBP/JPY',btcusd:'BTC/USD',usdjpy:'USD/JPY',audusd:'AUD/USD'};
+var pairNames={eurusd:'EUR/USD',gbpjpy:'GBP/JPY',btcusd:'BTC/USD',usdjpy:'USD/JPY',audusd:'AUD/USD',eurusd_otc:'EUR/USD OTC',eurgbp_otc:'EUR/GBP OTC',usdchf_otc:'USD/CHF OTC',gbpusd_otc:'GBP/USD OTC',audcad_otc:'AUD/CAD OTC'};
 var secCounters={};
 
 function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
