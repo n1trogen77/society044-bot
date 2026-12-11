@@ -74,6 +74,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 .cta-box p{font-size:14px;color:var(--t2);margin-bottom:16px}
 .cta-box a{display:inline-flex;align-items:center;gap:6px;padding:13px 32px;background:var(--accent);color:#fff;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600;transition:all .25s;font-family:'Inter',sans-serif}
 .cta-box a:hover{background:var(--accent-light);box-shadow:0 4px 32px var(--accent-glow)}
+.cta-box a:active{transform:scale(.97)}
 .foot{text-align:center;padding:40px 24px;font-size:11px;color:var(--t3)}
 
 /* ══════ AUTH FORMS ══════ */
@@ -104,8 +105,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 /* ══════════════════════════════════
    TERMINAL v4 — Claude-style chat
    ══════════════════════════════════ */
-.terminal{position:fixed;inset:0;z-index:150;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .4s;display:flex}
-.terminal.active{opacity:1;pointer-events:all}
+.terminal{position:fixed;inset:0;z-index:150;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s cubic-bezier(.22,1,.36,1);display:flex;transform:scale(.98) translateY(8px)}
+.terminal.active{opacity:1;pointer-events:all;transform:scale(1) translateY(0)}
 
 /* ── Sidebar ── */
 .t-sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transform:translateX(0);transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s;overflow:hidden;z-index:10}
@@ -119,7 +120,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 .t-sb-list{flex:1;overflow-y:auto;padding:8px;height:100%}
 .t-sb-item{padding:12px 14px;border-radius:10px;cursor:pointer;transition:all .2s;margin-bottom:2px;transform:translateX(0)}
 .t-sb-item:hover{background:var(--surface);transform:translateX(3px)}
-.t-sb-item.active{background:var(--surface);border:1px solid var(--border2)}
+.t-sb-item.active{background:var(--surface);border:1px solid var(--border2);position:relative}
+.t-sb-item.active::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 2px 2px 0;background:var(--accent)}
 .t-sb-item:not(.active){border:1px solid transparent}
 .t-sb-pair{font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:3px}
 .t-sb-meta{display:flex;align-items:center;justify-content:space-between}
@@ -182,6 +184,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 /* New signal pulse */
 .signal-new{position:relative}
 .signal-new::after{content:'';position:absolute;top:12px;right:12px;width:6px;height:6px;border-radius:50%;background:var(--accent-light);box-shadow:0 0 8px var(--accent-light);animation:signalPulse 2s ease-in-out infinite}
+.signal-new.active::after{display:none}
 @keyframes signalPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
 .tw-hint{margin-top:16px;font-size:11px;color:var(--t3);letter-spacing:.02em}
 
@@ -1030,12 +1033,12 @@ time+=.15;requestAnimationFrame(draw)}draw()})();
 function showForm(t){document.getElementById('form-'+t).classList.add('show')}
 function hideForm(){document.querySelectorAll('.overlay').forEach(function(f){f.classList.remove('show')})}
 function switchForm(t){hideForm();setTimeout(function(){showForm(t)},150)}
-function enterTerminal(){hideForm();document.getElementById('terminal').classList.add('active');if(window._chartPause)window._chartPause(true);drawAllCharts();
+function enterTerminal(){hideForm();document.getElementById('terminal').classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);drawAllCharts();
 var sb=document.getElementById('sidebar');
 if(window.innerWidth<769){sb.classList.add('collapsed');document.getElementById('sidebarOverlay').classList.remove('show')}
 else{sb.classList.remove('collapsed')}
 }
-function closeTerminal(){document.getElementById('terminal').classList.remove('active');if(window._chartPause)window._chartPause(false);showWelcome()}
+function closeTerminal(){document.getElementById('terminal').classList.remove('active');if(window._chartPause)window._chartPause(false);if(window._latencyTicker)window._latencyTicker(false);showWelcome()}
 
 // ══════ SIDEBAR ══════
 function toggleSidebar(){
@@ -1118,7 +1121,11 @@ drawMiniChart('chartCAnalysis',77,'up');
 }
 
 // ══════ LATENCY TICKER ══════
-(function(){var el=document.getElementById('latencyVal');if(!el)return;setInterval(function(){var v=Math.round(8+Math.random()*9);el.textContent=v+'ms'},3000)})();
+(function(){var el=document.getElementById('latencyVal');if(!el)return;var tid=null;
+window._latencyTicker=function(on){
+if(on&&!tid){tid=setInterval(function(){el.textContent=Math.round(8+Math.random()*9)+'ms'},3000)}
+else if(!on&&tid){clearInterval(tid);tid=null}
+}})();
 
 // ══════ KEYBOARD ══════
 document.addEventListener('keydown',function(e){
