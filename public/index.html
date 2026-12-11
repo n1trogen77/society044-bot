@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Society 044 — AI-платформа для анализа финансовых рынков. Сигналы и рекомендации в реальном времени.">
+<meta name="theme-color" content="#09090B">
 <title>SOCIETY 044 — Mockup</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +56,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 .faq-sub{font-size:13px;color:var(--t3);text-align:center;margin-bottom:48px}
 .faq-item{border-bottom:1px solid var(--border)}
 .faq-item:first-child{border-top:1px solid var(--border)}
+.faq-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:4px}
 .faq-q{display:flex;align-items:center;justify-content:space-between;padding:20px 0;cursor:pointer;gap:16px}
 .faq-q h3{font-size:15px;font-weight:600}
 .faq-plus{width:18px;height:18px;position:relative;flex-shrink:0}
@@ -126,7 +129,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 
 .t-sb-list-wrap{flex:1;position:relative;overflow:hidden}
 .t-sb-list-wrap::after{content:'';position:absolute;bottom:0;left:0;right:0;height:32px;background:linear-gradient(transparent,var(--card));pointer-events:none;z-index:1}
-.t-sb-foot{padding:14px 18px;border-top:1px solid var(--border);font-size:9px;color:var(--t3);letter-spacing:.04em}
+.t-sb-foot{padding:14px 18px;border-top:1px solid var(--border);font-size:9px;color:var(--t3);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-sb-foot b{color:var(--t2);font-weight:500}
 
 /* ── Main area ── */
@@ -387,32 +390,32 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 <h2 class="faq-h">Вопросы и ответы</h2>
 <p class="faq-sub">Всё что нужно знать перед началом</p>
 
-<div class="faq-item" onclick="this.classList.toggle('open')">
+<div class="faq-item" onclick="this.classList.toggle('open')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('open')}">
 <div class="faq-q"><h3>Что такое Society 044?</h3><div class="faq-plus"></div></div>
 <div class="faq-a"><div class="faq-a-inner">Society 044 — платформа для анализа финансовых рынков с помощью искусственного интеллекта. AI анализирует графики в реальном времени, выявляет паттерны и помогает принимать торговые решения. Технологии, которые раньше были доступны только крупным фондам — теперь в твоих руках.</div></div>
 </div>
 
-<div class="faq-item" onclick="this.classList.toggle('open')">
+<div class="faq-item" onclick="this.classList.toggle('open')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('open')}">
 <div class="faq-q"><h3>Как получить доступ?</h3><div class="faq-plus"></div></div>
 <div class="faq-a"><div class="faq-a-inner">Только по инвайт-коду. Получить можно написав менеджеру в <a href="https://t.me/society044" target="_blank">Telegram</a>.</div></div>
 </div>
 
-<div class="faq-item" onclick="this.classList.toggle('open')">
+<div class="faq-item" onclick="this.classList.toggle('open')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('open')}">
 <div class="faq-q"><h3>Это бесплатно?</h3><div class="faq-plus"></div></div>
 <div class="faq-a"><div class="faq-a-inner">Да. Терминал полностью бесплатный. Никаких скрытых платежей или подписок.</div></div>
 </div>
 
-<div class="faq-item" onclick="this.classList.toggle('open')">
+<div class="faq-item" onclick="this.classList.toggle('open')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('open')}">
 <div class="faq-q"><h3>Нужен ли опыт в трейдинге?</h3><div class="faq-plus"></div></div>
 <div class="faq-a"><div class="faq-a-inner">Нет. Платформа создана так, чтобы ей было удобно пользоваться с любым уровнем подготовки — от полного нуля до опытного трейдера. AI берёт на себя сложный анализ, а тебе остаётся принимать решения.</div></div>
 </div>
 
-<div class="faq-item" onclick="this.classList.toggle('open')">
+<div class="faq-item" onclick="this.classList.toggle('open')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('open')}">
 <div class="faq-q"><h3>Сколько нужно для старта?</h3><div class="faq-plus"></div></div>
 <div class="faq-a"><div class="faq-a-inner">Минимальный депозит — всего $10. Начни с малого, протестируй возможности платформы и масштабируй, когда будешь готов.</div></div>
 </div>
 
-<div class="faq-item" onclick="this.classList.toggle('open')">
+<div class="faq-item" onclick="this.classList.toggle('open')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('open')}">
 <div class="faq-q"><h3>Какой процент успешных сигналов?</h3><div class="faq-plus"></div></div>
 <div class="faq-a"><div class="faq-a-inner">Вся статистика публикуется в нашем Telegram-канале. Заходи и смотри результаты сам — <a href="https://t.me/+QuWuEMgQZSNmNTZk" target="_blank">перейти в канал</a>.</div></div>
 </div>
@@ -430,8 +433,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 <div class="fbox-back" onclick="hideForm()">← Назад</div>
 <div class="fbox-title">Вход</div>
 <div class="fbox-desc">Войдите в терминал</div>
-<div class="field"><label>Email</label><input type="email" placeholder="your@email.com"></div>
-<div class="field"><label>Пароль</label><input type="password" placeholder="••••••••"></div>
+<div class="field"><label for="login-email">Email</label><input id="login-email" type="email" placeholder="your@email.com" autocomplete="email"></div>
+<div class="field"><label for="login-pass">Пароль</label><input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
 <button class="form-btn" onclick="enterTerminal()">Войти</button>
 <div class="form-link"><span>Нет аккаунта?</span> <a href="#" onclick="switchForm('register');return false">Регистрация</a></div>
 </div>
@@ -443,9 +446,9 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 <div class="fbox-back" onclick="hideForm()">← Назад</div>
 <div class="fbox-title">Регистрация</div>
 <div class="fbox-desc">Для доступа необходим инвайт-код</div>
-<div class="field"><label>Email</label><input type="email" placeholder="your@email.com"></div>
-<div class="field"><label>Пароль</label><input type="password" placeholder="••••••••"></div>
-<div class="field field-code"><label>Инвайт-код</label><input type="text" placeholder="XXXX — XXXX" maxlength="11"></div>
+<div class="field"><label for="reg-email">Email</label><input id="reg-email" type="email" placeholder="your@email.com" autocomplete="email"></div>
+<div class="field"><label for="reg-pass">Пароль</label><input id="reg-pass" type="password" placeholder="••••••••" autocomplete="new-password"></div>
+<div class="field field-code"><label for="reg-code">Инвайт-код</label><input id="reg-code" type="text" placeholder="XXXX — XXXX" maxlength="11" autocomplete="off"></div>
 <button class="form-btn" onclick="enterTerminal()">Создать аккаунт</button>
 <div class="invite-box"><p>Нет инвайт-кода?<br><a href="https://t.me/society044" target="_blank">Напиши менеджеру в Telegram →</a></p></div>
 <div class="form-link"><span>Уже есть аккаунт?</span> <a href="#" onclick="switchForm('login');return false">Войти</a></div>
