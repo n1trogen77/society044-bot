@@ -1247,7 +1247,7 @@ var isCall=dir==='CALL'||dir==='LONG'||dir==='BUY';
 var isNeutral=dir==='NEUTRAL';
 var cls=isNeutral?'neutral':isCall?'long':'short';
 var arrow=isNeutral?'—':isCall?'↑':'↓';
-var label=isNeutral?'WAIT':isCall?'CALL':'PUT';
+var label=isNeutral?'WAIT':isCall?'LONG':'SHORT';
 var pct=a.confidence||0;
 var pair=(a.pair||'—')+(a.timeframe?' · '+a.timeframe:'');
 var reasons='';
