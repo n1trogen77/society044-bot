@@ -492,12 +492,29 @@ app.get('/api/signals/status', requireAdmin, async (req, res) => {
 app.post('/api/analysis', requireAuth, async (req, res) => {
   const { image, mediaType, prompt } = req.body;
 
-  if (!image) {
-    return res.status(400).json({ error: 'missing_image', message: 'Send base64-encoded chart image in "image" field' });
-  }
-
   if (!process.env.ANTHROPIC_API_KEY) {
     return res.status(503).json({ error: 'ai_not_configured', message: 'ANTHROPIC_API_KEY not set' });
+  }
+
+  // Text-only trading question (no image)
+  if (!image && prompt) {
+    try {
+      const result = await aiAnalysis.answerTradingQuestion(prompt);
+      if (!result.ok) {
+        return res.status(400).json({ error: 'query_failed', message: result.error });
+      }
+      if (result.text) {
+        return res.json({ ok: true, text: result.text });
+      }
+      return res.json({ ok: true, analysis: result.analysis });
+    } catch (err) {
+      console.error('[TextQuery] Error:', err.message);
+      return res.status(500).json({ error: 'server_error', message: err.message });
+    }
+  }
+
+  if (!image) {
+    return res.status(400).json({ error: 'missing_image', message: 'Send base64-encoded chart image in "image" field' });
   }
 
   // Strip data URI prefix if present

@@ -232,7 +232,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 @keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
 /* Notification badge */
-.t-sb-badge{min-width:18px;height:18px;border-radius:var(--radius-pill);background:var(--accent);color:#fff;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;margin-left:auto;flex-shrink:0;box-shadow:0 2px 10px rgba(139,111,71,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+/* badge removed */
 
 /* Signal separator in sidebar */
 .t-sb-sep{padding:16px 16px 6px;font-size:9px;color:var(--t3);letter-spacing:.14em;text-transform:uppercase;font-weight:800;display:flex;align-items:center;gap:10px}
@@ -260,11 +260,19 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 /* Confidence bar shimmer */
 .cm-an-bar-fill::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:barShimmer 3.5s ease-in-out infinite;pointer-events:none}
 @keyframes barShimmer{0%{left:-100%}40%,100%{left:100%}}
+@keyframes notifyPulse{0%{transform:translateX(calc(100% + 40px)) scale(.92);opacity:0}60%{transform:translateX(-6px) scale(1.01);opacity:1}100%{transform:translateX(0) scale(1);opacity:1}}
+@keyframes notifySlideUp{0%{transform:translateY(calc(100% + 100px)) scale(.95);opacity:0}60%{transform:translateY(-4px) scale(1.01);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
 
 /* Analysis card hover glow */
 .cm-analysis{transition:box-shadow .35s var(--ease-expo)}
 .cm-analysis.long:hover{box-shadow:0 0 32px rgba(63,175,135,.1)}
 .cm-analysis.short:hover{box-shadow:0 0 32px rgba(197,109,114,.1)}
+.cm-analysis.neutral::before{background:linear-gradient(90deg,transparent,rgba(139,111,71,.4),transparent)}
+.cm-analysis.neutral:hover{box-shadow:0 0 32px rgba(139,111,71,.08)}
+.cm-analysis.neutral .cm-an-icon{background:rgba(139,111,71,.08);color:var(--accent);box-shadow:0 0 24px rgba(139,111,71,.12),inset 0 1px 0 rgba(139,111,71,.1)}
+.cm-analysis.neutral .cm-an-dir{color:var(--accent)}
+.cm-analysis.neutral .cm-an-pct{color:var(--t3)}
+.cm-analysis.neutral .cm-an-bar-fill{background:linear-gradient(90deg,rgba(139,111,71,.2),var(--accent))}
 
 /* ── Chat view ── */
 .t-chat{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s}
@@ -401,6 +409,13 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .lf-card.short::before{background:linear-gradient(90deg,transparent,rgba(197,109,114,.5),transparent)}
 .lf-card.long:hover{box-shadow:0 0 80px rgba(63,175,135,.08),0 8px 40px rgba(0,0,0,.2),var(--glass-inset);border-color:rgba(63,175,135,.15)}
 .lf-card.short:hover{box-shadow:0 0 80px rgba(197,109,114,.08),0 8px 40px rgba(0,0,0,.2),var(--glass-inset);border-color:rgba(197,109,114,.15)}
+.lf-card.neutral::before{background:linear-gradient(90deg,transparent,rgba(139,111,71,.3),transparent)}
+.lf-card.neutral:hover{box-shadow:0 0 80px rgba(139,111,71,.06),0 8px 40px rgba(0,0,0,.2),var(--glass-inset);border-color:rgba(139,111,71,.15)}
+.lf-card.neutral .lf-arrow{background:rgba(139,111,71,.08);color:var(--accent);box-shadow:0 0 32px rgba(139,111,71,.1),inset 0 1px 0 rgba(139,111,71,.12)}
+.lf-card.neutral .lf-dir{color:var(--accent)}
+.lf-card.neutral .lf-pct{color:var(--t3)}
+.lf-card.neutral .lf-bar-fill{background:linear-gradient(90deg,rgba(139,111,71,.12),var(--accent))}
+.lf-card.neutral .lf-bar-fill::after{background:var(--accent);box-shadow:0 0 16px var(--accent)}
 .lf-head{display:flex;align-items:center;gap:22px;margin-bottom:32px}
 .lf-arrow{width:58px;height:58px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;transition:all .4s var(--ease-expo)}
 .lf-card.long .lf-arrow{background:rgba(63,175,135,.08);color:var(--long);box-shadow:0 0 32px rgba(63,175,135,.1),inset 0 1px 0 rgba(63,175,135,.12)}
@@ -443,8 +458,8 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .lf-log-strat{color:var(--t3);font-size:10px;margin-left:auto;font-weight:500}
 
 /* Notification toast */
-.notify-toast{position:fixed;top:80px;right:24px;background:rgba(14,14,16,.88);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid var(--glass-border);border-radius:var(--radius-xl);padding:18px 22px;display:flex;align-items:center;gap:14px;z-index:200;transform:translateX(calc(100% + 40px));transition:all .5s var(--ease-expo);box-shadow:0 8px 40px rgba(0,0,0,.3),var(--glass-inset);max-width:360px}
-.notify-toast.show{transform:translateX(0)}
+.notify-toast{position:fixed;top:80px;right:24px;background:rgba(14,14,16,.88);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid var(--glass-border);border-radius:var(--radius-xl);padding:18px 22px;display:flex;align-items:center;gap:14px;z-index:200;transform:translateX(calc(100% + 40px)) scale(.92);opacity:0;transition:transform .55s var(--ease-expo),opacity .4s var(--ease-expo),border-color .3s,box-shadow .3s;box-shadow:0 8px 40px rgba(0,0,0,.3),var(--glass-inset);max-width:360px;pointer-events:none}
+.notify-toast.show{transform:translateX(0) scale(1);opacity:1;pointer-events:auto;animation:notifyPulse .55s var(--ease-expo)}
 .notify-icon{font-size:20px;width:42px;height:42px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;background:var(--glass);border:1px solid var(--glass-border);flex-shrink:0}
 .notify-body{flex:1}
 .notify-title{font-size:12px;font-weight:800;color:var(--t1);margin-bottom:3px;letter-spacing:.01em}
@@ -497,7 +512,8 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .lf-ind{padding:12px 14px;border-radius:var(--radius-sm)}
 .lf-ind-v{font-size:14px}
 .lf-bar{margin-bottom:24px}
-.notify-toast{top:auto;bottom:80px;right:12px;left:12px;max-width:none}
+.notify-toast{top:auto;bottom:80px;right:12px;left:12px;max-width:none;transform:translateY(calc(100% + 100px)) scale(.95);opacity:0}
+.notify-toast.show{transform:translateY(0) scale(1);opacity:1;animation:notifySlideUp .55s var(--ease-expo)}
 
 .cm-chart{width:240px;height:140px}
 .cm-analysis{padding:18px}
@@ -657,29 +673,29 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="t-sb-sep"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Сигналы</div>
 <!-- Signal feeds -->
 <div class="t-sb-item signal-new" data-chat="eurusd" onclick="openChat('eurusd')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('eurusd')}">
-<div class="t-sb-pair" style="display:flex;align-items:center">EUR/USD <span class="t-sb-badge">3</span></div>
+<div class="t-sb-pair">EUR/USD</div>
 <div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:34</span></div>
-<div class="t-sb-preview"><span style="color:var(--long)">↑ LONG</span> · 87% — Trend Following</div>
+<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 87% — Trend Following</div>
 </div>
 <div class="t-sb-item signal-new" data-chat="gbpjpy" onclick="openChat('gbpjpy')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('gbpjpy')}">
-<div class="t-sb-pair" style="display:flex;align-items:center">GBP/JPY <span class="t-sb-badge">3</span></div>
+<div class="t-sb-pair">GBP/JPY</div>
 <div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:41</span></div>
-<div class="t-sb-preview"><span style="color:var(--short)">↓ SHORT</span> · 92% — Mean Reversion</div>
+<div class="t-sb-preview"><span style="color:var(--short)">↓ ЗАХОДИ В ШОРТ</span> · 92% — Mean Reversion</div>
 </div>
 <div class="t-sb-item" data-chat="btcusd" onclick="openChat('btcusd')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('btcusd')}">
-<div class="t-sb-pair" style="display:flex;align-items:center">BTC/USD <span class="t-sb-badge">2</span></div>
+<div class="t-sb-pair">BTC/USD</div>
 <div class="t-sb-meta"><span class="t-sb-tf">M5</span><span class="t-sb-time">11:55</span></div>
-<div class="t-sb-preview"><span style="color:var(--long)">↑ LONG</span> · 76% — Trend Following</div>
+<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 76% — Trend Following</div>
 </div>
 <div class="t-sb-item" data-chat="usdjpy" onclick="openChat('usdjpy')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('usdjpy')}">
-<div class="t-sb-pair" style="display:flex;align-items:center">USD/JPY <span class="t-sb-badge">2</span></div>
+<div class="t-sb-pair">USD/JPY</div>
 <div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:40</span></div>
-<div class="t-sb-preview"><span style="color:var(--short)">↓ SHORT</span> · 81% — Mean Reversion</div>
+<div class="t-sb-preview"><span style="color:var(--short)">↓ ЗАХОДИ В ШОРТ</span> · 81% — Mean Reversion</div>
 </div>
 <div class="t-sb-item" data-chat="audusd" onclick="openChat('audusd')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('audusd')}">
-<div class="t-sb-pair" style="display:flex;align-items:center">AUD/USD <span class="t-sb-badge">2</span></div>
+<div class="t-sb-pair">AUD/USD</div>
 <div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:22</span></div>
-<div class="t-sb-preview"><span style="color:var(--long)">↑ LONG</span> · 68% — Trend Following</div>
+<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 68% — Trend Following</div>
 </div>
 </div></div>
 <div class="t-sb-foot">Engine <b>S044 v5.1</b> · Latency <b id="latencyVal">12ms</b></div>
@@ -737,7 +753,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="lf-card long" id="lf-card-eurusd">
 <div class="lf-head">
 <div class="lf-arrow" id="lf-arrow-eurusd">↑</div>
-<div class="lf-info"><div class="lf-dir" id="lf-dir-eurusd">LONG</div><div class="lf-pair">EUR/USD · M1</div></div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-eurusd">ЗАХОДИ В ЛОНГ</div><div class="lf-pair">EUR/USD · M1</div></div>
 <div class="lf-pct" id="lf-pct-eurusd">87<span>%</span></div>
 </div>
 <div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-eurusd" style="width:87%"></div></div>
@@ -759,7 +775,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="lf-card short" id="lf-card-gbpjpy">
 <div class="lf-head">
 <div class="lf-arrow" id="lf-arrow-gbpjpy">↓</div>
-<div class="lf-info"><div class="lf-dir" id="lf-dir-gbpjpy">SHORT</div><div class="lf-pair">GBP/JPY · M1</div></div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-gbpjpy">ЗАХОДИ В ШОРТ</div><div class="lf-pair">GBP/JPY · M1</div></div>
 <div class="lf-pct" id="lf-pct-gbpjpy">92<span>%</span></div>
 </div>
 <div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-gbpjpy" style="width:92%"></div></div>
@@ -781,7 +797,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="lf-card long" id="lf-card-btcusd">
 <div class="lf-head">
 <div class="lf-arrow" id="lf-arrow-btcusd">↑</div>
-<div class="lf-info"><div class="lf-dir" id="lf-dir-btcusd">LONG</div><div class="lf-pair">BTC/USD · M5</div></div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-btcusd">ЗАХОДИ В ЛОНГ</div><div class="lf-pair">BTC/USD · M5</div></div>
 <div class="lf-pct" id="lf-pct-btcusd">76<span>%</span></div>
 </div>
 <div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-btcusd" style="width:76%"></div></div>
@@ -803,7 +819,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="lf-card short" id="lf-card-usdjpy">
 <div class="lf-head">
 <div class="lf-arrow" id="lf-arrow-usdjpy">↓</div>
-<div class="lf-info"><div class="lf-dir" id="lf-dir-usdjpy">SHORT</div><div class="lf-pair">USD/JPY · M1</div></div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-usdjpy">ЗАХОДИ В ШОРТ</div><div class="lf-pair">USD/JPY · M1</div></div>
 <div class="lf-pct" id="lf-pct-usdjpy">81<span>%</span></div>
 </div>
 <div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-usdjpy" style="width:81%"></div></div>
@@ -825,7 +841,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="lf-card long" id="lf-card-audusd">
 <div class="lf-head">
 <div class="lf-arrow" id="lf-arrow-audusd">↑</div>
-<div class="lf-info"><div class="lf-dir" id="lf-dir-audusd">LONG</div><div class="lf-pair">AUD/USD · M1</div></div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-audusd">ЗАХОДИ В ЛОНГ</div><div class="lf-pair">AUD/USD · M1</div></div>
 <div class="lf-pct" id="lf-pct-audusd">68<span>%</span></div>
 </div>
 <div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-audusd" style="width:68%"></div></div>
@@ -848,7 +864,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="cm-ava">S</div>
 <div class="cm-wrap">
 <div class="cm-bubble">
-<div class="cm-text">Добро пожаловать в <b style="color:var(--accent)">AI Society 044</b>.<br><br>Отправьте скриншот графика — я проведу технический анализ и дам точный сигнал <b style="color:var(--long)">LONG</b> / <b style="color:var(--short)">SHORT</b> с процентом уверенности.<br><br><span style="font-size:11px;color:var(--t3)">PNG · JPG · WEBP</span></div>
+<div class="cm-text">Добро пожаловать в <b style="color:var(--accent)">AI Society 044</b>.<br><br>Отправьте скриншот графика или задайте вопрос по трейдингу — я проведу технический анализ и дам точный сигнал <b style="color:var(--long)">ЗАХОДИ В ЛОНГ</b> / <b style="color:var(--short)">ЗАХОДИ В ШОРТ</b> с процентом уверенности.<br><br><span style="font-size:11px;color:var(--t3)">PNG · JPG · WEBP</span></div>
 </div>
 <div class="cm-time">сейчас</div>
 </div>
@@ -1084,20 +1100,21 @@ if(p.rsi>76&&p.dir==='long'&&Math.random()>.5){p.dir='short'}
 if(p.rsi<34&&p.dir==='short'&&Math.random()>.5){p.dir='long'}
 
 var card=document.getElementById('lf-card-'+pid);if(!card)return;
-card.className='lf-card '+p.dir;
-document.getElementById('lf-arrow-'+pid).textContent=p.dir==='long'?'↑':'↓';
-document.getElementById('lf-dir-'+pid).textContent=p.dir==='long'?'LONG':'SHORT';
+var isWaiting=p.pct<80;
+card.className='lf-card '+(isWaiting?'neutral':p.dir);
+document.getElementById('lf-arrow-'+pid).textContent=isWaiting?'⏳':p.dir==='long'?'↑':'↓';
+document.getElementById('lf-dir-'+pid).textContent=isWaiting?'ЖДИТЕ':p.dir==='long'?'ЗАХОДИ В ЛОНГ':'ЗАХОДИ В ШОРТ';
 document.getElementById('lf-pct-'+pid).innerHTML=p.pct+'<span>%</span>';
 document.getElementById('lf-bar-'+pid).style.width=p.pct+'%';
 document.getElementById('lf-rsi-'+pid).textContent=p.rsi;
 document.getElementById('lf-ema9-'+pid).textContent=fmtP(p.ema9,pid);
 document.getElementById('lf-ema21-'+pid).textContent=fmtP(p.ema21,pid);
 document.getElementById('lf-adx-'+pid).textContent=p.adx;
-document.getElementById('lf-strat-'+pid).textContent=strats[p.dir];
+document.getElementById('lf-strat-'+pid).textContent=isWaiting?'Формирование сигнала...':strats[p.dir];
 
 // Update sidebar
 var sb=document.querySelector('[data-chat="'+pid+'"] .t-sb-preview');
-if(sb){var c=p.dir==='long'?'var(--long)':'var(--short)';var a=p.dir==='long'?'↑ LONG':'↓ SHORT';sb.innerHTML='<span style="color:'+c+'">'+a+'</span> · '+p.pct+'% — '+(p.dir==='long'?'Trend Following':'Mean Reversion')}
+if(sb){if(isWaiting){sb.innerHTML='<span style="color:var(--t3)">⏳ ЖДИТЕ</span> · '+p.pct+'% — Формирование сигнала'}else{var c=p.dir==='long'?'var(--long)':'var(--short)';var a=p.dir==='long'?'↑ ЗАХОДИ В ЛОНГ':'↓ ЗАХОДИ В ШОРТ';sb.innerHTML='<span style="color:'+c+'">'+a+'</span> · '+p.pct+'% — '+(p.dir==='long'?'Trend Following':'Mean Reversion')}}
 
 // Add to log if direction changed
 if(oldDir!==p.dir){
@@ -1105,7 +1122,7 @@ var log=document.getElementById('lf-log-'+pid);
 if(log){
 var now=new Date();var t=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
 var el=document.createElement('div');el.className='lf-log-item '+p.dir;
-el.innerHTML='<span class="lf-log-time">'+t+'</span><span class="lf-log-dir">'+(p.dir==='long'?'↑ LONG':'↓ SHORT')+'</span><span class="lf-log-pct">'+p.pct+'%</span><span class="lf-log-strat">'+(p.dir==='long'?'Trend Following':'Mean Reversion')+'</span>';
+el.innerHTML='<span class="lf-log-time">'+t+'</span><span class="lf-log-dir">'+(p.dir==='long'?'↑ ЗАХОДИ В ЛОНГ':'↓ ЗАХОДИ В ШОРТ')+'</span><span class="lf-log-pct">'+p.pct+'%</span><span class="lf-log-strat">'+(p.dir==='long'?'Trend Following':'Mean Reversion')+'</span>';
 log.insertBefore(el,log.firstChild);
 if(log.children.length>8)log.removeChild(log.lastChild);
 }}
@@ -1122,9 +1139,11 @@ setInterval(tickTimers,1000);
 // Notification toast
 function showNotify(pid,p){
 if(!localStorage.getItem('s044_token'))return;
-if(p._ln&&Date.now()-p._ln<20000)return;p._ln=Date.now();
+var h=location.hash||'';if(h.indexOf('#/terminal')===-1&&h.indexOf('#/chat/')===-1)return;
+if(p.pct<80)return;
+if(p._ln&&Date.now()-p._ln<60000)return;p._ln=Date.now();
 var t=document.getElementById('notifyToast');if(!t)return;
-document.getElementById('notifyTitle').textContent=pairNames[pid]+' — '+p.pct+'% '+(p.dir==='long'?'LONG':'SHORT');
+document.getElementById('notifyTitle').textContent=pairNames[pid]+' — '+p.pct+'% '+(p.dir==='long'?'ЗАХОДИ В ЛОНГ':'ЗАХОДИ В ШОРТ');
 document.getElementById('notifyText').textContent=strats[p.dir];
 document.getElementById('notifyIcon').textContent=p.dir==='long'?'📈':'📉';
 t.dataset.pair=pid;
@@ -1266,13 +1285,31 @@ container.scrollTop=container.scrollHeight;
 return wrap;
 }
 
+function _isTradingQuery(text){
+var t=text.toLowerCase();
+var keywords=['трейд','торг','сигнал','график','анализ','свеч','тренд','уровн','поддержк','сопротивлен','ema','rsi','macd','adx','индикатор','стратеги','вход','выход','стоп','тейк','экспирац','таймфрейм','фибоначчи','bollinger','паттерн','дивергенц','конвергенц','лонг','шорт','long','short','buy','sell','call','put','бинарн','опцион','forex','форекс','криптовалют','биткоин','bitcoin','eth','btc','eur','usd','gbp','jpy','aud','волатильн','объём','volume','candle','support','resistance','breakout','пробой','откат','pullback','скальп','swing','price action','японск','доджи','молот','engulfing','марубозу','otc','pocket option','quotex'];
+for(var i=0;i<keywords.length;i++){if(t.indexOf(keywords[i])!==-1)return true}
+return false;
+}
+
 function sendAnalysis(){
 var msgs=document.getElementById('analysisMsgs');
 if(!_pendingFile){
 var field=document.getElementById('chatAnalysisField');
-if(field.value.trim()){
-_addChatMsg(msgs,'user','<div class="cm-text">'+field.value.replace(/</g,'&lt;')+'</div>');
-_addChatMsg(msgs,'ai','<div class="cm-text">Отправьте скриншот графика — нажмите 📎 слева.</div>');
+var text=field.value.trim();
+if(text){
+_addChatMsg(msgs,'user','<div class="cm-text">'+text.replace(/</g,'&lt;')+'</div>');
+if(_isTradingQuery(text)){
+var typingEl=_addChatMsg(msgs,'ai','<div class="chat-typing"><span></span><span></span><span></span></div>');
+_apiCall('POST','/api/analysis',{prompt:text}).then(function(d){
+typingEl.remove();
+if(d.ok&&d.analysis){_renderAnalysis(msgs,d.analysis)}
+else if(d.ok&&d.text){_addChatMsg(msgs,'ai','<div class="cm-text">'+d.text+'</div>')}
+else{_addChatMsg(msgs,'ai','<div class="cm-text">'+(d.message||d.text||'Попробуйте переформулировать вопрос или отправьте скриншот графика.')+'</div>')}
+}).catch(function(){_addChatMsg(msgs,'ai','<div class="cm-text" style="color:var(--short)">Ошибка соединения с сервером</div>')});
+}else{
+_addChatMsg(msgs,'ai','<div class="cm-text">Я анализирую только <b style="color:var(--accent)">трейдинг и финансовые рынки</b>.<br><br>Отправьте скриншот графика или задайте вопрос по трейдингу — стратегии, индикаторы, сигналы, анализ пар.</div>');
+}
 field.value='';
 }
 return;
@@ -1307,8 +1344,10 @@ var isCall=dir==='CALL'||dir==='LONG'||dir==='BUY';
 var isNeutral=dir==='NEUTRAL';
 var cls=isNeutral?'neutral':isCall?'long':'short';
 var arrow=isNeutral?'—':isCall?'↑':'↓';
-var label=isNeutral?'WAIT':isCall?'LONG':'SHORT';
 var pct=a.confidence||0;
+var isWeak=pct<80&&!isNeutral;
+var label=isNeutral||isWeak?'ЖДИТЕ':isCall?'ЗАХОДИ В ЛОНГ':'ЗАХОДИ В ШОРТ';
+if(isWeak){cls='neutral';arrow='⏳';}
 var pair=(a.pair||'—')+(a.timeframe?' · '+a.timeframe:'');
 var reasons='';
 if(a.indicators&&typeof a.indicators==='object'&&!Array.isArray(a.indicators)){
@@ -1337,6 +1376,7 @@ var html='<div class="cm-analysis '+cls+'">'
 +(reasons?'<ul class="cm-an-reasons">'+reasons+'</ul>':'')
 +'<div class="cm-an-strat"><div class="cm-an-strat-icon"></div><span class="cm-an-strat-text">'+strat+'</span></div>'
 +'</div>';
+if(isWeak){html+='<div class="cm-text" style="margin-top:12px;font-size:12px;color:var(--t3);padding:12px 16px;background:var(--glass);border-radius:var(--radius-sm);border:1px solid var(--glass-border)">⏳ <b style="color:var(--accent)">Сигнал формируется.</b> Уверенность ниже 80% — рекомендуем дождаться усиления тренда перед входом в сделку.</div>'}
 _addChatMsg(container,'ai',html);
 }
 
@@ -1359,7 +1399,7 @@ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAnalysis()}
 <!-- Notification Toast -->
 <div class="notify-toast" id="notifyToast" onclick="notifyNav()" style="cursor:pointer">
 <div class="notify-icon" id="notifyIcon">📈</div>
-<div class="notify-body"><div class="notify-title" id="notifyTitle">EUR/USD — 87% LONG</div><div class="notify-text" id="notifyText">Trend Following · EMA + RSI</div><div class="notify-hint">Нажмите для подробного анализа →</div></div>
+<div class="notify-body"><div class="notify-title" id="notifyTitle">EUR/USD — 87% ЗАХОДИ В ЛОНГ</div><div class="notify-text" id="notifyText">Trend Following · EMA + RSI</div><div class="notify-hint">Нажмите для подробного анализа →</div></div>
 <div class="notify-close" onclick="event.stopPropagation();document.getElementById('notifyToast').classList.remove('show')">×</div>
 </div>
 </body>
