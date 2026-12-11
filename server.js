@@ -518,6 +518,7 @@ app.post('/api/analysis', requireAuth, async (req, res) => {
     );
 
     if (!result.ok) {
+      console.error('[Analysis] Failed:', result.error, result.raw ? result.raw.substring(0, 200) : '');
       return res.status(400).json({ error: 'analysis_failed', message: result.error });
     }
 

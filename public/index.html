@@ -1232,7 +1232,7 @@ var base64=dataUri.split(',')[1];
 _apiCall('POST','/api/analysis',{image:base64,mediaType:mediaType,prompt:prompt}).then(function(d){
 typingEl.remove();
 if(d.ok&&d.analysis){_renderAnalysis(msgs,d.analysis)}
-else{_addChatMsg(msgs,'ai','<div class="cm-text" style="color:var(--short)">Ошибка: '+(d.error||'не удалось проанализировать')+'</div>')}
+else{_addChatMsg(msgs,'ai','<div class="cm-text" style="color:var(--short)">Ошибка: '+(d.message||d.error||'не удалось проанализировать')+'</div>')}
 }).catch(function(err){
 typingEl.remove();
 _addChatMsg(msgs,'ai','<div class="cm-text" style="color:var(--short)">Ошибка соединения с сервером</div>');
