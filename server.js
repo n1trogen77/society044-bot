@@ -13,6 +13,7 @@ const codes = require('./lib/codes');
 const poBridge = require('./lib/po-bridge');
 const trading = require('./lib/trading');
 const signals = require('./lib/signals');
+const analyzer = require('./lib/analyzer');
 const telegram = require('./lib/telegram');
 const aiAnalysis = require('./lib/ai-analysis');
 
@@ -446,6 +447,14 @@ app.get('/api/signals', async (req, res) => {
   res.json({ signals: signals.getState() });
 });
 
+// On-demand signal for a pair and trade duration: /api/signal?pair=EUR/USD%20OTC&expiry=60
+app.get('/api/signal', requireAuth, async (req, res) => {
+  const pair = String(req.query.pair || '');
+  const expiry = parseInt(req.query.expiry);
+  const status = signals.getState()[pair];
+  res.json(analyzer.analyze(pair, expiry, status));
+});
+
 // Admin: test Telegram notification
 app.post('/api/signals/test-notify', requireAdmin, async (req, res) => {
   try {
@@ -776,7 +785,8 @@ poProxy.on('connection', async (ws, req) => {
   // Cleanup expired sessions every hour
   setInterval(() => auth.cleanupExpiredSessions(), 3600 * 1000);
 
-  // Start signal engine
+  // Start signal engine (analyzer listens to the same PO feed)
+  analyzer.init();
   signals.start();
   if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
     console.log('[Startup] Telegram notifications enabled');

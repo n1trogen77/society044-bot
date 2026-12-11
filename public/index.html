@@ -556,6 +556,80 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 @media(prefers-reduced-motion:reduce){
 *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ── Menu ── */
+.t-nav-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:var(--radius-md);cursor:pointer;margin-bottom:4px;border:1px solid transparent;color:var(--t2);font-size:13px;font-weight:600;letter-spacing:.01em;transition:all .3s var(--ease-expo);position:relative}
+.t-nav-item:hover{background:var(--glass-hover);border-color:var(--glass-border);color:var(--t1);transform:translateX(2px)}
+.t-nav-item:active{transform:scale(.97)}
+.t-nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.t-nav-item.active{background:rgba(139,111,71,.07);border-color:rgba(139,111,71,.15);color:var(--t1);box-shadow:0 4px 20px rgba(139,111,71,.06),var(--glass-inset)}
+.t-nav-item.active::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(to bottom,var(--accent),var(--accent-dark))}
+.t-nav-ic{width:18px;height:18px;color:var(--t3);display:inline-flex;transition:color .25s}
+.t-nav-ic svg{width:100%;height:100%}
+.t-nav-item:hover .t-nav-ic{color:var(--accent-light)}
+.t-nav-item.active .t-nav-ic{color:var(--accent)}
+.t-nav-badge{margin-left:auto;font-size:10px;font-weight:800;color:var(--long);background:rgba(63,175,135,.08);border:1px solid rgba(63,175,135,.15);padding:2px 8px;border-radius:var(--radius-pill)}
+.t-nav-badge:empty{display:none}
+
+/* ── Home actions ── */
+.tw-actions{width:100%;max-width:480px;display:grid;gap:12px;animation:fadeInUp .6s ease .2s both}
+.tw-action{display:flex;align-items:center;gap:16px;padding:18px 20px;text-align:left;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-xl);cursor:pointer;transition:all .4s var(--ease-expo);box-shadow:var(--shadow-glass)}
+.tw-action:hover{border-color:rgba(139,111,71,.3);background:var(--glass-hover);transform:translateY(-2px);box-shadow:0 0 48px rgba(139,111,71,.1),0 8px 40px rgba(0,0,0,.2),var(--glass-inset)}
+.tw-action:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tw-action-ic{width:44px;height:44px;border-radius:var(--radius-sm);background:rgba(139,111,71,.1);color:var(--accent-light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tw-action-ic svg{width:20px;height:20px}
+.tw-action-body{flex:1;min-width:0}
+.tw-action-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:3px}
+.tw-action-sub{font-size:12px;color:var(--t3)}
+.tw-action-meta{font-size:11px;color:var(--t2);margin-top:8px;display:flex;align-items:center;gap:6px}
+.tw-action-go{color:var(--t3);font-size:18px;transition:all .3s var(--ease-expo)}
+.tw-action:hover .tw-action-go{color:var(--accent-light);transform:translateX(3px)}
+.lf-dot-sm{width:6px;height:6px;border-radius:50%;background:var(--long);box-shadow:0 0 8px var(--long);display:inline-block}
+.lf-dot-sm.off{background:var(--t3);box-shadow:none}
+.tw-entrance .tw-actions{animation:twEntrFade .6s ease .7s both}
+
+/* ── Signals screen ── */
+.sx-view{height:100%;overflow-y:auto;padding:36px 24px 48px}
+.sx-view::-webkit-scrollbar{width:4px}
+.sx-view::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.sx-wrap{max-width:640px;margin:0 auto;animation:fadeInUp .5s var(--ease-expo) both}
+.sx-head{margin-bottom:28px}
+.sx-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:500;letter-spacing:.02em;margin-bottom:6px}
+.sx-sub{font-size:13px;color:var(--t3);line-height:1.7}
+.sx-step{margin-bottom:26px}
+.sx-step-label{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);margin-bottom:14px}
+.sx-num{width:22px;height:22px;border-radius:50%;background:rgba(139,111,71,.12);color:var(--accent-light);display:inline-flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:0}
+.sx-group{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin:14px 0 8px}
+.sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sx-pair{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:13px 14px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-md);color:var(--t1);font-family:inherit;cursor:pointer;text-align:left;transition:all .3s var(--ease-expo)}
+.sx-pair:hover:not(:disabled){border-color:rgba(139,111,71,.3);background:var(--glass-hover);transform:translateY(-1px)}
+.sx-pair.active{border-color:rgba(139,111,71,.55);background:rgba(139,111,71,.1);box-shadow:0 0 24px rgba(139,111,71,.12),var(--glass-inset)}
+.sx-pair:disabled{opacity:.35;cursor:not-allowed}
+.sx-pair-name{font-size:13px;font-weight:700;letter-spacing:.02em}
+.sx-pair-name i{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-left:2px}
+.sx-pair-st{font-size:10px;font-weight:600;color:var(--t3)}
+.sx-pair-st.st-live{color:var(--long)}
+.sx-tf{display:flex;flex-wrap:wrap;gap:8px}
+.sx-chip{padding:11px 18px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-pill);color:var(--t2);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s var(--ease-expo)}
+.sx-chip:hover{border-color:rgba(139,111,71,.3);color:var(--t1)}
+.sx-chip.active{border-color:rgba(139,111,71,.55);background:rgba(139,111,71,.12);color:var(--t1)}
+.sx-go{width:100%;padding:17px;border:none;border-radius:var(--radius-lg);background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:#fff;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.03em;cursor:pointer;transition:all .35s var(--ease-expo);box-shadow:0 6px 24px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.1)}
+.sx-go:hover:not(:disabled){background:linear-gradient(135deg,var(--accent-light),var(--accent));transform:translateY(-1px);box-shadow:0 10px 32px rgba(139,111,71,.3)}
+.sx-go:active:not(:disabled){transform:scale(.98)}
+.sx-go:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.sx-card{margin-top:24px}
+.sx-card .cm-analysis{background:rgba(14,14,16,.7);border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-inset)}
+.sx-card .cm-an-reasons b{color:var(--t1);font-weight:600}
+.sx-card.stale .cm-analysis{opacity:.4;filter:grayscale(.7);transition:all .5s}
+.sx-valid{text-align:center;font-size:11px;color:var(--t3);margin-top:12px}
+.sx-valid b{color:var(--accent-light)}
+.sx-msg{margin-top:24px;padding:16px 18px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-md);font-size:13px;color:var(--t2);text-align:center}
+@media(max-width:768px){
+.sx-view{padding:24px 14px 40px}
+.sx-title{font-size:26px}
+.sx-grid{grid-template-columns:repeat(2,1fr)}
+.sx-chip{padding:10px 14px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -666,72 +740,12 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <!-- Sidebar -->
 <aside class="t-sidebar" id="sidebar">
 <div class="t-sb-head">
-<span class="t-sb-title">Чаты</span>
-<div class="t-sb-new" onclick="showWelcome()" title="На главную" role="button" aria-label="На главную" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWelcome()}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+<span class="t-sb-title">Меню</span>
 </div>
 <div class="t-sb-list-wrap"><div class="t-sb-list">
-<!-- Analysis chat -->
-<div class="t-sb-item" data-chat="analysis" onclick="openChat('analysis')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('analysis')}">
-<div class="t-sb-pair"><span class="t-sb-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 8.5 2 12l7.5 3.5L12 22l2.5-6.5L22 12l-7.5-3.5z"/></svg></span> AI Society 044</div>
-<div class="t-sb-meta"><span class="t-sb-tf">ЧАТ</span><span class="t-sb-time">12:50</span></div>
-<div class="t-sb-preview">Анализ рынка за секунды</div>
-</div>
-<!-- Signal separator -->
-<div class="t-sb-sep"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Сигналы</div>
-<!-- Signal feeds -->
-<div class="t-sb-item signal-new" data-chat="eurusd" onclick="openChat('eurusd')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('eurusd')}">
-<div class="t-sb-pair">EUR/USD</div>
-<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:34</span></div>
-<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 87% — Trend Following</div>
-</div>
-<div class="t-sb-item signal-new" data-chat="gbpjpy" onclick="openChat('gbpjpy')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('gbpjpy')}">
-<div class="t-sb-pair">GBP/JPY</div>
-<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:41</span></div>
-<div class="t-sb-preview"><span style="color:var(--short)">↓ ЗАХОДИ В ШОРТ</span> · 92% — Mean Reversion</div>
-</div>
-<div class="t-sb-item" data-chat="btcusd" onclick="openChat('btcusd')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('btcusd')}">
-<div class="t-sb-pair">BTC/USD</div>
-<div class="t-sb-meta"><span class="t-sb-tf">M5</span><span class="t-sb-time">11:55</span></div>
-<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 76% — Trend Following</div>
-</div>
-<div class="t-sb-item" data-chat="usdjpy" onclick="openChat('usdjpy')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('usdjpy')}">
-<div class="t-sb-pair">USD/JPY</div>
-<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:40</span></div>
-<div class="t-sb-preview"><span style="color:var(--short)">↓ ЗАХОДИ В ШОРТ</span> · 81% — Mean Reversion</div>
-</div>
-<div class="t-sb-item" data-chat="audusd" onclick="openChat('audusd')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('audusd')}">
-<div class="t-sb-pair">AUD/USD</div>
-<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:22</span></div>
-<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 68% — Trend Following</div>
-</div>
-<!-- OTC separator -->
-<div class="t-sb-sep"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> OTC Сигналы</div>
-<!-- OTC Signal feeds -->
-<div class="t-sb-item" data-chat="eurusd_otc" onclick="openChat('eurusd_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('eurusd_otc')}">
-<div class="t-sb-pair">EUR/USD <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
-<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:10</span></div>
-<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 83% — Trend Following</div>
-</div>
-<div class="t-sb-item" data-chat="eurgbp_otc" onclick="openChat('eurgbp_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('eurgbp_otc')}">
-<div class="t-sb-pair">EUR/GBP <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
-<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:05</span></div>
-<div class="t-sb-preview"><span style="color:var(--short)">↓ ЗАХОДИ В ШОРТ</span> · 78% — Mean Reversion</div>
-</div>
-<div class="t-sb-item" data-chat="usdchf_otc" onclick="openChat('usdchf_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('usdchf_otc')}">
-<div class="t-sb-pair">USD/CHF <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
-<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:58</span></div>
-<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 71% — Trend Following</div>
-</div>
-<div class="t-sb-item" data-chat="gbpusd_otc" onclick="openChat('gbpusd_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('gbpusd_otc')}">
-<div class="t-sb-pair">GBP/USD <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
-<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:50</span></div>
-<div class="t-sb-preview"><span style="color:var(--short)">↓ ЗАХОДИ В ШОРТ</span> · 85% — Mean Reversion</div>
-</div>
-<div class="t-sb-item" data-chat="audcad_otc" onclick="openChat('audcad_otc')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('audcad_otc')}">
-<div class="t-sb-pair">AUD/CAD <span style="font-size:9px;color:var(--accent);font-weight:800;letter-spacing:.08em">OTC</span></div>
-<div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:42</span></div>
-<div class="t-sb-preview"><span style="color:var(--long)">↑ ЗАХОДИ В ЛОНГ</span> · 74% — Trend Following</div>
-</div>
+<div class="t-nav-item" data-nav="home" onclick="showWelcome()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWelcome()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="t-nav-label">Главная</span></div>
+<div class="t-nav-item" data-nav="analysis" onclick="openChat('analysis')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('analysis')}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 8.5 2 12l7.5 3.5L12 22l2.5-6.5L22 12l-7.5-3.5z"/></svg></span><span class="t-nav-label">AI Society 044</span></div>
+<div class="t-nav-item" data-nav="signals" onclick="openSignals()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSignals()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span><span class="t-nav-label">Сигналы</span><span class="t-nav-badge" id="navOpenCount"></span></div>
 </div></div>
 <div class="t-sb-foot">Engine <b>S044 v5.1</b> · Latency <b id="latencyVal">12ms</b></div>
 <div style="padding:12px 16px;border-top:1px solid var(--border)">
@@ -763,14 +777,18 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="tw-title">SOCIETY</div>
 <div class="tw-line"></div>
 <div class="tw-sub">Добро пожаловать</div>
-<div class="tw-desc">Персональный AI-аналитик к вашим услугам. Отправьте скриншот графика — получите точный сигнал с обоснованием за секунды.</div>
-<div class="tw-input-wrap">
-<div class="tw-input-box" onclick="startNewChat()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startNewChat()}">
-<div class="tw-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></div>
-<span class="tw-input-placeholder">Начать анализ</span>
-<div class="tw-input-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+<div class="tw-desc">AI-терминал для бинарных опционов. Выберите, с чего начать.</div>
+<div class="tw-actions">
+<div class="tw-action" onclick="openSignals()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSignals()}">
+<div class="tw-action-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+<div class="tw-action-body"><div class="tw-action-title">Получить сигнал</div><div class="tw-action-sub">Пара и время сделки → вход вверх или вниз</div><div class="tw-action-meta" id="homeOpenPairs">Проверяем рынок…</div></div>
+<div class="tw-action-go">→</div>
 </div>
-<div class="tw-hint">PNG · JPG · WEBP</div>
+<div class="tw-action" onclick="openChat('analysis')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('analysis')}">
+<div class="tw-action-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 8.5 2 12l7.5 3.5L12 22l2.5-6.5L22 12l-7.5-3.5z"/></svg></div>
+<div class="tw-action-body"><div class="tw-action-title">AI Society 044</div><div class="tw-action-sub">Разбор графика по скриншоту</div></div>
+<div class="tw-action-go">→</div>
+</div>
 </div>
 <div class="tw-tg-link">
 <span>Появились вопросы?</span>
@@ -781,17 +799,17 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 </div>
 </div>
 
-<!-- ═══ Signal Views (rendered by JS) ═══ -->
-<div class="t-chat" id="chat-eurusd"><div class="sg-view" id="sg-eurusd"></div></div>
-<div class="t-chat" id="chat-gbpjpy"><div class="sg-view" id="sg-gbpjpy"></div></div>
-<div class="t-chat" id="chat-btcusd"><div class="sg-view" id="sg-btcusd"></div></div>
-<div class="t-chat" id="chat-usdjpy"><div class="sg-view" id="sg-usdjpy"></div></div>
-<div class="t-chat" id="chat-audusd"><div class="sg-view" id="sg-audusd"></div></div>
-<div class="t-chat" id="chat-eurusd_otc"><div class="sg-view" id="sg-eurusd_otc"></div></div>
-<div class="t-chat" id="chat-eurgbp_otc"><div class="sg-view" id="sg-eurgbp_otc"></div></div>
-<div class="t-chat" id="chat-usdchf_otc"><div class="sg-view" id="sg-usdchf_otc"></div></div>
-<div class="t-chat" id="chat-gbpusd_otc"><div class="sg-view" id="sg-gbpusd_otc"></div></div>
-<div class="t-chat" id="chat-audcad_otc"><div class="sg-view" id="sg-audcad_otc"></div></div>
+<!-- ═══ Signals: pick pair + trade duration ═══ -->
+<div class="t-chat" id="chat-signals"><div class="sx-view"><div class="sx-wrap">
+<div class="sx-head"><div class="sx-title">Получить сигнал</div><div class="sx-sub">Выберите пару и время сделки. Анализ строится под выбранную экспирацию на живых котировках Pocket Option.</div></div>
+<div class="sx-step"><div class="sx-step-label"><span class="sx-num">1</span>Валютная пара</div>
+<div class="sx-group">Рынок</div><div class="sx-grid" id="sxPairsMarket"></div>
+<div class="sx-group">OTC · 24/7</div><div class="sx-grid" id="sxPairsOtc"></div>
+</div>
+<div class="sx-step"><div class="sx-step-label"><span class="sx-num">2</span>Время сделки</div><div class="sx-tf" id="sxTf"></div></div>
+<button class="sx-go" id="sxGo" type="button" disabled onclick="getSignal()">Выберите пару и время</button>
+<div id="sxResult"></div>
+</div></div></div>
 
 <!-- ═══ AI Analysis Chat (interactive — user sends screenshots) ═══ -->
 <input type="file" id="chartFileInput" accept="image/png,image/jpeg,image/webp" style="display:none">
@@ -855,7 +873,7 @@ time+=.15;requestAnimationFrame(draw)}draw()})();
 
 // ══════ ROUTER ══════
 var currentChat=null;
-var chatNames={analysis:'AI Society 044',eurusd:'EUR/USD',gbpjpy:'GBP/JPY',btcusd:'BTC/USD',usdjpy:'USD/JPY',audusd:'AUD/USD',eurusd_otc:'EUR/USD OTC',eurgbp_otc:'EUR/GBP OTC',usdchf_otc:'USD/CHF OTC',gbpusd_otc:'GBP/USD OTC',audcad_otc:'AUD/CAD OTC'};
+var chatNames={analysis:'AI Society 044',signals:'Сигналы'};
 
 function go(hash){if(location.hash!==hash)location.hash=hash;else handleRoute()}
 
@@ -874,6 +892,10 @@ document.getElementById('form-'+hash.replace('#/','')).classList.add('show');
 if(!localStorage.getItem('s044_token')){go('#/login');return}
 if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar();_playWelcomeAnim()}
 _showWelcome();
+} else if(hash==='#/signals'){
+if(!localStorage.getItem('s044_token')){go('#/login');return}
+if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
+_openChat('signals');
 } else if(hash.indexOf('#/chat/')===0){
 if(!localStorage.getItem('s044_token')){go('#/login');return}
 var chatId=hash.replace('#/chat/','');
@@ -900,6 +922,8 @@ function closeTerminal(){doLogout()}
 function showWelcome(){go('#/terminal')}
 function openChat(id){go('#/chat/'+id)}
 function startNewChat(){go('#/chat/analysis')}
+function openSignals(){go('#/signals')}
+function _setNav(key){document.querySelectorAll('.t-nav-item').forEach(function(it){it.classList.toggle('active',it.getAttribute('data-nav')===key)})}
 
 function _playWelcomeAnim(){
 var w=document.getElementById('welcomeView');
@@ -912,8 +936,9 @@ function _showWelcome(){
 document.querySelectorAll('.t-chat').forEach(function(c){c.classList.remove('active')});
 document.getElementById('welcomeView').classList.remove('hidden');
 var tp=document.getElementById('topbarPair');tp.style.opacity='0';setTimeout(function(){tp.textContent='SOCIETY 044';tp.style.opacity='1'},150);
-document.querySelectorAll('.t-sb-item').forEach(function(it){it.classList.remove('active')});
+_setNav('home');
 currentChat=null;
+if(window.sxRefreshStatus)window.sxRefreshStatus();
 if(window.innerWidth<769){document.getElementById('sidebar').classList.add('collapsed');document.getElementById('sidebarOverlay').classList.remove('show')}
 }
 
@@ -923,8 +948,9 @@ document.querySelectorAll('.t-chat').forEach(function(c){c.classList.remove('act
 var chatEl=document.getElementById('chat-'+id);
 if(chatEl)chatEl.classList.add('active');
 var tp=document.getElementById('topbarPair');tp.style.opacity='0';setTimeout(function(){tp.textContent=chatNames[id]||id;tp.style.opacity='1'},150);
-document.querySelectorAll('.t-sb-item').forEach(function(it){it.classList.toggle('active',it.getAttribute('data-chat')===id)});
+_setNav(id);
 currentChat=id;
+if(id==='signals'&&window.sxOnOpen)window.sxOnOpen();
 if(id==='analysis'){drawMiniChart('chartCAnalysis',77,'up')}
 var msgs=chatEl?chatEl.querySelector('.chat-msgs'):null;
 if(msgs)msgs.scrollTop=msgs.scrollHeight;
@@ -1003,156 +1029,6 @@ window.addEventListener('resize',function(){if(currentChat==='analysis'){drawMin
 
 // ══════ INIT ROUTE ══════
 if(location.hash&&location.hash!=='#/'&&location.hash!=='#')handleRoute();
-
-// ══════ LIVE SIGNAL ENGINE ══════
-(function(){
-var pairs={
-eurusd:{pct:87,rsi:62,dir:'long',ema9:1.0847,ema21:1.0832,adx:28},
-gbpjpy:{pct:92,rsi:78,dir:'short',ema9:193.65,ema21:193.80,adx:18},
-btcusd:{pct:76,rsi:58,dir:'long',ema9:103450,ema21:103200,adx:24},
-usdjpy:{pct:81,rsi:74,dir:'short',ema9:149.85,ema21:149.70,adx:22},
-audusd:{pct:68,rsi:55,dir:'long',ema9:0.6535,ema21:0.6520,adx:20},
-eurusd_otc:{pct:83,rsi:64,dir:'long',ema9:1.0852,ema21:1.0838,adx:26},
-eurgbp_otc:{pct:78,rsi:72,dir:'short',ema9:0.8345,ema21:0.8358,adx:19},
-usdchf_otc:{pct:71,rsi:57,dir:'long',ema9:0.8912,ema21:0.8898,adx:21},
-gbpusd_otc:{pct:85,rsi:76,dir:'short',ema9:1.2648,ema21:1.2665,adx:25},
-audcad_otc:{pct:74,rsi:52,dir:'long',ema9:0.9145,ema21:0.9130,adx:18}
-};
-var strats={long:'Trend Following · EMA + RSI',short:'Mean Reversion · BB + RSI'};
-var pairNames={eurusd:'EUR/USD',gbpjpy:'GBP/JPY',btcusd:'BTC/USD',usdjpy:'USD/JPY',audusd:'AUD/USD',eurusd_otc:'EUR/USD OTC',eurgbp_otc:'EUR/GBP OTC',usdchf_otc:'USD/CHF OTC',gbpusd_otc:'GBP/USD OTC',audcad_otc:'AUD/CAD OTC'};
-var secCounters={};
-
-function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
-function fmtP(v,pid){
-if(pid==='btcusd')return Math.round(v).toLocaleString();
-if(pid==='usdjpy'||pid==='gbpjpy')return v.toFixed(2);
-return v.toFixed(4);
-}
-
-function _trendText(p){
-var isLong=p.dir==='long';
-if(isLong){return p.rsi<40?'слабый восходящий':p.rsi<60?'восходящий':'сильный восходящий'}
-return p.rsi>70?'сильный нисходящий':p.rsi>50?'нисходящий':'слабый нисходящий';
-}
-function _emaText(p){
-var isLong=p.dir==='long';
-return isLong?'EMA 9 > EMA 21 — бычий сигнал':'EMA 9 < EMA 21 — медвежий сигнал';
-}
-function _rsiText(p){
-if(p.rsi>75)return p.rsi+' — зона перекупленности, давление продавцов';
-if(p.rsi>60)return p.rsi+' — зона перекупленности не достигнута';
-if(p.rsi<30)return p.rsi+' — зона перепроданности, давление покупателей';
-if(p.rsi<45)return p.rsi+' — приближение к зоне перепроданности';
-return p.rsi+' — нейтральная зона';
-}
-function _patternText(p){
-var isLong=p.dir==='long';
-var pats=['формирование бычьего импульса','отскок от поддержки','продолжение восходящего тренда','пробой локального максимума'];
-var patsS=['давление продавцов усиливается','пробой поддержки','продолжение нисходящего тренда после пробоя','формирование медвежьего импульса'];
-return isLong?pats[Math.abs(p.rsi)%pats.length]:patsS[Math.abs(p.rsi)%patsS.length];
-}
-function _suppRes(p,pid){
-var e9=p.ema9;var step=pid==='btcusd'?150:pid==='gbpjpy'||pid==='usdjpy'?0.15:0.0012;
-var s1=(e9-step*2),s2=(e9-step*3.5);
-var r1=(e9+step*1.5),r2=(e9+step*3);
-return{s:[fmtP(s1,pid),fmtP(s2,pid)],r:[fmtP(r1,pid),fmtP(r2,pid)]};
-}
-function _volumeText(p){
-if(p.adx>30)return 'объём подтверждает направление движения';
-if(p.adx>20)return 'объём умеренный, подтверждает текущий тренд';
-return 'объём скопирован на боковых движениях';
-}
-function _reasoningText(p,pid){
-var name=pairNames[pid];var e9=fmtP(p.ema9,pid);var e21=fmtP(p.ema21,pid);
-var isLong=p.dir==='long';
-if(isLong){
-return name+' находится в '+_trendText(p)+' тренде на M1. EMA 9 ('+e9+') выше EMA 21 ('+e21+'), что подтверждает бычий контроль. ADX '+p.adx+' указывает на '+(p.adx>25?'сильный':'умеренный')+' тренд. Рекомендуется CALL с экспирацией 2-3 минуты.';
-}
-return name+' находится в '+_trendText(p)+' тренде на M1. EMA 9 ('+e9+') ниже EMA 21 ('+e21+'), что свидетельствует о медвежьем контроле. ADX '+p.adx+' указывает на '+(p.adx>25?'сильный':'умеренный')+' тренд. Рекомендуется PUT с экспирацией 2-3 минуты.';
-}
-
-function renderSignalCard(pid){
-var p=pairs[pid];var container=document.getElementById('sg-'+pid);if(!container)return;
-var isWaiting=p.pct<80;var isLong=p.dir==='long';
-var cls=isWaiting?'neutral':p.dir;
-var arrow=isWaiting?'⏳':isLong?'↑':'↓';
-var label=isWaiting?'ЖДИТЕ':isLong?'ЗАХОДИ В ЛОНГ':'ЗАХОДИ В ШОРТ';
-var name=pairNames[pid];var isOtc=pid.indexOf('_otc')!==-1;
-var sr=_suppRes(p,pid);
-var html='<div class="sg-live"><span class="lf-dot"></span><span class="sg-live-label">LIVE</span>'
-+(isOtc?'<span class="lf-otc-tag">OTC</span>':'')
-+'<span class="sg-live-upd" id="lf-upd-'+pid+'">обновлено 0с назад</span></div>'
-+'<div class="cm-analysis '+cls+'">'
-+'<div class="cm-an-head"><div class="cm-an-icon">'+arrow+'</div>'
-+'<div class="cm-an-dir-wrap"><span class="cm-an-dir">'+label+'</span><span class="cm-an-pair">'+name+' · M1</span></div>'
-+'<span class="cm-an-pct">'+p.pct+'<span class="cm-an-pct-sign">%</span></span></div>'
-+'<div class="cm-an-bar-wrap"><div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">'+p.pct+'%</span></div>'
-+'<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:'+p.pct+'%"></div></div></div>'
-+'<div class="cm-an-div"></div>'
-+'<ul class="cm-an-reasons">'
-+'<li><b>Тренд:</b> '+_trendText(p)+'</li>'
-+'<li><b>EMA:</b> '+_emaText(p)+'</li>'
-+'<li><b>RSI:</b> '+_rsiText(p)+'</li>'
-+'<li><b>Паттерны:</b> '+_patternText(p)+'</li>'
-+'<li><b>Поддержка:</b> '+sr.s.join(', ')+'</li>'
-+'<li><b>Сопротивление:</b> '+sr.r.join(', ')+'</li>'
-+'<li><b>Объём:</b> '+_volumeText(p)+'</li>'
-+'<li style="margin-top:8px;font-style:italic;color:var(--t2)">'+_reasoningText(p,pid)+'</li>'
-+'</ul>'
-+'<div class="cm-an-strat"><div class="cm-an-strat-icon"></div><span class="cm-an-strat-text">ЭКСПИРАЦИЯ: 2-3 МИН · ВХОД: СЕЙЧАС ПО РЫНКУ</span></div>'
-+'</div>';
-if(isWaiting){html+='<div style="margin-top:12px;font-size:12px;color:var(--t3);padding:12px 16px;background:var(--glass);border-radius:var(--radius-sm);border:1px solid var(--glass-border)">⏳ <b style="color:var(--accent)">Сигнал формируется.</b> Уверенность ниже 80% — рекомендуем дождаться усиления тренда перед входом в сделку.</div>'}
-container.innerHTML=html;
-}
-
-function updatePair(pid){
-var p=pairs[pid];
-var oldDir=p.dir;
-p.pct=Math.max(55,Math.min(96,p.pct+rnd(-3,3)));
-p.rsi=Math.max(28,Math.min(86,p.rsi+rnd(-2,2)));
-var d=pid==='btcusd'?rnd(-60,60):pid==='gbpjpy'||pid==='usdjpy'?rnd(-8,8)/100:rnd(-6,6)/10000;
-p.ema9+=d;p.ema21+=d*0.6;
-p.adx=Math.max(10,Math.min(45,p.adx+rnd(-1,1)));
-if(p.pct<58&&Math.random()>.6){p.dir=p.dir==='long'?'short':'long'}
-if(p.rsi>76&&p.dir==='long'&&Math.random()>.5){p.dir='short'}
-if(p.rsi<34&&p.dir==='short'&&Math.random()>.5){p.dir='long'}
-
-renderSignalCard(pid);
-
-// Update sidebar
-var isWaiting=p.pct<80;
-var sb=document.querySelector('[data-chat="'+pid+'"] .t-sb-preview');
-if(sb){if(isWaiting){sb.innerHTML='<span style="color:var(--t3)">⏳ ЖДИТЕ</span> · '+p.pct+'% — Формирование сигнала'}else{var c=p.dir==='long'?'var(--long)':'var(--short)';var a=p.dir==='long'?'↑ ЛОНГ':'↓ ШОРТ';sb.innerHTML='<span style="color:'+c+'">'+a+'</span> · '+p.pct+'%'}}
-
-// Notify at 80%+
-if(p.pct>=80){showNotify(pid,p)}
-}
-
-function tickTimers(){for(var pid in pairs){if(!secCounters[pid])secCounters[pid]=0;secCounters[pid]++;var el=document.getElementById('lf-upd-'+pid);if(el)el.textContent='обновлено '+secCounters[pid]+'с назад'}}
-
-// Initial render
-for(var _pid in pairs){renderSignalCard(_pid)}
-setInterval(function(){for(var pid in pairs){updatePair(pid);secCounters[pid]=0}},4000);
-setInterval(tickTimers,1000);
-
-// Notification toast
-function showNotify(pid,p){
-if(!localStorage.getItem('s044_token'))return;
-var h=location.hash||'';if(h.indexOf('#/terminal')===-1&&h.indexOf('#/chat/')===-1)return;
-if(p.pct<80)return;
-if(p._ln&&Date.now()-p._ln<60000)return;p._ln=Date.now();
-var t=document.getElementById('notifyToast');if(!t)return;
-document.getElementById('notifyTitle').textContent=pairNames[pid]+' — '+p.pct+'% '+(p.dir==='long'?'ЗАХОДИ В ЛОНГ':'ЗАХОДИ В ШОРТ');
-document.getElementById('notifyText').textContent=strats[p.dir];
-document.getElementById('notifyIcon').textContent=p.dir==='long'?'📈':'📉';
-t.dataset.pair=pid;
-t.classList.add('show');setTimeout(function(){t.classList.remove('show')},5000);
-}
-window.notifyNav=function(){
-var t=document.getElementById('notifyToast');
-if(t&&t.dataset.pair){t.classList.remove('show');openChat(t.dataset.pair)}
-};
-})();
 
 // ══════ API & AUTH ══════
 var API_BASE=(location.hostname==='localhost'||location.hostname.includes('railway.app'))?location.origin:'https://society044-bot-production.up.railway.app';
@@ -1362,27 +1238,164 @@ if(isWeak){html+='<div class="cm-text" style="margin-top:12px;font-size:12px;col
 _addChatMsg(container,'ai',html);
 }
 
-// Welcome screen file trigger
-(function(){
-var welBox=document.querySelector('.tw-input-box');
-if(welBox){
-welBox.onclick=function(){document.getElementById('chartFileInput').click()};
-welBox.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('chartFileInput').click()}}
-}
-})();
-
 // Enter key to send in analysis chat
 document.getElementById('chatAnalysisField').addEventListener('keydown',function(e){
 if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAnalysis()}
 });
 
+
+// ══════ SIGNALS: pair + trade duration ══════
+(function(){
+var PAIRS=[
+{id:'EUR/USD',name:'EUR/USD',otc:false},{id:'GBP/JPY',name:'GBP/JPY',otc:false},{id:'USD/JPY',name:'USD/JPY',otc:false},
+{id:'AUD/USD',name:'AUD/USD',otc:false},{id:'BTC/USD',name:'BTC/USD',otc:false},
+{id:'EUR/USD OTC',name:'EUR/USD',otc:true},{id:'EUR/GBP OTC',name:'EUR/GBP',otc:true},{id:'USD/CHF OTC',name:'USD/CHF',otc:true},
+{id:'GBP/USD OTC',name:'GBP/USD',otc:true},{id:'AUD/CAD OTC',name:'AUD/CAD',otc:true}
+];
+var TFS=[{s:15,l:'15 сек'},{s:30,l:'30 сек'},{s:60,l:'1 мин'},{s:120,l:'2 мин'},{s:300,l:'5 мин'}];
+var status={};          // pair → 'live' | 'closed' | 'warming' | 'offline'
+var sel={pair:null,tf:null};
+var pollId=null,countdownId=null,busy=false;
+
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function stOf(raw){
+if(!raw)return 'offline';
+if(raw.live)return 'live';
+var st=String(raw.status||'');
+if(st.indexOf('closed')===0)return 'closed';
+if(st.indexOf('warming')===0)return 'warming';
+return 'offline';
+}
+var ST_LABEL={live:'Открыт',closed:'Закрыт',warming:'Загрузка',offline:'Нет связи'};
+
+function renderPairs(){
+['sxPairsMarket','sxPairsOtc'].forEach(function(gid){
+var el=document.getElementById(gid);if(!el)return;
+var otc=gid==='sxPairsOtc',html='';
+PAIRS.forEach(function(p){if(p.otc!==otc)return;
+var st=status[p.id]||'offline',on=st==='live',active=sel.pair===p.id;
+html+='<button type="button" class="sx-pair'+(active?' active':'')+'" data-pair="'+esc(p.id)+'"'+(on?'':' disabled')+'>'
++'<span class="sx-pair-name">'+esc(p.name)+(p.otc?' <i>OTC</i>':'')+'</span>'
++'<span class="sx-pair-st st-'+st+'">'+ST_LABEL[st]+'</span></button>'});
+el.innerHTML=html;
+});
+}
+function renderTfs(){
+var el=document.getElementById('sxTf');if(!el)return;
+el.innerHTML=TFS.map(function(t){return '<button type="button" class="sx-chip'+(sel.tf===t.s?' active':'')+'" data-tf="'+t.s+'">'+t.l+'</button>'}).join('');
+}
+function renderGo(){
+var b=document.getElementById('sxGo');if(!b)return;
+var ready=sel.pair&&sel.tf&&status[sel.pair]==='live';
+b.disabled=!ready||busy;
+b.textContent=busy?'Анализируем…':ready?'Получить сигнал':(!sel.pair?'Выберите пару':'Выберите время сделки');
+}
+function renderAll(){renderPairs();renderTfs();renderGo()}
+
+function applyStatus(map){
+var open=0;
+PAIRS.forEach(function(p){status[p.id]=stOf(map&&map[p.id]);if(status[p.id]==='live')open++});
+if(sel.pair&&status[sel.pair]!=='live')sel.pair=null;
+var badge=document.getElementById('navOpenCount');if(badge)badge.textContent=map?open:'';
+var home=document.getElementById('homeOpenPairs');
+if(home)home.innerHTML=map?'<span class="lf-dot-sm'+(open?'':' off')+'"></span>Открыто пар: '+open+' из '+PAIRS.length:'Нет связи с сервером';
+renderAll();
+}
+function refreshStatus(){
+return fetch(API_BASE+'/api/signals').then(function(r){return r.json()})
+.then(function(d){applyStatus(d&&d.signals)}).catch(function(){applyStatus(null)});
+}
+window.sxRefreshStatus=refreshStatus;
+
+window.sxOnOpen=function(){
+renderAll();refreshStatus();
+if(!pollId)pollId=setInterval(function(){if(currentChat==='signals')refreshStatus();else{clearInterval(pollId);pollId=null}},15000);
+};
+
+document.addEventListener('click',function(e){
+var pb=e.target.closest&&e.target.closest('.sx-pair');
+if(pb&&!pb.disabled){sel.pair=pb.getAttribute('data-pair');renderAll();return}
+var tb=e.target.closest&&e.target.closest('.sx-chip');
+if(tb){sel.tf=parseInt(tb.getAttribute('data-tf'));renderAll()}
+});
+
+function fmtPrice(pair,v){
+if(typeof v!=='number')return '—';
+if(pair.indexOf('BTC')===0)return v.toFixed(2);
+if(pair.indexOf('JPY')!==-1)return v.toFixed(3);
+return v.toFixed(5);
+}
+function tfLabel(s){for(var i=0;i<TFS.length;i++)if(TFS[i].s===s)return TFS[i].l;return s+' сек'}
+function rsiText(r){
+if(r>=70)return r+' — перекупленность';
+if(r<=30)return r+' — перепроданность';
+if(r>55)return r+' — перевес покупателей';
+if(r<45)return r+' — перевес продавцов';
+return r+' — нейтрально';
+}
+var REASONS={market_closed:'Рынок по этой паре сейчас закрыт.',warming_up:'Недостаточно данных для этого времени сделки. Попробуйте через минуту.',offline:'Нет связи с котировками. Попробуйте чуть позже.',unknown_pair:'Пара недоступна.',bad_expiry:'Это время сделки не поддерживается.'};
+
+function showMsg(html){var r=document.getElementById('sxResult');if(r)r.innerHTML='<div class="sx-msg">'+html+'</div>'}
+function scrollToResult(){var r=document.getElementById('sxResult');if(r&&r.scrollIntoView)setTimeout(function(){r.scrollIntoView({behavior:'smooth',block:'nearest'})},50)}
+
+function renderSignal(a){
+var pair=a.pair,isLong=a.direction==='long',weak=a.pct<80;
+var cls=weak?'neutral':(isLong?'long':'short');
+var arrow=weak?'⏳':isLong?'↑':'↓';
+var label=weak?'ЖДИТЕ':isLong?'ВВЕРХ':'ВНИЗ';
+var validity=Math.min(30,Math.max(5,Math.round(a.expiry/3)));
+var emaUp=a.ema9>a.ema21;
+var t=new Date(a.generatedAt||Date.now());
+var ts=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+':'+('0'+t.getSeconds()).slice(-2);
+var html='<div class="sx-card"><div class="cm-analysis '+cls+'">'
++'<div class="cm-an-head"><div class="cm-an-icon">'+arrow+'</div>'
++'<div class="cm-an-dir-wrap"><span class="cm-an-dir">'+label+'</span><span class="cm-an-pair">'+esc(pair)+' · сделка '+tfLabel(a.expiry)+'</span></div>'
++'<span class="cm-an-pct">'+a.pct+'<span class="cm-an-pct-sign">%</span></span></div>'
++'<div class="cm-an-bar-wrap"><div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">'+a.pct+'%</span></div>'
++'<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:'+a.pct+'%"></div></div></div>'
++'<div class="cm-an-div"></div><ul class="cm-an-reasons">'
++'<li><b>Цена:</b> '+fmtPrice(pair,a.price)+'</li>'
++'<li><b>EMA 9 / 21:</b> '+fmtPrice(pair,a.ema9)+' '+(emaUp?'&gt;':'&lt;')+' '+fmtPrice(pair,a.ema21)+' — '+(emaUp?'краткосрочный рост':'краткосрочное снижение')+'</li>'
++'<li><b>RSI:</b> '+rsiText(a.rsi)+'</li>'
++'<li><b>Поддержка / сопротивление:</b> '+fmtPrice(pair,a.support)+' / '+fmtPrice(pair,a.resistance)+'</li>'
++'<li><b>Свечи анализа:</b> '+a.candleSec+' сек</li>'
++'</ul>'
++'<div class="cm-an-strat"><div class="cm-an-strat-icon"></div><span class="cm-an-strat-text">'
++(weak?'Сигнал слабый — вход не рекомендуется':'Вход: сейчас · экспирация '+tfLabel(a.expiry))+'</span></div>'
++'</div>'
++'<div class="sx-valid" id="sxValid">Получен в '+ts+(weak?'':' · актуален ещё <b id="sxLeft">'+validity+'</b> сек')+'</div>'
++'</div>';
+document.getElementById('sxResult').innerHTML=html;
+if(countdownId){clearInterval(countdownId);countdownId=null}
+if(weak)return;
+var left=validity;
+countdownId=setInterval(function(){
+left--;var el=document.getElementById('sxLeft');
+if(!el){clearInterval(countdownId);countdownId=null;return}
+if(left>0){el.textContent=left;return}
+clearInterval(countdownId);countdownId=null;
+var card=document.querySelector('.sx-card');if(card)card.classList.add('stale');
+var v=document.getElementById('sxValid');if(v)v.innerHTML='Сигнал устарел — запросите новый';
+},1000);
+}
+
+window.getSignal=function(){
+if(busy||!sel.pair||!sel.tf)return;
+busy=true;renderGo();
+var token=localStorage.getItem('s044_token');
+fetch(API_BASE+'/api/signal?pair='+encodeURIComponent(sel.pair)+'&expiry='+sel.tf,{headers:token?{'Authorization':'Bearer '+token}:{}})
+.then(function(r){if(r.status===401)throw {auth:true};return r.json()})
+.then(function(a){
+if(a&&a.available)renderSignal(a);
+else{showMsg(REASONS[a&&a.reason]||'Сигнал сейчас недоступен.');if(a&&a.reason==='market_closed')refreshStatus()}
+})
+.catch(function(e){showMsg(e&&e.auth?'Сессия истекла. Войдите снова.':'Нет соединения с сервером.')})
+.then(function(){busy=false;renderGo();scrollToResult()});
+};
+
+renderAll();
+})();
 </script>
 
-<!-- Notification Toast -->
-<div class="notify-toast" id="notifyToast" onclick="notifyNav()" style="cursor:pointer">
-<div class="notify-icon" id="notifyIcon">📈</div>
-<div class="notify-body"><div class="notify-title" id="notifyTitle">EUR/USD — 87% ЗАХОДИ В ЛОНГ</div><div class="notify-text" id="notifyText">Trend Following · EMA + RSI</div><div class="notify-hint">Нажмите для подробного анализа →</div></div>
-<div class="notify-close" onclick="event.stopPropagation();document.getElementById('notifyToast').classList.remove('show')">×</div>
-</div>
 </body>
 </html>
