@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Society 044 — AI-платформа для анализа финансовых рынков. Сигналы и рекомендации в реальном времени.">
 <meta name="theme-color" content="#09090B">
-<title>SOCIETY 044 — Mockup</title>
+<title>SOCIETY 044 — Терминал</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -383,7 +383,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 
 
 /* ── Live Feed View ── */
-.lf-view{padding:24px 20px;max-width:600px;margin:0 auto;overflow-y:auto;height:100%}
+.lf-view{padding:24px 20px;max-width:860px;margin:0 auto;overflow-y:auto;height:100%}
 .lf-view::-webkit-scrollbar{width:4px}
 .lf-view::-webkit-scrollbar-track{background:transparent}
 .lf-view::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
@@ -449,6 +449,26 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .notify-close:hover{color:var(--t1);background:var(--surface)}
 .notify-hint{font-size:9px;color:var(--accent-light);margin-top:4px;opacity:.7}
 .notify-toast:hover{border-color:rgba(139,111,71,.2);box-shadow:var(--shadow-lg),0 0 40px rgba(139,111,71,.06)}
+
+/* Login welcome animation */
+.tw-entrance .tw-mark{animation:twEntrMark .8s cubic-bezier(.22,1,.36,1) both}
+.tw-entrance .tw-num{animation:twEntrFade .6s ease .2s both}
+.tw-entrance .tw-title{animation:twEntrFade .6s ease .3s both}
+.tw-entrance .tw-line{animation:twEntrLine .8s ease .4s both}
+.tw-entrance .tw-sub{animation:twEntrFade .6s ease .5s both}
+.tw-entrance .tw-desc{animation:twEntrFade .6s ease .6s both}
+.tw-entrance .tw-input-wrap{animation:twEntrFade .6s ease .7s both}
+.tw-entrance .tw-tg-link{animation:twEntrFade .6s ease .8s both}
+@keyframes twEntrMark{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes twEntrFade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes twEntrLine{from{width:0;opacity:0}to{width:48px;opacity:1}}
+
+/* Telegram link */
+.tw-tg-link{margin-top:40px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:fadeInUp .6s ease .5s both}
+.tw-tg-link span{font-size:11px;color:var(--t3);letter-spacing:.02em}
+.tw-tg-link a{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent);font-weight:600;text-decoration:none;letter-spacing:.02em;transition:all .3s;padding:8px 16px;border-radius:10px;border:1px solid rgba(139,111,71,.15);background:rgba(139,111,71,.04)}
+.tw-tg-link a:hover{color:var(--accent-light);background:rgba(139,111,71,.08);border-color:rgba(139,111,71,.25);box-shadow:0 4px 20px var(--accent-glow)}
+.tw-tg-link a svg{width:14px;height:14px;flex-shrink:0}
 
 /* Hide AI avatars */
 .cm.ai .cm-ava{display:none}
@@ -616,15 +636,15 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <!-- Sidebar -->
 <aside class="t-sidebar" id="sidebar">
 <div class="t-sb-head">
-<span class="t-sb-title">Терминал</span>
+<span class="t-sb-title">Чаты</span>
 <div class="t-sb-new" onclick="showWelcome()" title="На главную" role="button" aria-label="На главную" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWelcome()}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
 </div>
 <div class="t-sb-list-wrap"><div class="t-sb-list">
 <!-- Analysis chat -->
 <div class="t-sb-item" data-chat="analysis" onclick="openChat('analysis')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('analysis')}">
-<div class="t-sb-pair"><span class="t-sb-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span> AI Анализ</div>
+<div class="t-sb-pair"><span class="t-sb-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 8.5 2 12l7.5 3.5L12 22l2.5-6.5L22 12l-7.5-3.5z"/></svg></span> AI Society 044</div>
 <div class="t-sb-meta"><span class="t-sb-tf">ЧАТ</span><span class="t-sb-time">12:50</span></div>
-<div class="t-sb-preview">Загрузите скриншот для анализа</div>
+<div class="t-sb-preview">Анализ рынка за секунды</div>
 </div>
 <!-- Signal separator -->
 <div class="t-sb-sep"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Сигналы</div>
@@ -684,15 +704,22 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="tw-num">044</div>
 <div class="tw-title">SOCIETY</div>
 <div class="tw-line"></div>
-<div class="tw-sub">Добро пожаловать в терминал</div>
-<div class="tw-desc">Загрузите скриншот графика — искусственный интеллект проанализирует рынок и выдаст рекомендацию за секунды. Приятной торговли.</div>
+<div class="tw-sub">Добро пожаловать</div>
+<div class="tw-desc">Персональный AI-аналитик к вашим услугам. Отправьте скриншот графика — получите точный сигнал с обоснованием за секунды.</div>
 <div class="tw-input-wrap">
 <div class="tw-input-box" onclick="startNewChat()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startNewChat()}">
 <div class="tw-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></div>
-<span class="tw-input-placeholder">Прикрепите скриншот графика для анализа...</span>
+<span class="tw-input-placeholder">Начать анализ</span>
 <div class="tw-input-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
 </div>
-<div class="tw-hint">Поддерживаемые форматы: PNG, JPG, WEBP</div>
+<div class="tw-hint">PNG · JPG · WEBP</div>
+</div>
+<div class="tw-tg-link">
+<span>Появились вопросы?</span>
+<a href="https://t.me/society044" target="_blank" rel="noopener noreferrer">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.53 8.15l-1.84 8.66c-.14.62-.5.77-.99.48l-2.75-2.03-1.33 1.28c-.15.15-.27.27-.55.27l.2-2.8 5.1-4.6c.22-.2-.05-.3-.34-.13l-6.31 3.98-2.72-.85c-.59-.19-.6-.59.12-.87l10.63-4.1c.49-.19.93.12.78.71z"/></svg>
+Напиши менеджеру
+</a>
 </div>
 </div>
 
@@ -714,12 +741,6 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-eurusd">28</span></div>
 </div>
 <div class="lf-strat" id="lf-strat-eurusd">Trend Following · EMA + RSI</div>
-</div>
-<div class="lf-log-title">Лог сигналов</div>
-<div class="lf-log" id="lf-log-eurusd">
-<div class="lf-log-item long"><span class="lf-log-time">12:34</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">87%</span><span class="lf-log-strat">Trend Following</span></div>
-<div class="lf-log-item short"><span class="lf-log-time">12:21</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">73%</span><span class="lf-log-strat">Mean Reversion</span></div>
-<div class="lf-log-item long"><span class="lf-log-time">Вчера 16:42</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">79%</span><span class="lf-log-strat">Trend Following</span></div>
 </div>
 </div>
 </div>
@@ -743,12 +764,6 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 </div>
 <div class="lf-strat" id="lf-strat-gbpjpy">Mean Reversion · BB + RSI</div>
 </div>
-<div class="lf-log-title">Лог сигналов</div>
-<div class="lf-log" id="lf-log-gbpjpy">
-<div class="lf-log-item short"><span class="lf-log-time">12:41</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">92%</span><span class="lf-log-strat">Mean Reversion</span></div>
-<div class="lf-log-item long"><span class="lf-log-time">11:18</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">71%</span><span class="lf-log-strat">Trend Following</span></div>
-<div class="lf-log-item short"><span class="lf-log-time">Вчера 17:05</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">84%</span><span class="lf-log-strat">Mean Reversion</span></div>
-</div>
 </div>
 </div>
 
@@ -770,11 +785,6 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-btcusd">24</span></div>
 </div>
 <div class="lf-strat" id="lf-strat-btcusd">Trend Following · EMA + RSI</div>
-</div>
-<div class="lf-log-title">Лог сигналов</div>
-<div class="lf-log" id="lf-log-btcusd">
-<div class="lf-log-item long"><span class="lf-log-time">11:55</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">76%</span><span class="lf-log-strat">Trend Following</span></div>
-<div class="lf-log-item short"><span class="lf-log-time">Вчера 15:32</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">82%</span><span class="lf-log-strat">Mean Reversion</span></div>
 </div>
 </div>
 </div>
@@ -798,11 +808,6 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 </div>
 <div class="lf-strat" id="lf-strat-usdjpy">Mean Reversion · BB + RSI</div>
 </div>
-<div class="lf-log-title">Лог сигналов</div>
-<div class="lf-log" id="lf-log-usdjpy">
-<div class="lf-log-item short"><span class="lf-log-time">11:40</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">81%</span><span class="lf-log-strat">Mean Reversion</span></div>
-<div class="lf-log-item long"><span class="lf-log-time">Вчера 16:15</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">75%</span><span class="lf-log-strat">Trend Following</span></div>
-</div>
 </div>
 </div>
 
@@ -825,11 +830,6 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 </div>
 <div class="lf-strat" id="lf-strat-audusd">Trend Following · EMA + RSI</div>
 </div>
-<div class="lf-log-title">Лог сигналов</div>
-<div class="lf-log" id="lf-log-audusd">
-<div class="lf-log-item long"><span class="lf-log-time">11:22</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">68%</span><span class="lf-log-strat">Trend Following</span></div>
-<div class="lf-log-item short"><span class="lf-log-time">Вчера 14:47</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">78%</span><span class="lf-log-strat">Mean Reversion</span></div>
-</div>
 </div>
 </div>
 
@@ -841,7 +841,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="cm-ava">S</div>
 <div class="cm-wrap">
 <div class="cm-bubble">
-<div class="cm-text">Привет! 👋 Загрузите скриншот графика любой валютной пары — я проанализирую рынок и дам рекомендацию <b style="color:var(--long)">LONG</b> или <b style="color:var(--short)">SHORT</b> с процентом уверенности.<br><br><span style="font-size:11px;color:var(--t3)">Поддерживаемые форматы: PNG, JPG, WEBP</span></div>
+<div class="cm-text">Добро пожаловать в <b style="color:var(--accent)">AI Society 044</b>.<br><br>Отправьте скриншот графика — я проведу технический анализ и дам точный сигнал <b style="color:var(--long)">LONG</b> / <b style="color:var(--short)">SHORT</b> с процентом уверенности.<br><br><span style="font-size:11px;color:var(--t3)">PNG · JPG · WEBP</span></div>
 </div>
 <div class="cm-time">сейчас</div>
 </div>
@@ -855,7 +855,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="chat-input-wrap">
 <div class="chat-input">
 <div class="chat-attach" role="button" aria-label="Прикрепить файл" tabindex="0" onclick="document.getElementById('chartFileInput').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></div>
-<input class="chat-field" id="chatAnalysisField" placeholder="Прикрепите скриншот графика...">
+<input class="chat-field" id="chatAnalysisField" placeholder="Скинуть анализ EUR/USD, XAU/USD и т.д.">
 <div class="chat-send" id="chatAnalysisSend" role="button" aria-label="Отправить" tabindex="0" onclick="sendAnalysis()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
 </div>
 </div>
@@ -895,7 +895,7 @@ time+=.15;requestAnimationFrame(draw)}draw()})();
 
 // ══════ ROUTER ══════
 var currentChat=null;
-var chatNames={analysis:'🔍 AI Анализ',eurusd:'EUR/USD',gbpjpy:'GBP/JPY',btcusd:'BTC/USD',usdjpy:'USD/JPY',audusd:'AUD/USD'};
+var chatNames={analysis:'AI Society 044',eurusd:'EUR/USD',gbpjpy:'GBP/JPY',btcusd:'BTC/USD',usdjpy:'USD/JPY',audusd:'AUD/USD'};
 
 function go(hash){if(location.hash!==hash)location.hash=hash;else handleRoute()}
 
@@ -912,7 +912,7 @@ if(wasTerminal){term.classList.remove('active');if(window._chartPause)window._ch
 document.getElementById('form-'+hash.replace('#/','')).classList.add('show');
 } else if(hash==='#/terminal'){
 if(!localStorage.getItem('s044_token')){go('#/login');return}
-if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
+if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar();_playWelcomeAnim()}
 _showWelcome();
 } else if(hash.indexOf('#/chat/')===0){
 if(!localStorage.getItem('s044_token')){go('#/login');return}
@@ -940,6 +940,12 @@ function closeTerminal(){doLogout()}
 function showWelcome(){go('#/terminal')}
 function openChat(id){go('#/chat/'+id)}
 function startNewChat(){go('#/chat/analysis')}
+
+function _playWelcomeAnim(){
+var w=document.getElementById('welcomeView');
+w.classList.add('tw-entrance');
+setTimeout(function(){w.classList.remove('tw-entrance')},2000);
+}
 
 // ══════ INTERNAL VIEW FUNCTIONS ══════
 function _showWelcome(){
@@ -1150,6 +1156,16 @@ btn.disabled=loading;
 btn.innerHTML=loading?'<span class="spinner"></span>'+text:text;
 }
 
+var _errMsgs={
+invalid_credentials:'Неверный email или пароль',
+invalid_code:'Неверный инвайт-код',
+email_taken:'Этот email уже зарегистрирован',
+missing_fields:'Заполните все поля',
+password_too_short:'Пароль — минимум 6 символов',
+server_error:'Ошибка сервера — попробуйте позже'
+};
+function _errText(code,fallback){return _errMsgs[code]||fallback}
+
 function doLogin(){
 _hideFormError('login-error');
 var email=document.getElementById('login-email').value.trim();
@@ -1163,7 +1179,7 @@ localStorage.setItem('s044_token',d.token);
 localStorage.setItem('s044_user',JSON.stringify({id:d.userId,email:email}));
 go('#/terminal');
 } else {
-_showFormError('login-error',d.error||'Неверный email или пароль');
+_showFormError('login-error',_errText(d.error,'Неверный email или пароль'));
 }
 }).catch(function(){
 _btnLoading('login-btn',false,'Войти');
@@ -1186,7 +1202,7 @@ localStorage.setItem('s044_token',d.token);
 localStorage.setItem('s044_user',JSON.stringify({id:d.userId,email:email}));
 go('#/terminal');
 } else {
-_showFormError('reg-error',d.error||'Ошибка регистрации');
+_showFormError('reg-error',_errText(d.error,'Ошибка регистрации'));
 }
 }).catch(function(){
 _btnLoading('reg-btn',false,'Создать аккаунт');
@@ -1249,7 +1265,7 @@ if(!_pendingFile){
 var field=document.getElementById('chatAnalysisField');
 if(field.value.trim()){
 _addChatMsg(msgs,'user','<div class="cm-text">'+field.value.replace(/</g,'&lt;')+'</div>');
-_addChatMsg(msgs,'ai','<div class="cm-text">Прикрепите скриншот графика для анализа. Нажмите 📎 слева.</div>');
+_addChatMsg(msgs,'ai','<div class="cm-text">Отправьте скриншот графика — нажмите 📎 слева.</div>');
 field.value='';
 }
 return;
