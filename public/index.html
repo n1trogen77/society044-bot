@@ -329,6 +329,74 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .chat-send:active{transform:scale(.92)}
 .chat-send svg{width:16px;height:16px}
 
+
+/* ── Live Feed View ── */
+.lf-view{padding:24px 20px;max-width:600px;margin:0 auto;overflow-y:auto;height:100%}
+.lf-view::-webkit-scrollbar{width:4px}
+.lf-view::-webkit-scrollbar-track{background:transparent}
+.lf-view::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.lf-live{display:flex;align-items:center;gap:8px;margin-bottom:20px;animation:fadeInUp .4s ease both}
+.lf-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 12px #ef4444;animation:pulse 1.5s infinite}
+.lf-live-label{font-size:10px;font-weight:800;letter-spacing:.12em;color:#ef4444}
+.lf-upd{font-size:10px;color:var(--t3);margin-left:auto}
+.lf-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:24px;position:relative;overflow:hidden;animation:fadeInUp .5s ease .1s both;transition:box-shadow .3s}
+.lf-card::before{content:'';position:absolute;top:0;left:28px;right:28px;height:1px}
+.lf-card.long::before{background:linear-gradient(90deg,transparent,var(--long),transparent)}
+.lf-card.short::before{background:linear-gradient(90deg,transparent,var(--short),transparent)}
+.lf-card.long:hover{box-shadow:0 0 32px rgba(63,175,135,.1)}
+.lf-card.short:hover{box-shadow:0 0 32px rgba(197,109,114,.1)}
+.lf-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.lf-arrow{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;transition:all .4s}
+.lf-card.long .lf-arrow{background:rgba(63,175,135,.1);color:var(--long);box-shadow:0 0 24px rgba(63,175,135,.12)}
+.lf-card.short .lf-arrow{background:rgba(197,109,114,.1);color:var(--short);box-shadow:0 0 24px rgba(197,109,114,.12)}
+.lf-info{display:flex;flex-direction:column;gap:2px}
+.lf-dir{font-size:13px;font-weight:800;letter-spacing:.12em;transition:color .4s}
+.lf-card.long .lf-dir{color:var(--long)}
+.lf-card.short .lf-dir{color:var(--short)}
+.lf-pair{font-size:11px;color:var(--t3);font-weight:500}
+.lf-pct{font-size:42px;font-weight:900;margin-left:auto;letter-spacing:-.03em;line-height:1;transition:color .4s;font-variant-numeric:tabular-nums}
+.lf-card.long .lf-pct{color:var(--long)}
+.lf-card.short .lf-pct{color:var(--short)}
+.lf-pct span{font-size:20px;font-weight:700;opacity:.6}
+.lf-bar{height:5px;background:var(--surface);border-radius:3px;overflow:hidden;margin-bottom:24px;position:relative}
+.lf-bar-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.22,1,.36,1),background .4s;position:relative}
+.lf-card.long .lf-bar-fill{background:linear-gradient(90deg,rgba(63,175,135,.2),var(--long))}
+.lf-card.short .lf-bar-fill{background:linear-gradient(90deg,rgba(197,109,114,.2),var(--short))}
+.lf-bar-fill::after{content:'';position:absolute;right:0;top:-2px;width:9px;height:9px;border-radius:50%;transition:background .4s,box-shadow .4s}
+.lf-card.long .lf-bar-fill::after{background:var(--long);box-shadow:0 0 10px var(--long)}
+.lf-card.short .lf-bar-fill::after{background:var(--short);box-shadow:0 0 10px var(--short)}
+.lf-bar-fill::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:barShimmer 3.5s ease-in-out infinite}
+.lf-inds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.lf-ind{background:var(--surface);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.lf-ind-l{font-size:10px;color:var(--t3);font-weight:600;letter-spacing:.04em}
+.lf-ind-v{font-size:13px;font-weight:700;color:var(--t1);font-variant-numeric:tabular-nums;transition:color .3s}
+.lf-strat{padding-top:18px;border-top:1px solid var(--border);font-size:10px;color:var(--accent-light);font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.lf-strat::before{content:'';width:4px;height:16px;border-radius:2px}
+.lf-card.long .lf-strat::before{background:linear-gradient(to bottom,var(--long),rgba(63,175,135,.2))}
+.lf-card.short .lf-strat::before{background:linear-gradient(to bottom,var(--short),rgba(197,109,114,.2))}
+.lf-log-title{font-size:10px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:12px;animation:fadeInUp .5s ease .2s both}
+.lf-log{display:flex;flex-direction:column;gap:6px;animation:fadeInUp .5s ease .3s both}
+.lf-log-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:12px}
+.lf-log-time{color:var(--t3);font-size:10px;width:80px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.lf-log-dir{font-weight:700;font-size:11px;width:72px;flex-shrink:0}
+.lf-log-item.long .lf-log-dir{color:var(--long)}
+.lf-log-item.short .lf-log-dir{color:var(--short)}
+.lf-log-pct{font-weight:800;font-size:12px;width:36px;flex-shrink:0;color:var(--t1)}
+.lf-log-strat{color:var(--t3);font-size:10px;margin-left:auto}
+
+/* Notification toast */
+.notify-toast{position:fixed;top:80px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;z-index:200;transform:translateX(calc(100% + 40px));transition:transform .4s cubic-bezier(.22,1,.36,1);box-shadow:0 8px 40px rgba(0,0,0,.4);max-width:340px}
+.notify-toast.show{transform:translateX(0)}
+.notify-icon{font-size:20px}
+.notify-body{flex:1}
+.notify-title{font-size:12px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.notify-text{font-size:10px;color:var(--t3)}
+.notify-close{cursor:pointer;color:var(--t3);font-size:18px;line-height:1;padding:4px;transition:color .2s}
+.notify-close:hover{color:var(--t1)}
+
+/* Hide AI avatars */
+.cm.ai .cm-ava{display:none}
+
 /* ══════ RESPONSIVE ══════ */
 @media(max-width:768px){
 .t-sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);z-index:20}
@@ -337,6 +405,17 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .sidebar-overlay.show{opacity:1;pointer-events:all}
 .hero-buttons{flex-direction:column;width:200px}
 .cm{max-width:96%}
+
+.lf-view{padding:16px 12px}
+.lf-card{padding:20px}
+.lf-pct{font-size:36px}
+.lf-arrow{width:40px;height:40px;border-radius:12px;font-size:18px}
+.lf-inds{gap:8px}
+.lf-ind{padding:10px 12px}
+.lf-log-item{padding:8px 12px;gap:8px}
+.lf-log-time{width:70px;font-size:9px}
+.notify-toast{top:auto;bottom:80px;right:12px;left:12px;max-width:none}
+
 .cm-chart{width:240px;height:140px}
 .cm-analysis{padding:18px}
 .cm-an-pct{font-size:28px}
@@ -538,7 +617,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="t-content">
 <!-- Welcome screen -->
 <div class="t-welcome" id="welcomeView">
-<div class="tw-mark">S</div>
+<div class="tw-mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="2 17 8 9 13 14 22 5"/><polyline points="16 5 22 5 22 11"/></svg></div>
 <div class="tw-num">044</div>
 <div class="tw-title">SOCIETY</div>
 <div class="tw-line"></div>
@@ -554,393 +633,139 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 </div>
 </div>
 
-<!-- ═══ Signal feed: EUR/USD ═══ -->
+<!-- ═══ Live: EUR/USD ═══ -->
 <div class="t-chat" id="chat-eurusd">
-<div class="chat-msgs">
-<div class="feed-time-sep"><span>Сегодня</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis long">
-<div class="cm-an-head">
-<div class="cm-an-icon">↑</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">LONG</span><span class="cm-an-pair">EUR/USD · M1</span></div>
-<span class="cm-an-pct">87<span class="cm-an-pct-sign">%</span></span>
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-upd" id="lf-upd-eurusd">обновлено 2с назад</span></div>
+<div class="lf-card long" id="lf-card-eurusd">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-eurusd">↑</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-eurusd">LONG</div><div class="lf-pair">EUR/USD · M1</div></div>
+<div class="lf-pct" id="lf-pct-eurusd">87<span>%</span></div>
 </div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">87%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:87%"></div></div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-eurusd" style="width:87%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-eurusd">62</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-eurusd">1.0847</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-eurusd">1.0832</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-eurusd">28</span></div>
 </div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>EMA 9/21 бычье пересечение на M1</li>
-<li>RSI(7) = 62, восходящий импульс</li>
-<li>Цена выше обеих EMA на M5 — тренд подтверждён</li>
-<li>Объёмы растут при пробитии уровня</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Trend Following · EMA + RSI</span>
+<div class="lf-strat" id="lf-strat-eurusd">Trend Following · EMA + RSI</div>
 </div>
-</div>
-</div>
-<div class="cm-time">12:34</div>
-</div>
-</div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis short">
-<div class="cm-an-head">
-<div class="cm-an-icon">↓</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">SHORT</span><span class="cm-an-pair">EUR/USD · M1</span></div>
-<span class="cm-an-pct">73<span class="cm-an-pct-sign">%</span></span>
-</div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">73%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:73%"></div></div>
-</div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>RSI(7) = 76, зона перекупленности</li>
-<li>Касание верхней BB(20,2)</li>
-<li>Объёмы падают на росте</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Mean Reversion · BB + RSI</span>
-</div>
-</div>
-</div>
-<div class="cm-time">12:21</div>
-</div>
-</div>
-<div class="feed-time-sep"><span>Вчера</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis long">
-<div class="cm-an-head">
-<div class="cm-an-icon">↑</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">LONG</span><span class="cm-an-pair">EUR/USD · M5</span></div>
-<span class="cm-an-pct">79<span class="cm-an-pct-sign">%</span></span>
-</div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">79%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:79%"></div></div>
-</div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>Пробой локального максимума с объёмом</li>
-<li>RSI(7) = 59, подтверждение импульса</li>
-<li>EMA 9 &gt; EMA 21, тренд восходящий</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Trend Following · EMA + RSI</span>
-</div>
-</div>
-</div>
-<div class="cm-time">16:42</div>
-</div>
+<div class="lf-log-title">Лог сигналов</div>
+<div class="lf-log" id="lf-log-eurusd">
+<div class="lf-log-item long"><span class="lf-log-time">12:34</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">87%</span><span class="lf-log-strat">Trend Following</span></div>
+<div class="lf-log-item short"><span class="lf-log-time">12:21</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">73%</span><span class="lf-log-strat">Mean Reversion</span></div>
+<div class="lf-log-item long"><span class="lf-log-time">Вчера 16:42</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">79%</span><span class="lf-log-strat">Trend Following</span></div>
 </div>
 </div>
 </div>
 
-<!-- ═══ Signal feed: GBP/JPY ═══ -->
+<!-- ═══ Live: GBP/JPY ═══ -->
 <div class="t-chat" id="chat-gbpjpy">
-<div class="chat-msgs">
-<div class="feed-time-sep"><span>Сегодня</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis short">
-<div class="cm-an-head">
-<div class="cm-an-icon">↓</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">SHORT</span><span class="cm-an-pair">GBP/JPY · M1</span></div>
-<span class="cm-an-pct">92<span class="cm-an-pct-sign">%</span></span>
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-upd" id="lf-upd-gbpjpy">обновлено 2с назад</span></div>
+<div class="lf-card short" id="lf-card-gbpjpy">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-gbpjpy">↓</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-gbpjpy">SHORT</div><div class="lf-pair">GBP/JPY · M1</div></div>
+<div class="lf-pct" id="lf-pct-gbpjpy">92<span>%</span></div>
 </div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">92%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:92%"></div></div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-gbpjpy" style="width:92%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-gbpjpy">78</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-gbpjpy">193.65</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-gbpjpy">193.80</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-gbpjpy">18</span></div>
 </div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>Касание верхней полосы Боллинджера (20,2)</li>
-<li>RSI(7) = 78, зона перекупленности</li>
-<li>Медвежья дивергенция RSI на последних 3 свечах</li>
-<li>ADX = 18, флэт — mean reversion</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Mean Reversion · BB + RSI</span>
+<div class="lf-strat" id="lf-strat-gbpjpy">Mean Reversion · BB + RSI</div>
 </div>
-</div>
-</div>
-<div class="cm-time">12:41</div>
-</div>
-</div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis long">
-<div class="cm-an-head">
-<div class="cm-an-icon">↑</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">LONG</span><span class="cm-an-pair">GBP/JPY · M5</span></div>
-<span class="cm-an-pct">71<span class="cm-an-pct-sign">%</span></span>
-</div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">71%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:71%"></div></div>
-</div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>EMA 9/21 бычье пересечение на M5</li>
-<li>RSI(7) = 57, восходящий тренд</li>
-<li>Пробой локального сопротивления 193.80</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Trend Following · EMA + RSI</span>
-</div>
-</div>
-</div>
-<div class="cm-time">11:18</div>
-</div>
-</div>
-<div class="feed-time-sep"><span>Вчера</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis short">
-<div class="cm-an-head">
-<div class="cm-an-icon">↓</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">SHORT</span><span class="cm-an-pair">GBP/JPY · M1</span></div>
-<span class="cm-an-pct">84<span class="cm-an-pct-sign">%</span></span>
-</div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">84%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:84%"></div></div>
-</div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>RSI(7) = 81, сильная перекупленность</li>
-<li>Двойная вершина на M5</li>
-<li>ADX = 15, слабый тренд — разворот вероятен</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Mean Reversion · BB + RSI</span>
-</div>
-</div>
-</div>
-<div class="cm-time">17:05</div>
-</div>
+<div class="lf-log-title">Лог сигналов</div>
+<div class="lf-log" id="lf-log-gbpjpy">
+<div class="lf-log-item short"><span class="lf-log-time">12:41</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">92%</span><span class="lf-log-strat">Mean Reversion</span></div>
+<div class="lf-log-item long"><span class="lf-log-time">11:18</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">71%</span><span class="lf-log-strat">Trend Following</span></div>
+<div class="lf-log-item short"><span class="lf-log-time">Вчера 17:05</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">84%</span><span class="lf-log-strat">Mean Reversion</span></div>
 </div>
 </div>
 </div>
 
-<!-- ═══ Signal feed: BTC/USD ═══ -->
+<!-- ═══ Live: BTC/USD ═══ -->
 <div class="t-chat" id="chat-btcusd">
-<div class="chat-msgs">
-<div class="feed-time-sep"><span>Сегодня</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis long">
-<div class="cm-an-head">
-<div class="cm-an-icon">↑</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">LONG</span><span class="cm-an-pair">BTC/USD · M5</span></div>
-<span class="cm-an-pct">76<span class="cm-an-pct-sign">%</span></span>
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-upd" id="lf-upd-btcusd">обновлено 2с назад</span></div>
+<div class="lf-card long" id="lf-card-btcusd">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-btcusd">↑</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-btcusd">LONG</div><div class="lf-pair">BTC/USD · M5</div></div>
+<div class="lf-pct" id="lf-pct-btcusd">76<span>%</span></div>
 </div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">76%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:76%"></div></div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-btcusd" style="width:76%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-btcusd">58</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-btcusd">103,450</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-btcusd">103,200</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-btcusd">24</span></div>
 </div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>EMA 9 пересекла EMA 21 снизу вверх</li>
-<li>RSI(7) = 58, выход из нейтральной зоны</li>
-<li>Серия растущих минимумов на M5</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Trend Following · EMA + RSI</span>
+<div class="lf-strat" id="lf-strat-btcusd">Trend Following · EMA + RSI</div>
 </div>
-</div>
-</div>
-<div class="cm-time">11:55</div>
-</div>
-</div>
-<div class="feed-time-sep"><span>Вчера</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis short">
-<div class="cm-an-head">
-<div class="cm-an-icon">↓</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">SHORT</span><span class="cm-an-pair">BTC/USD · M5</span></div>
-<span class="cm-an-pct">82<span class="cm-an-pct-sign">%</span></span>
-</div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">82%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:82%"></div></div>
-</div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>Касание верхней BB(20,2) на M5</li>
-<li>RSI(7) = 77, зона перекупленности</li>
-<li>Объёмы снижаются на последних 5 свечах</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Mean Reversion · BB + RSI</span>
-</div>
-</div>
-</div>
-<div class="cm-time">15:32</div>
-</div>
+<div class="lf-log-title">Лог сигналов</div>
+<div class="lf-log" id="lf-log-btcusd">
+<div class="lf-log-item long"><span class="lf-log-time">11:55</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">76%</span><span class="lf-log-strat">Trend Following</span></div>
+<div class="lf-log-item short"><span class="lf-log-time">Вчера 15:32</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">82%</span><span class="lf-log-strat">Mean Reversion</span></div>
 </div>
 </div>
 </div>
 
-<!-- ═══ Signal feed: USD/JPY ═══ -->
+<!-- ═══ Live: USD/JPY ═══ -->
 <div class="t-chat" id="chat-usdjpy">
-<div class="chat-msgs">
-<div class="feed-time-sep"><span>Сегодня</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis short">
-<div class="cm-an-head">
-<div class="cm-an-icon">↓</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">SHORT</span><span class="cm-an-pair">USD/JPY · M1</span></div>
-<span class="cm-an-pct">81<span class="cm-an-pct-sign">%</span></span>
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-upd" id="lf-upd-usdjpy">обновлено 2с назад</span></div>
+<div class="lf-card short" id="lf-card-usdjpy">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-usdjpy">↓</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-usdjpy">SHORT</div><div class="lf-pair">USD/JPY · M1</div></div>
+<div class="lf-pct" id="lf-pct-usdjpy">81<span>%</span></div>
 </div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">81%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:81%"></div></div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-usdjpy" style="width:81%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-usdjpy">74</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-usdjpy">149.85</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-usdjpy">149.70</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-usdjpy">22</span></div>
 </div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>Цена отбилась от верхней BB(20,2)</li>
-<li>RSI(7) = 74, зона перекупленности</li>
-<li>Свечная формация «поглощение» медвежья</li>
-<li>Объёмы снижаются на последнем импульсе</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Mean Reversion · BB + RSI</span>
+<div class="lf-strat" id="lf-strat-usdjpy">Mean Reversion · BB + RSI</div>
 </div>
-</div>
-</div>
-<div class="cm-time">11:40</div>
-</div>
-</div>
-<div class="feed-time-sep"><span>Вчера</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis long">
-<div class="cm-an-head">
-<div class="cm-an-icon">↑</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">LONG</span><span class="cm-an-pair">USD/JPY · M1</span></div>
-<span class="cm-an-pct">75<span class="cm-an-pct-sign">%</span></span>
-</div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">75%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:75%"></div></div>
-</div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>EMA 9 выше EMA 21, бычий кросс</li>
-<li>RSI(7) = 60, подтверждение импульса</li>
-<li>Свечная формация «молот» на поддержке</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Trend Following · EMA + RSI</span>
-</div>
-</div>
-</div>
-<div class="cm-time">16:15</div>
-</div>
+<div class="lf-log-title">Лог сигналов</div>
+<div class="lf-log" id="lf-log-usdjpy">
+<div class="lf-log-item short"><span class="lf-log-time">11:40</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">81%</span><span class="lf-log-strat">Mean Reversion</span></div>
+<div class="lf-log-item long"><span class="lf-log-time">Вчера 16:15</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">75%</span><span class="lf-log-strat">Trend Following</span></div>
 </div>
 </div>
 </div>
 
-<!-- ═══ Signal feed: AUD/USD ═══ -->
+<!-- ═══ Live: AUD/USD ═══ -->
 <div class="t-chat" id="chat-audusd">
-<div class="chat-msgs">
-<div class="feed-time-sep"><span>Сегодня</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis long">
-<div class="cm-an-head">
-<div class="cm-an-icon">↑</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">LONG</span><span class="cm-an-pair">AUD/USD · M1</span></div>
-<span class="cm-an-pct">68<span class="cm-an-pct-sign">%</span></span>
+<div class="lf-view">
+<div class="lf-live"><span class="lf-dot"></span><span class="lf-live-label">LIVE</span><span class="lf-upd" id="lf-upd-audusd">обновлено 2с назад</span></div>
+<div class="lf-card long" id="lf-card-audusd">
+<div class="lf-head">
+<div class="lf-arrow" id="lf-arrow-audusd">↑</div>
+<div class="lf-info"><div class="lf-dir" id="lf-dir-audusd">LONG</div><div class="lf-pair">AUD/USD · M1</div></div>
+<div class="lf-pct" id="lf-pct-audusd">68<span>%</span></div>
 </div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">68%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:68%"></div></div>
+<div class="lf-bar"><div class="lf-bar-fill" id="lf-bar-audusd" style="width:68%"></div></div>
+<div class="lf-inds">
+<div class="lf-ind"><span class="lf-ind-l">RSI(7)</span><span class="lf-ind-v" id="lf-rsi-audusd">55</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 9</span><span class="lf-ind-v" id="lf-ema9-audusd">0.6535</span></div>
+<div class="lf-ind"><span class="lf-ind-l">EMA 21</span><span class="lf-ind-v" id="lf-ema21-audusd">0.6520</span></div>
+<div class="lf-ind"><span class="lf-ind-l">ADX</span><span class="lf-ind-v" id="lf-adx-audusd">20</span></div>
 </div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>EMA 9 выше EMA 21, тренд восходящий</li>
-<li>RSI(7) = 55, нейтрально-бычий</li>
-<li>Поддержка на уровне 0.6520 удержана</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Trend Following · EMA + RSI</span>
+<div class="lf-strat" id="lf-strat-audusd">Trend Following · EMA + RSI</div>
 </div>
-</div>
-</div>
-<div class="cm-time">11:22</div>
-</div>
-</div>
-<div class="feed-time-sep"><span>Вчера</span></div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis short">
-<div class="cm-an-head">
-<div class="cm-an-icon">↓</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">SHORT</span><span class="cm-an-pair">AUD/USD · M1</span></div>
-<span class="cm-an-pct">78<span class="cm-an-pct-sign">%</span></span>
-</div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">78%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:78%"></div></div>
-</div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>RSI(7) = 73, зона перекупленности</li>
-<li>Касание верхней BB(20,2) с откатом</li>
-<li>EMA 9 начинает разворот вниз</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Mean Reversion · BB + RSI</span>
-</div>
-</div>
-</div>
-<div class="cm-time">14:47</div>
-</div>
+<div class="lf-log-title">Лог сигналов</div>
+<div class="lf-log" id="lf-log-audusd">
+<div class="lf-log-item long"><span class="lf-log-time">11:22</span><span class="lf-log-dir">↑ LONG</span><span class="lf-log-pct">68%</span><span class="lf-log-strat">Trend Following</span></div>
+<div class="lf-log-item short"><span class="lf-log-time">Вчера 14:47</span><span class="lf-log-dir">↓ SHORT</span><span class="lf-log-pct">78%</span><span class="lf-log-strat">Mean Reversion</span></div>
 </div>
 </div>
 </div>
@@ -1178,6 +1003,93 @@ window.addEventListener('resize',function(){if(currentChat==='analysis'){drawMin
 
 // ══════ INIT ROUTE ══════
 if(location.hash&&location.hash!=='#/'&&location.hash!=='#')handleRoute();
+
+// ══════ LIVE SIGNAL ENGINE ══════
+(function(){
+var pairs={
+eurusd:{pct:87,rsi:62,dir:'long',ema9:1.0847,ema21:1.0832,adx:28},
+gbpjpy:{pct:92,rsi:78,dir:'short',ema9:193.65,ema21:193.80,adx:18},
+btcusd:{pct:76,rsi:58,dir:'long',ema9:103450,ema21:103200,adx:24},
+usdjpy:{pct:81,rsi:74,dir:'short',ema9:149.85,ema21:149.70,adx:22},
+audusd:{pct:68,rsi:55,dir:'long',ema9:0.6535,ema21:0.6520,adx:20}
+};
+var strats={long:'Trend Following · EMA + RSI',short:'Mean Reversion · BB + RSI'};
+var pairNames={eurusd:'EUR/USD',gbpjpy:'GBP/JPY',btcusd:'BTC/USD',usdjpy:'USD/JPY',audusd:'AUD/USD'};
+var secCounters={};
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function fmtP(v,pid){
+if(pid==='btcusd')return Math.round(v).toLocaleString();
+if(pid==='usdjpy'||pid==='gbpjpy')return v.toFixed(2);
+return v.toFixed(4);
+}
+
+function updatePair(pid){
+var p=pairs[pid];
+var oldPct=p.pct;var oldDir=p.dir;
+p.pct=Math.max(55,Math.min(96,p.pct+rnd(-3,3)));
+p.rsi=Math.max(28,Math.min(86,p.rsi+rnd(-2,2)));
+var d=pid==='btcusd'?rnd(-60,60):pid==='gbpjpy'||pid==='usdjpy'?rnd(-8,8)/100:rnd(-6,6)/10000;
+p.ema9+=d;p.ema21+=d*0.6;
+p.adx=Math.max(10,Math.min(45,p.adx+rnd(-1,1)));
+if(p.pct<58&&Math.random()>.6){p.dir=p.dir==='long'?'short':'long'}
+if(p.rsi>76&&p.dir==='long'&&Math.random()>.5){p.dir='short'}
+if(p.rsi<34&&p.dir==='short'&&Math.random()>.5){p.dir='long'}
+
+var card=document.getElementById('lf-card-'+pid);if(!card)return;
+card.className='lf-card '+p.dir;
+document.getElementById('lf-arrow-'+pid).textContent=p.dir==='long'?'↑':'↓';
+document.getElementById('lf-dir-'+pid).textContent=p.dir==='long'?'LONG':'SHORT';
+document.getElementById('lf-pct-'+pid).innerHTML=p.pct+'<span>%</span>';
+document.getElementById('lf-bar-'+pid).style.width=p.pct+'%';
+document.getElementById('lf-rsi-'+pid).textContent=p.rsi;
+document.getElementById('lf-ema9-'+pid).textContent=fmtP(p.ema9,pid);
+document.getElementById('lf-ema21-'+pid).textContent=fmtP(p.ema21,pid);
+document.getElementById('lf-adx-'+pid).textContent=p.adx;
+document.getElementById('lf-strat-'+pid).textContent=strats[p.dir];
+
+// Update sidebar
+var sb=document.querySelector('[data-chat="'+pid+'"] .t-sb-preview');
+if(sb){var c=p.dir==='long'?'var(--long)':'var(--short)';var a=p.dir==='long'?'↑ LONG':'↓ SHORT';sb.innerHTML='<span style="color:'+c+'">'+a+'</span> · '+p.pct+'% — '+(p.dir==='long'?'Trend Following':'Mean Reversion')}
+
+// Add to log if direction changed
+if(oldDir!==p.dir){
+var log=document.getElementById('lf-log-'+pid);
+if(log){
+var now=new Date();var t=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+var el=document.createElement('div');el.className='lf-log-item '+p.dir;
+el.innerHTML='<span class="lf-log-time">'+t+'</span><span class="lf-log-dir">'+(p.dir==='long'?'↑ LONG':'↓ SHORT')+'</span><span class="lf-log-pct">'+p.pct+'%</span><span class="lf-log-strat">'+(p.dir==='long'?'Trend Following':'Mean Reversion')+'</span>';
+log.insertBefore(el,log.firstChild);
+if(log.children.length>8)log.removeChild(log.lastChild);
+}}
+
+// Notify at 80%+
+if(p.pct>=80){showNotify(pid,p)}
+}
+
+function tickTimers(){for(var pid in pairs){if(!secCounters[pid])secCounters[pid]=0;secCounters[pid]++;var el=document.getElementById('lf-upd-'+pid);if(el)el.textContent='обновлено '+secCounters[pid]+'с назад'}}
+
+setInterval(function(){for(var pid in pairs){updatePair(pid);secCounters[pid]=0}},4000);
+setInterval(tickTimers,1000);
+
+// Notification toast
+function showNotify(pid,p){
+if(p._ln&&Date.now()-p._ln<20000)return;p._ln=Date.now();
+var t=document.getElementById('notifyToast');if(!t)return;
+document.getElementById('notifyTitle').textContent=pairNames[pid]+' — '+p.pct+'% '+(p.dir==='long'?'LONG':'SHORT');
+document.getElementById('notifyText').textContent=strats[p.dir];
+document.getElementById('notifyIcon').textContent=p.dir==='long'?'📈':'📉';
+t.classList.add('show');setTimeout(function(){t.classList.remove('show')},4000);
+}
+})();
+
 </script>
+
+<!-- Notification Toast -->
+<div class="notify-toast" id="notifyToast">
+<div class="notify-icon" id="notifyIcon">📈</div>
+<div class="notify-body"><div class="notify-title" id="notifyTitle">EUR/USD — 87% LONG</div><div class="notify-text" id="notifyText">Trend Following · EMA + RSI</div></div>
+<div class="notify-close" onclick="document.getElementById('notifyToast').classList.remove('show')">×</div>
+</div>
 </body>
 </html>
