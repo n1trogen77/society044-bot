@@ -393,6 +393,8 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .notify-text{font-size:10px;color:var(--t3)}
 .notify-close{cursor:pointer;color:var(--t3);font-size:18px;line-height:1;padding:4px;transition:color .2s}
 .notify-close:hover{color:var(--t1)}
+.notify-hint{font-size:9px;color:var(--accent-light);margin-top:4px;opacity:.7}
+.notify-toast:hover{border-color:var(--accent);box-shadow:0 8px 40px rgba(0,0,0,.5)}
 
 /* Hide AI avatars */
 .cm.ai .cm-ava{display:none}
@@ -1079,17 +1081,22 @@ var t=document.getElementById('notifyToast');if(!t)return;
 document.getElementById('notifyTitle').textContent=pairNames[pid]+' — '+p.pct+'% '+(p.dir==='long'?'LONG':'SHORT');
 document.getElementById('notifyText').textContent=strats[p.dir];
 document.getElementById('notifyIcon').textContent=p.dir==='long'?'📈':'📉';
-t.classList.add('show');setTimeout(function(){t.classList.remove('show')},4000);
+t.dataset.pair=pid;
+t.classList.add('show');setTimeout(function(){t.classList.remove('show')},5000);
 }
+window.notifyNav=function(){
+var t=document.getElementById('notifyToast');
+if(t&&t.dataset.pair){t.classList.remove('show');openChat(t.dataset.pair)}
+};
 })();
 
 </script>
 
 <!-- Notification Toast -->
-<div class="notify-toast" id="notifyToast">
+<div class="notify-toast" id="notifyToast" onclick="notifyNav()" style="cursor:pointer">
 <div class="notify-icon" id="notifyIcon">📈</div>
-<div class="notify-body"><div class="notify-title" id="notifyTitle">EUR/USD — 87% LONG</div><div class="notify-text" id="notifyText">Trend Following · EMA + RSI</div></div>
-<div class="notify-close" onclick="document.getElementById('notifyToast').classList.remove('show')">×</div>
+<div class="notify-body"><div class="notify-title" id="notifyTitle">EUR/USD — 87% LONG</div><div class="notify-text" id="notifyText">Trend Following · EMA + RSI</div><div class="notify-hint">Нажмите для подробного анализа →</div></div>
+<div class="notify-close" onclick="event.stopPropagation();document.getElementById('notifyToast').classList.remove('show')">×</div>
 </div>
 </body>
 </html>
