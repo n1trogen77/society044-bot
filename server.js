@@ -12,9 +12,45 @@ const auth = require('./lib/auth');
 const codes = require('./lib/codes');
 const poBridge = require('./lib/po-bridge');
 const trading = require('./lib/trading');
+const signals = require('./lib/signals');
+const telegram = require('./lib/telegram');
 
 const app = express();
-const server = http.createServer(app);
+
+// ── WebSocket servers (declared early for use in custom request handler) ──
+const poProxy = new WebSocketServer({ noServer: true });
+const testWss = new WebSocketServer({ noServer: true });
+
+// Custom HTTP server: intercept WebSocket upgrades BEFORE Express touches the socket.
+// Railway's proxy makes the socket read-only by the time 'upgrade' event fires,
+// so we must do handleUpgrade synchronously inside the 'request' event callback,
+// before the response object drains the socket.
+const server = http.createServer((req, res) => {
+  if (req.headers.upgrade && req.headers.upgrade.toLowerCase() === 'websocket') {
+    const { pathname } = new URL(req.url, `http://${req.headers.host}`);
+    console.log('[WS Intercept] path:', pathname, 'writable:', req.socket.writable,
+      'destroyed:', req.socket.destroyed);
+
+    const wss = pathname === '/po-proxy' ? poProxy : (pathname === '/ws-test' ? testWss : null);
+    if (wss && req.socket.writable) {
+      wss.handleUpgrade(req, req.socket, Buffer.alloc(0), (ws) => {
+        console.log('[WS Intercept] Upgraded', pathname, 'OK');
+        if (pathname === '/ws-test') {
+          ws.send('hello from server');
+          ws.on('message', (d) => { ws.send('echo: ' + d.toString()); });
+        } else {
+          wss.emit('connection', ws, req);
+        }
+      });
+    } else {
+      console.error('[WS Intercept] Socket not writable or unknown path, destroying');
+      req.socket.destroy();
+    }
+    return; // Do NOT pass to Express
+  }
+  // Non-WebSocket requests go to Express as normal
+  app(req, res);
+});
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY || 'change-me';
@@ -388,6 +424,52 @@ wss.on('connection', async (ws, req) => {
   });
 });
 
+// ── Signal Engine Routes ────────────────────────────────
+
+// Get current signal state for all pairs
+app.get('/api/signals', async (req, res) => {
+  res.json({ signals: signals.getState() });
+});
+
+// Admin: test Telegram notification
+app.post('/api/signals/test-notify', requireAdmin, async (req, res) => {
+  try {
+    const me = await telegram.getMe();
+    if (!me.ok) {
+      return res.status(400).json({ error: 'bot_invalid', message: 'Bot token invalid or not set', details: me });
+    }
+
+    const result = await telegram.sendMessage(
+      '✅ *Society 044 — Test*\n\nУведомления работают.\nEngine v5.1 · Signal threshold: ' +
+      (process.env.SIGNAL_NOTIFY_THRESHOLD || 80) + '%'
+    );
+
+    res.json({ ok: result?.ok || false, bot: me.result?.username, result });
+  } catch (err) {
+    res.status(500).json({ error: 'telegram_error', message: err.message });
+  }
+});
+
+// Admin: get signal engine status
+app.get('/api/signals/status', requireAdmin, async (req, res) => {
+  const state = signals.getState();
+  const pairs = Object.entries(state).map(([pair, s]) => ({
+    pair,
+    direction: s.direction,
+    pct: s.pct,
+    rsi: s.rsi,
+    adx: s.adx,
+    lastUpdate: s.lastUpdate,
+  }));
+  res.json({
+    running: true,
+    threshold: parseInt(process.env.SIGNAL_NOTIFY_THRESHOLD) || 80,
+    cooldownSec: (parseInt(process.env.SIGNAL_COOLDOWN_MS) || 300000) / 1000,
+    telegramConfigured: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
+    pairs,
+  });
+});
+
 // ── SPA fallback ─────────────────────────────────────────
 // Debug endpoint to check PO session state
 app.get('/api/po/debug', requireAuth, async (req, res) => {
@@ -608,6 +690,14 @@ poProxy.on('connection', async (ws, req) => {
   // Cleanup expired sessions every hour
   setInterval(() => auth.cleanupExpiredSessions(), 3600 * 1000);
 
+  // Start signal engine
+  signals.start();
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+    console.log('[Startup] Telegram notifications enabled');
+  } else {
+    console.log('[Startup] Telegram not configured — set TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID');
+  }
+
   server.listen(PORT, () => {
     console.log(`Society 044 Bot running on http://localhost:${PORT}`);
   });
@@ -616,12 +706,14 @@ poProxy.on('connection', async (ws, req) => {
 // Graceful shutdown
 process.on('SIGINT', async () => {
   console.log('Shutting down...');
+  signals.stop();
   await poBridge.closeAll();
   await trading.closeAll();
   process.exit(0);
 });
 
 process.on('SIGTERM', async () => {
+  signals.stop();
   await poBridge.closeAll();
   await trading.closeAll();
   process.exit(0);
