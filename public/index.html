@@ -1087,7 +1087,7 @@ if(t&&t.dataset.pair){t.classList.remove('show');openChat(t.dataset.pair)}
 })();
 
 // ══════ API & AUTH ══════
-var API_BASE=location.origin;
+var API_BASE=(location.hostname==='localhost'||location.hostname.includes('railway.app'))?location.origin:'https://society044-bot-production.up.railway.app';
 var _pendingFile=null;
 
 function _apiCall(method,path,body){
