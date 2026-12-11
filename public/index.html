@@ -1037,45 +1037,58 @@ time+=.15;requestAnimationFrame(draw)}draw()})();
 '044'.split('').forEach(function(c,i){var s=document.createElement('span');s.className='ch';s.textContent=c;s.style.animationDelay=(bd+i*st)+'ms';num.appendChild(s)});
 'SOCIETY'.split('').forEach(function(c,i){var s=document.createElement('span');s.className='ch';s.textContent=c;s.style.animationDelay=(bd+i*st)+'ms';name.appendChild(s)})})();
 
-// ══════ FORMS ══════
-function showForm(t){document.getElementById('form-'+t).classList.add('show')}
-function hideForm(){document.querySelectorAll('.overlay').forEach(function(f){f.classList.remove('show')})}
-function switchForm(t){hideForm();setTimeout(function(){showForm(t)},150)}
-function enterTerminal(){hideForm();document.getElementById('terminal').classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);drawAllCharts();
-var sb=document.getElementById('sidebar');
-if(window.innerWidth<769){sb.classList.add('collapsed');document.getElementById('sidebarOverlay').classList.remove('show')}
-else{sb.classList.remove('collapsed')}
-}
-function closeTerminal(){document.getElementById('terminal').classList.remove('active');if(window._chartPause)window._chartPause(false);if(window._latencyTicker)window._latencyTicker(false);showWelcome()}
-
-// ══════ SIDEBAR ══════
-function toggleSidebar(){
-var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOverlay');
-sb.classList.toggle('collapsed');
-ov.classList.toggle('show',!sb.classList.contains('collapsed'));
-}
-
-// ══════ VIEWS ══════
+// ══════ ROUTER ══════
 var currentChat=null;
-var chatNames={
-analysis:'🔍 AI Анализ',
-eurusd:'EUR/USD',
-gbpjpy:'GBP/JPY',
-btcusd:'BTC/USD',
-usdjpy:'USD/JPY',
-audusd:'AUD/USD'
-};
+var chatNames={analysis:'🔍 AI Анализ',eurusd:'EUR/USD',gbpjpy:'GBP/JPY',btcusd:'BTC/USD',usdjpy:'USD/JPY',audusd:'AUD/USD'};
 
-function showWelcome(){
+function go(hash){if(location.hash!==hash)location.hash=hash;else handleRoute()}
+
+function handleRoute(){
+var hash=location.hash||'#/';
+var term=document.getElementById('terminal');
+var wasTerminal=term.classList.contains('active');
+document.querySelectorAll('.overlay').forEach(function(f){f.classList.remove('show')});
+
+if(hash==='#/login'||hash==='#/register'){
+if(wasTerminal){term.classList.remove('active');if(window._chartPause)window._chartPause(false);if(window._latencyTicker)window._latencyTicker(false)}
+document.getElementById('form-'+hash.replace('#/','')).classList.add('show');
+} else if(hash==='#/terminal'){
+if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
+_showWelcome();
+} else if(hash.indexOf('#/chat/')===0){
+var chatId=hash.replace('#/chat/','');
+if(chatNames[chatId]){
+if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
+_openChat(chatId);
+} else{go('#/terminal')}
+} else {
+if(wasTerminal){term.classList.remove('active');if(window._chartPause)window._chartPause(false);if(window._latencyTicker)window._latencyTicker(false)}
+currentChat=null;
+}
+}
+window.addEventListener('hashchange',handleRoute);
+
+// Navigation wrappers — existing onclick handlers keep working
+function showForm(t){go('#/'+t)}
+function hideForm(){go('#/')}
+function switchForm(t){go('#/'+t)}
+function enterTerminal(){go('#/terminal')}
+function closeTerminal(){go('#/')}
+function showWelcome(){go('#/terminal')}
+function openChat(id){go('#/chat/'+id)}
+function startNewChat(){go('#/chat/analysis')}
+
+// ══════ INTERNAL VIEW FUNCTIONS ══════
+function _showWelcome(){
 document.querySelectorAll('.t-chat').forEach(function(c){c.classList.remove('active')});
 document.getElementById('welcomeView').classList.remove('hidden');
 var tp=document.getElementById('topbarPair');tp.style.opacity='0';setTimeout(function(){tp.textContent='SOCIETY 044';tp.style.opacity='1'},150);
 document.querySelectorAll('.t-sb-item').forEach(function(it){it.classList.remove('active')});
 currentChat=null;
-if(window.innerWidth<769){var sb=document.getElementById('sidebar');sb.classList.add('collapsed');document.getElementById('sidebarOverlay').classList.remove('show')}
+if(window.innerWidth<769){document.getElementById('sidebar').classList.add('collapsed');document.getElementById('sidebarOverlay').classList.remove('show')}
 }
 
-function openChat(id){
+function _openChat(id){
 document.getElementById('welcomeView').classList.add('hidden');
 document.querySelectorAll('.t-chat').forEach(function(c){c.classList.remove('active')});
 var chatEl=document.getElementById('chat-'+id);
@@ -1086,10 +1099,21 @@ currentChat=id;
 if(id==='analysis'){drawMiniChart('chartCAnalysis',77,'up')}
 var msgs=chatEl?chatEl.querySelector('.chat-msgs'):null;
 if(msgs)msgs.scrollTop=msgs.scrollHeight;
-if(window.innerWidth<769){var sb=document.getElementById('sidebar');sb.classList.add('collapsed');document.getElementById('sidebarOverlay').classList.remove('show')}
+if(window.innerWidth<769){document.getElementById('sidebar').classList.add('collapsed');document.getElementById('sidebarOverlay').classList.remove('show')}
 }
 
-function startNewChat(){openChat('analysis')}
+function _initSidebar(){
+var sb=document.getElementById('sidebar');
+if(window.innerWidth<769){sb.classList.add('collapsed');document.getElementById('sidebarOverlay').classList.remove('show')}
+else{sb.classList.remove('collapsed')}
+}
+
+// ══════ SIDEBAR TOGGLE ══════
+function toggleSidebar(){
+var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOverlay');
+sb.classList.toggle('collapsed');
+ov.classList.toggle('show',!sb.classList.contains('collapsed'));
+}
 
 // ══════ MINI CHART ══════
 function drawMiniChart(id,seed,trend){
@@ -1137,14 +1161,19 @@ else if(!on&&tid){clearInterval(tid);tid=null}
 document.addEventListener('keydown',function(e){
 if(e.key==='Escape'){
 var openForm=document.querySelector('.overlay.show');
-if(openForm){hideForm();return}
+if(openForm){go('#/');return}
 var sb=document.getElementById('sidebar');
 if(window.innerWidth<769&&!sb.classList.contains('collapsed')){toggleSidebar();return}
 var term=document.getElementById('terminal');
-if(term.classList.contains('active')){closeTerminal()}
+if(term.classList.contains('active')){
+if(currentChat){go('#/terminal')}else{go('#/')}
+}
 }
 });
 window.addEventListener('resize',function(){if(currentChat==='analysis'){drawMiniChart('chartCAnalysis',77,'up')}});
+
+// ══════ INIT ROUTE ══════
+if(location.hash&&location.hash!=='#/'&&location.hash!=='#')handleRoute();
 </script>
 </body>
 </html>
