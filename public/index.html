@@ -105,8 +105,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 /* ══════════════════════════════════
    TERMINAL v4 — Claude-style chat
    ══════════════════════════════════ */
-.terminal{position:fixed;inset:0;z-index:150;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s cubic-bezier(.22,1,.36,1);display:flex;transform:scale(.98) translateY(8px)}
-.terminal.active{opacity:1;pointer-events:all;transform:scale(1) translateY(0)}
+.terminal{position:fixed;inset:0;z-index:150;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s cubic-bezier(.22,1,.36,1);display:flex;transform:scale(.98) translateY(8px);will-change:opacity,transform}
+.terminal.active{opacity:1;pointer-events:all;transform:scale(1) translateY(0);will-change:auto}
 
 /* ── Sidebar ── */
 .t-sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transform:translateX(0);transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s;overflow:hidden;z-index:10}
@@ -119,7 +119,9 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 
 .t-sb-list{flex:1;overflow-y:auto;padding:8px;height:100%}
 .t-sb-item{padding:12px 14px;border-radius:10px;cursor:pointer;transition:all .2s;margin-bottom:2px;transform:translateX(0)}
+.t-sb-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .t-sb-item:hover{background:var(--surface);transform:translateX(3px)}
+.t-sb-item:hover .t-sb-preview{color:var(--t2)}
 .t-sb-item.active{background:var(--surface);border:1px solid var(--border2);position:relative}
 .t-sb-item.active::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 2px 2px 0;background:var(--accent)}
 .t-sb-item:not(.active){border:1px solid transparent}
@@ -164,8 +166,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 .tw-sub{font-size:15px;color:var(--t2);margin-bottom:8px;font-weight:400;animation:fadeInUp .5s ease .2s both}
 .tw-desc{font-size:13px;color:var(--t3);line-height:1.7;max-width:380px;margin-bottom:32px;animation:fadeInUp .5s ease .25s both}
 .tw-input-wrap{width:100%;max-width:480px;margin-top:8px;animation:fadeInUp .6s ease .2s both}
-.tw-input-box{display:flex;align-items:center;gap:10px;padding:14px 18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;cursor:pointer;transition:all .3s}
-.tw-input-box:hover{border-color:var(--accent);background:rgba(255,255,255,.06);box-shadow:0 0 24px rgba(139,111,71,.1)}
+.tw-input-box{display:flex;align-items:center;gap:10px;padding:14px 18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;cursor:pointer;transition:all .3s;transform:translateY(0)}
+.tw-input-box:hover{border-color:var(--accent);background:rgba(255,255,255,.06);box-shadow:0 0 24px rgba(139,111,71,.1);transform:translateY(-1px)}
 .tw-input-icon{width:20px;height:20px;color:var(--t3);flex-shrink:0}
 .tw-input-icon svg{width:100%;height:100%}
 .tw-input-placeholder{flex:1;font-size:14px;color:var(--t3);font-family:'Inter',sans-serif;letter-spacing:.01em}
@@ -201,8 +203,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 /* Confidence bar shimmer */
-.cm-an-bar-fill::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);animation:barShimmer 3s ease-in-out infinite}
-@keyframes barShimmer{0%{left:-100%}50%,100%{left:100%}}
+.cm-an-bar-fill::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:barShimmer 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes barShimmer{0%{left:-100%}40%,100%{left:100%}}
 
 /* Analysis card hover glow */
 .cm-analysis{transition:box-shadow .3s}
@@ -400,7 +402,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 
 <div class="faq-item" onclick="this.classList.toggle('open')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('open')}">
 <div class="faq-q"><h3>Как получить доступ?</h3><div class="faq-plus"></div></div>
-<div class="faq-a"><div class="faq-a-inner">Только по инвайт-коду. Получить можно написав менеджеру в <a href="https://t.me/society044" target="_blank">Telegram</a>.</div></div>
+<div class="faq-a"><div class="faq-a-inner">Только по инвайт-коду. Получить можно написав менеджеру в <a href="https://t.me/society044" target="_blank" rel="noopener noreferrer">Telegram</a>.</div></div>
 </div>
 
 <div class="faq-item" onclick="this.classList.toggle('open')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('open')}">
@@ -420,12 +422,12 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 
 <div class="faq-item" onclick="this.classList.toggle('open')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('open')}">
 <div class="faq-q"><h3>Какой процент успешных сигналов?</h3><div class="faq-plus"></div></div>
-<div class="faq-a"><div class="faq-a-inner">Вся статистика публикуется в нашем Telegram-канале. Заходи и смотри результаты сам — <a href="https://t.me/+QuWuEMgQZSNmNTZk" target="_blank">перейти в канал</a>.</div></div>
+<div class="faq-a"><div class="faq-a-inner">Вся статистика публикуется в нашем Telegram-канале. Заходи и смотри результаты сам — <a href="https://t.me/+QuWuEMgQZSNmNTZk" target="_blank" rel="noopener noreferrer">перейти в канал</a>.</div></div>
 </div>
 
 <div class="cta-box">
 <p>Готов начать? Получи инвайт-код</p>
-<a href="https://t.me/society044" target="_blank">Написать в Telegram →</a>
+<a href="https://t.me/society044" target="_blank" rel="noopener noreferrer">Написать в Telegram →</a>
 </div>
 </section>
 <div class="foot">© 2026 Society 044</div>
@@ -453,7 +455,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 <div class="field"><label for="reg-pass">Пароль</label><input id="reg-pass" type="password" placeholder="••••••••" autocomplete="new-password"></div>
 <div class="field field-code"><label for="reg-code">Инвайт-код</label><input id="reg-code" type="text" placeholder="XXXX — XXXX" maxlength="11" autocomplete="off"></div>
 <button class="form-btn" onclick="enterTerminal()">Создать аккаунт</button>
-<div class="invite-box"><p>Нет инвайт-кода?<br><a href="https://t.me/society044" target="_blank">Напиши менеджеру в Telegram →</a></p></div>
+<div class="invite-box"><p>Нет инвайт-кода?<br><a href="https://t.me/society044" target="_blank" rel="noopener noreferrer">Напиши менеджеру в Telegram →</a></p></div>
 <div class="form-link"><span>Уже есть аккаунт?</span> <a href="#" onclick="switchForm('login');return false">Войти</a></div>
 </div>
 </div>
@@ -474,7 +476,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 </div>
 <div class="t-sb-list-wrap"><div class="t-sb-list">
 <!-- Analysis chat -->
-<div class="t-sb-item" data-chat="analysis" onclick="openChat('analysis')">
+<div class="t-sb-item" data-chat="analysis" onclick="openChat('analysis')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('analysis')}">
 <div class="t-sb-pair">🔍 AI Анализ</div>
 <div class="t-sb-meta"><span class="t-sb-tf">ЧАТ</span><span class="t-sb-time">12:50</span></div>
 <div class="t-sb-preview">Загрузите скриншот для анализа</div>
@@ -482,27 +484,27 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 <!-- Signal separator -->
 <div class="t-sb-sep">Сигналы</div>
 <!-- Signal feeds -->
-<div class="t-sb-item signal-new" data-chat="eurusd" onclick="openChat('eurusd')">
+<div class="t-sb-item signal-new" data-chat="eurusd" onclick="openChat('eurusd')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('eurusd')}">
 <div class="t-sb-pair" style="display:flex;align-items:center">EUR/USD <span class="t-sb-badge">3</span></div>
 <div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:34</span></div>
 <div class="t-sb-preview"><span style="color:var(--long)">↑ LONG</span> · 87% — Trend Following</div>
 </div>
-<div class="t-sb-item signal-new" data-chat="gbpjpy" onclick="openChat('gbpjpy')">
+<div class="t-sb-item signal-new" data-chat="gbpjpy" onclick="openChat('gbpjpy')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('gbpjpy')}">
 <div class="t-sb-pair" style="display:flex;align-items:center">GBP/JPY <span class="t-sb-badge">3</span></div>
 <div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">12:41</span></div>
 <div class="t-sb-preview"><span style="color:var(--short)">↓ SHORT</span> · 92% — Mean Reversion</div>
 </div>
-<div class="t-sb-item" data-chat="btcusd" onclick="openChat('btcusd')">
+<div class="t-sb-item" data-chat="btcusd" onclick="openChat('btcusd')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('btcusd')}">
 <div class="t-sb-pair" style="display:flex;align-items:center">BTC/USD <span class="t-sb-badge">2</span></div>
 <div class="t-sb-meta"><span class="t-sb-tf">M5</span><span class="t-sb-time">11:55</span></div>
 <div class="t-sb-preview"><span style="color:var(--long)">↑ LONG</span> · 76% — Trend Following</div>
 </div>
-<div class="t-sb-item" data-chat="usdjpy" onclick="openChat('usdjpy')">
+<div class="t-sb-item" data-chat="usdjpy" onclick="openChat('usdjpy')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('usdjpy')}">
 <div class="t-sb-pair" style="display:flex;align-items:center">USD/JPY <span class="t-sb-badge">2</span></div>
 <div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:40</span></div>
 <div class="t-sb-preview"><span style="color:var(--short)">↓ SHORT</span> · 81% — Mean Reversion</div>
 </div>
-<div class="t-sb-item" data-chat="audusd" onclick="openChat('audusd')">
+<div class="t-sb-item" data-chat="audusd" onclick="openChat('audusd')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('audusd')}">
 <div class="t-sb-pair" style="display:flex;align-items:center">AUD/USD <span class="t-sb-badge">2</span></div>
 <div class="t-sb-meta"><span class="t-sb-tf">M1</span><span class="t-sb-time">11:22</span></div>
 <div class="t-sb-preview"><span style="color:var(--long)">↑ LONG</span> · 68% — Trend Following</div>
@@ -1008,9 +1010,9 @@ var canvas=document.getElementById('chartBg'),ctx=canvas.getContext('2d'),dpr=wi
 function resize(){dpr=window.devicePixelRatio||1;var r=canvas.parentElement.getBoundingClientRect();canvas.width=r.width*dpr;canvas.height=r.height*dpr;canvas.style.width=r.width+'px';canvas.style.height=r.height+'px'}
 resize();window.addEventListener('resize',resize);
 var data=[],price=100,chartPaused=false;
-window._chartPause=function(v){chartPaused=v};
+window._chartPause=function(v){chartPaused=v;if(!v)requestAnimationFrame(draw)};
 for(var i=0;i<300;i++){var vol=Math.random()*5+1.5,dir=Math.random()>.47?1:-1,o=price,c=o+dir*vol,h=Math.max(o,c)+Math.random()*2.5,l=Math.min(o,c)-Math.random()*2.5;data.push({o:o,c:c,h:h,l:l});price=c+(Math.random()-.5)*1.5}
-function draw(){if(chartPaused){requestAnimationFrame(draw);return}
+function draw(){if(chartPaused)return;
 var w=canvas.width/dpr,h=canvas.height/dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
 var cw=w<500?6:w<900?10:12,gap=w<500?2:3,step=cw+gap,so=time%step,si=Math.floor(time/step),count=Math.ceil(w/step)+3,mn=1e9,mx=-1e9;
 for(var i=0;i<count;i++){var d=data[(si+i)%data.length];if(d.l<mn)mn=d.l;if(d.h>mx)mx=d.h}
@@ -1116,9 +1118,7 @@ ctx.strokeStyle=bull?'rgba(63,175,135,0.5)':'rgba(197,109,114,0.5)';ctx.lineWidt
 ctx.fillStyle=bull?'rgba(63,175,135,0.7)':'rgba(197,109,114,0.7)';ctx.fillRect(x,Math.min(oY,cY),cw,Math.max(Math.abs(cY-oY),1))});
 }
 
-function drawAllCharts(){
-drawMiniChart('chartCAnalysis',77,'up');
-}
+function drawAllCharts(){/* charts draw on demand via openChat */}
 
 // ══════ LATENCY TICKER ══════
 (function(){var el=document.getElementById('latencyVal');if(!el)return;var tid=null;
