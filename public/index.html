@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Society 044 — AI-платформа для анализа финансовых рынков. Сигналы и рекомендации в реальном времени.">
 <meta name="theme-color" content="#09090B">
 <title>SOCIETY 044 — Mockup</title>
@@ -70,7 +70,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 .faq-a-inner{padding:0 0 20px;font-size:13px;color:var(--t2);line-height:1.7}
 .faq-a-inner a{color:var(--accent-light);text-decoration:none}
 .faq-a-inner a:hover{color:#fff}
-.cta-box{text-align:center;margin-top:56px;padding:40px 24px;background:var(--card);border:1px solid var(--border);border-radius:16px}
+.cta-box{text-align:center;margin-top:56px;padding:40px 24px;background:var(--card);border:1px solid var(--border);border-radius:16px;transition:border-color .3s,box-shadow .3s}
+.cta-box:hover{border-color:var(--accent-dark);box-shadow:0 0 40px rgba(139,111,71,.06)}
 .cta-box p{font-size:14px;color:var(--t2);margin-bottom:16px}
 .cta-box a{display:inline-flex;align-items:center;gap:6px;padding:13px 32px;background:var(--accent);color:#fff;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600;transition:all .25s;font-family:'Inter',sans-serif}
 .cta-box a:hover{background:var(--accent-light);box-shadow:0 4px 32px var(--accent-glow)}
@@ -81,8 +82,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 .overlay{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .overlay.show{opacity:1;pointer-events:all}
 .fbox{width:100%;max-width:380px;padding:0 24px}
-.fbox-back{font-size:12px;color:var(--t3);cursor:pointer;margin-bottom:28px;display:inline-flex;align-items:center;gap:6px;transition:color .2s}
-.fbox-back:hover{color:var(--t1)}
+.fbox-back{font-size:12px;color:var(--t3);cursor:pointer;margin-bottom:28px;display:inline-flex;align-items:center;gap:6px;transition:color .2s,transform .2s}
+.fbox-back:hover{color:var(--t1);transform:translateX(-3px)}
 .fbox-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;margin-bottom:6px;letter-spacing:.02em}
 .fbox-desc{font-size:13px;color:var(--t3);margin-bottom:28px}
 .field{margin-bottom:16px}
@@ -278,7 +279,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 .cm-an-bar-labels{display:flex;justify-content:space-between;margin-bottom:6px}
 .cm-an-bar-l{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .cm-an-bar{height:4px;background:var(--surface);border-radius:3px;overflow:hidden;position:relative}
-.cm-an-bar-fill{height:100%;border-radius:3px;position:relative}
+.cm-an-bar-fill{height:100%;border-radius:3px;position:relative;transform-origin:left;animation:barGrow .8s cubic-bezier(.22,1,.36,1) both}
+@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .cm-analysis.long .cm-an-bar-fill{background:linear-gradient(90deg,rgba(63,175,135,.2),var(--long))}
 .cm-analysis.short .cm-an-bar-fill{background:linear-gradient(90deg,rgba(197,109,114,.2),var(--short))}
 .cm-an-bar-fill::after{content:'';position:absolute;right:0;top:-2px;width:8px;height:8px;border-radius:50%}
@@ -329,7 +331,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 @media(max-width:768px){
 .t-sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);z-index:20}
 .t-sidebar.collapsed{transform:translateX(-100%)}
-.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15;opacity:0;pointer-events:none;transition:opacity .3s}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:15;opacity:0;pointer-events:none;transition:opacity .3s}
 .sidebar-overlay.show{opacity:1;pointer-events:all}
 .hero-buttons{flex-direction:column;width:200px}
 .cm{max-width:96%}
@@ -342,14 +344,14 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 .tw-input-wrap{max-width:100%}
 .tw-input-placeholder{font-size:12px}
 .chat-msgs{padding:16px 12px;gap:18px}
-.chat-input-wrap{padding:0 12px 12px}
+.chat-input-wrap{padding:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:420px){
 .cm-chart{width:210px;height:125px}
 .cm-an-pct{font-size:24px}
 .cm-analysis{padding:14px}
 .cm-an-reasons li{font-size:11px}
-.t-topbar{padding:0 12px}
+.t-topbar{padding:0 12px;padding-top:env(safe-area-inset-top,0px)}
 .tw-mark{width:52px;height:52px;font-size:18px;border-radius:14px}
 .tw-sub{font-size:13px}
 .cm-an-icon{width:34px;height:34px;border-radius:10px;font-size:16px}
