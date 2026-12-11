@@ -108,6 +108,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
    ══════════════════════════════════ */
 .terminal{position:fixed;inset:0;z-index:150;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s cubic-bezier(.22,1,.36,1);display:flex;transform:scale(.98) translateY(8px);will-change:opacity,transform}
 .terminal.active{opacity:1;pointer-events:all;transform:scale(1) translateY(0);will-change:auto}
+body.in-app{overflow:hidden}
+body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 
 /* ── Sidebar ── */
 .t-sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transform:translateX(0);transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s;overflow:hidden;z-index:10}
@@ -1047,6 +1049,8 @@ function handleRoute(){
 var hash=location.hash||'#/';
 var term=document.getElementById('terminal');
 var wasTerminal=term.classList.contains('active');
+var isApp=hash!=='#/'&&hash!=='#';
+document.body.classList.toggle('in-app',isApp);
 document.querySelectorAll('.overlay').forEach(function(f){f.classList.remove('show')});
 
 if(hash==='#/login'||hash==='#/register'){
