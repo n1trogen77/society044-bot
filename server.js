@@ -14,6 +14,7 @@ const poBridge = require('./lib/po-bridge');
 const trading = require('./lib/trading');
 const signals = require('./lib/signals');
 const telegram = require('./lib/telegram');
+const aiAnalysis = require('./lib/ai-analysis');
 
 const app = express();
 
@@ -468,6 +469,66 @@ app.get('/api/signals/status', requireAdmin, async (req, res) => {
     telegramConfigured: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
     pairs,
   });
+});
+
+// ── AI Chart Analysis ───────────────────────────────────
+
+// Analyze chart image — requires auth
+// Body: { image: "base64...", mediaType?: "image/png", prompt?: "дополнительный контекст" }
+app.post('/api/analysis', requireAuth, async (req, res) => {
+  const { image, mediaType, prompt } = req.body;
+
+  if (!image) {
+    return res.status(400).json({ error: 'missing_image', message: 'Send base64-encoded chart image in "image" field' });
+  }
+
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return res.status(503).json({ error: 'ai_not_configured', message: 'ANTHROPIC_API_KEY not set' });
+  }
+
+  // Strip data URI prefix if present
+  let base64 = image;
+  let detectedType = mediaType || 'image/png';
+  const dataUriMatch = image.match(/^data:(image\/\w+);base64,(.+)$/);
+  if (dataUriMatch) {
+    detectedType = dataUriMatch[1];
+    base64 = dataUriMatch[2];
+  }
+
+  try {
+    const result = await aiAnalysis.analyzeAndSave(
+      req.user.user_id,
+      base64,
+      detectedType,
+      prompt
+    );
+
+    if (!result.ok) {
+      return res.status(400).json({ error: 'analysis_failed', message: result.error });
+    }
+
+    res.json({
+      ok: true,
+      id: result.id,
+      analysis: result.analysis,
+      created_at: result.created_at,
+    });
+  } catch (err) {
+    console.error('[Analysis] Error:', err.message);
+    res.status(500).json({ error: 'server_error', message: err.message });
+  }
+});
+
+// Get analysis history — requires auth
+app.get('/api/analysis/history', requireAuth, async (req, res) => {
+  try {
+    const limit = Math.min(parseInt(req.query.limit) || 20, 100);
+    const history = await aiAnalysis.getHistory(req.user.user_id, limit);
+    res.json({ ok: true, analyses: history });
+  } catch (err) {
+    console.error('[Analysis] History error:', err.message);
+    res.status(500).json({ error: 'server_error' });
+  }
 });
 
 // ── SPA fallback ─────────────────────────────────────────

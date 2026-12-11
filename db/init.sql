@@ -59,3 +59,22 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   expires_at TIMESTAMPTZ NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS analyses (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  image_size INTEGER,
+  media_type TEXT DEFAULT 'image/png',
+  pair TEXT,
+  timeframe TEXT,
+  direction TEXT,
+  confidence INTEGER,
+  entry_zone TEXT,
+  stop_loss TEXT,
+  take_profit TEXT,
+  indicators JSONB,
+  reasoning TEXT,
+  model TEXT,
+  tokens_used INTEGER,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
