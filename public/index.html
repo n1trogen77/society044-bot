@@ -102,6 +102,23 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-ser
 .invite-box p{font-size:12px;color:var(--t3);line-height:1.6}
 .invite-box a{color:var(--accent-light);text-decoration:none;font-weight:500}
 .invite-box a:hover{color:#fff}
+.form-error{font-size:12px;color:var(--short);margin-top:-8px;margin-bottom:12px;display:none;padding:0 2px}
+.form-error.show{display:block}
+.form-btn:disabled{opacity:.5;cursor:not-allowed}
+.form-btn .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cm-img-preview{max-width:280px;max-height:200px;border-radius:8px;display:block;margin:4px 0}
+.chat-preview-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--surface);border-top:1px solid var(--border);font-size:12px;color:var(--t2)}
+.chat-preview-bar img{width:40px;height:40px;border-radius:6px;object-fit:cover}
+.chat-preview-bar .preview-remove{margin-left:auto;cursor:pointer;color:var(--t3);font-size:16px;line-height:1}
+.chat-preview-bar .preview-remove:hover{color:var(--short)}
+.chat-typing{display:flex;align-items:center;gap:4px;padding:4px 0}
+.chat-typing span{width:6px;height:6px;background:var(--t3);border-radius:50%;animation:typeDot 1.4s infinite}
+.chat-typing span:nth-child(2){animation-delay:.2s}
+.chat-typing span:nth-child(3){animation-delay:.4s}
+@keyframes typeDot{0%,60%,100%{opacity:.3;transform:scale(.8)}30%{opacity:1;transform:scale(1)}}
+.auth-gate{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--t2);font-size:14px;padding:24px;flex-direction:column;gap:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.auth-gate.show{opacity:1;pointer-events:all}
 
 /* ══════════════════════════════════
    TERMINAL v4 — Claude-style chat
@@ -529,7 +546,8 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="fbox-desc">Войдите в терминал</div>
 <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" placeholder="your@email.com" autocomplete="email"></div>
 <div class="field"><label for="login-pass">Пароль</label><input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
-<button class="form-btn" type="button" onclick="enterTerminal()">Войти</button>
+<div class="form-error" id="login-error"></div>
+<button class="form-btn" id="login-btn" type="button" onclick="doLogin()">Войти</button>
 <div class="form-link"><span>Нет аккаунта?</span> <a href="#" onclick="switchForm('register');return false">Регистрация</a></div>
 </div>
 </div>
@@ -543,7 +561,8 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="field"><label for="reg-email">Email</label><input id="reg-email" type="email" placeholder="your@email.com" autocomplete="email"></div>
 <div class="field"><label for="reg-pass">Пароль</label><input id="reg-pass" type="password" placeholder="••••••••" autocomplete="new-password"></div>
 <div class="field field-code"><label for="reg-code">Инвайт-код</label><input id="reg-code" type="text" placeholder="XXXX — XXXX" maxlength="11" autocomplete="off"></div>
-<button class="form-btn" type="button" onclick="enterTerminal()">Создать аккаунт</button>
+<div class="form-error" id="reg-error"></div>
+<button class="form-btn" id="reg-btn" type="button" onclick="doRegister()">Создать аккаунт</button>
 <div class="invite-box"><p>Нет инвайт-кода?<br><a href="https://t.me/society044" target="_blank" rel="noopener noreferrer">Напиши менеджеру в Telegram →</a></p></div>
 <div class="form-link"><span>Уже есть аккаунт?</span> <a href="#" onclick="switchForm('login');return false">Войти</a></div>
 </div>
@@ -773,63 +792,29 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 </div>
 
 <!-- ═══ AI Analysis Chat (interactive — user sends screenshots) ═══ -->
+<input type="file" id="chartFileInput" accept="image/png,image/jpeg,image/webp" style="display:none">
 <div class="t-chat" id="chat-analysis">
-<div class="chat-msgs">
+<div class="chat-msgs" id="analysisMsgs">
 <div class="cm ai">
 <div class="cm-ava">S</div>
 <div class="cm-wrap">
 <div class="cm-bubble">
 <div class="cm-text">Привет! 👋 Загрузите скриншот графика любой валютной пары — я проанализирую рынок и дам рекомендацию <b style="color:var(--long)">LONG</b> или <b style="color:var(--short)">SHORT</b> с процентом уверенности.<br><br><span style="font-size:11px;color:var(--t3)">Поддерживаемые форматы: PNG, JPG, WEBP</span></div>
 </div>
-<div class="cm-time">12:50</div>
-</div>
-</div>
-<div class="cm user">
-<div class="cm-ava">U</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-pair-label">GBP/USD · M5</div>
-<div class="cm-chart"><canvas id="chartCAnalysis"></canvas></div>
-</div>
-<div class="cm-time">12:51</div>
-</div>
-</div>
-<div class="cm ai">
-<div class="cm-ava">S</div>
-<div class="cm-wrap">
-<div class="cm-bubble">
-<div class="cm-analysis long">
-<div class="cm-an-head">
-<div class="cm-an-icon">↑</div>
-<div class="cm-an-dir-wrap"><span class="cm-an-dir">LONG</span><span class="cm-an-pair">GBP/USD · M5</span></div>
-<span class="cm-an-pct">84<span class="cm-an-pct-sign">%</span></span>
-</div>
-<div class="cm-an-bar-wrap">
-<div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">84%</span></div>
-<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:84%"></div></div>
-</div>
-<div class="cm-an-div"></div>
-<ul class="cm-an-reasons">
-<li>EMA 9/21 бычье пересечение подтверждено</li>
-<li>RSI(7) = 61, восходящий моментум</li>
-<li>Пробой уровня сопротивления с объёмом</li>
-<li>Цена выше SMA 200 на M15</li>
-</ul>
-<div class="cm-an-strat">
-<div class="cm-an-strat-icon"></div>
-<span class="cm-an-strat-text">Trend Following · EMA + RSI</span>
+<div class="cm-time">сейчас</div>
 </div>
 </div>
 </div>
-<div class="cm-time">12:51</div>
-</div>
-</div>
+<div id="chartPreviewBar" class="chat-preview-bar" style="display:none">
+<img id="chartPreviewImg" src="" alt="preview">
+<span id="chartPreviewName">image.png</span>
+<div class="preview-remove" onclick="clearChartPreview()">×</div>
 </div>
 <div class="chat-input-wrap">
 <div class="chat-input">
-<div class="chat-attach" role="button" aria-label="Прикрепить файл" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></div>
-<input class="chat-field" placeholder="Прикрепите скриншот графика..." readonly>
-<div class="chat-send" role="button" aria-label="Отправить" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+<div class="chat-attach" role="button" aria-label="Прикрепить файл" tabindex="0" onclick="document.getElementById('chartFileInput').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></div>
+<input class="chat-field" id="chatAnalysisField" placeholder="Прикрепите скриншот графика...">
+<div class="chat-send" id="chatAnalysisSend" role="button" aria-label="Отправить" tabindex="0" onclick="sendAnalysis()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
 </div>
 </div>
 </div>
@@ -884,9 +869,11 @@ if(hash==='#/login'||hash==='#/register'){
 if(wasTerminal){term.classList.remove('active');if(window._chartPause)window._chartPause(false);if(window._latencyTicker)window._latencyTicker(false)}
 document.getElementById('form-'+hash.replace('#/','')).classList.add('show');
 } else if(hash==='#/terminal'){
+if(!localStorage.getItem('s044_token')){go('#/login');return}
 if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
 _showWelcome();
 } else if(hash.indexOf('#/chat/')===0){
+if(!localStorage.getItem('s044_token')){go('#/login');return}
 var chatId=hash.replace('#/chat/','');
 if(chatNames[chatId]){
 if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
@@ -903,8 +890,11 @@ window.addEventListener('hashchange',handleRoute);
 function showForm(t){go('#/'+t)}
 function hideForm(){go('#/')}
 function switchForm(t){go('#/'+t)}
-function enterTerminal(){go('#/terminal')}
-function closeTerminal(){go('#/')}
+function enterTerminal(){
+if(!localStorage.getItem('s044_token')){go('#/login');return}
+go('#/terminal');
+}
+function closeTerminal(){localStorage.removeItem('s044_token');localStorage.removeItem('s044_user');go('#/')}
 function showWelcome(){go('#/terminal')}
 function openChat(id){go('#/chat/'+id)}
 function startNewChat(){go('#/chat/analysis')}
@@ -1089,6 +1079,191 @@ var t=document.getElementById('notifyToast');
 if(t&&t.dataset.pair){t.classList.remove('show');openChat(t.dataset.pair)}
 };
 })();
+
+// ══════ API & AUTH ══════
+var API_BASE=location.origin;
+var _pendingFile=null;
+
+function _apiCall(method,path,body){
+var token=localStorage.getItem('s044_token');
+var opts={method:method,headers:{'Content-Type':'application/json'}};
+if(token)opts.headers['Authorization']='Bearer '+token;
+if(body)opts.body=JSON.stringify(body);
+return fetch(API_BASE+path,opts).then(function(r){return r.json()});
+}
+
+function _showFormError(id,msg){
+var el=document.getElementById(id);
+if(el){el.textContent=msg;el.classList.add('show')}
+}
+function _hideFormError(id){
+var el=document.getElementById(id);
+if(el){el.textContent='';el.classList.remove('show')}
+}
+function _btnLoading(id,loading,text){
+var btn=document.getElementById(id);
+if(!btn)return;
+btn.disabled=loading;
+btn.innerHTML=loading?'<span class="spinner"></span>'+text:text;
+}
+
+function doLogin(){
+_hideFormError('login-error');
+var email=document.getElementById('login-email').value.trim();
+var pass=document.getElementById('login-pass').value;
+if(!email||!pass){_showFormError('login-error','Заполните все поля');return}
+_btnLoading('login-btn',true,'Вход...');
+_apiCall('POST','/api/login',{email:email,password:pass}).then(function(d){
+_btnLoading('login-btn',false,'Войти');
+if(d.ok){
+localStorage.setItem('s044_token',d.token);
+localStorage.setItem('s044_user',JSON.stringify({id:d.userId,email:email}));
+go('#/terminal');
+} else {
+_showFormError('login-error',d.error||'Неверный email или пароль');
+}
+}).catch(function(){
+_btnLoading('login-btn',false,'Войти');
+_showFormError('login-error','Ошибка сервера — попробуйте позже');
+});
+}
+
+function doRegister(){
+_hideFormError('reg-error');
+var email=document.getElementById('reg-email').value.trim();
+var pass=document.getElementById('reg-pass').value;
+var code=document.getElementById('reg-code').value.trim();
+if(!email||!pass||!code){_showFormError('reg-error','Заполните все поля');return}
+if(pass.length<6){_showFormError('reg-error','Пароль — минимум 6 символов');return}
+_btnLoading('reg-btn',true,'Создание...');
+_apiCall('POST','/api/register',{email:email,password:pass,inviteCode:code}).then(function(d){
+_btnLoading('reg-btn',false,'Создать аккаунт');
+if(d.ok){
+localStorage.setItem('s044_token',d.token);
+localStorage.setItem('s044_user',JSON.stringify({id:d.userId,email:email}));
+go('#/terminal');
+} else {
+_showFormError('reg-error',d.error||'Ошибка регистрации');
+}
+}).catch(function(){
+_btnLoading('reg-btn',false,'Создать аккаунт');
+_showFormError('reg-error','Ошибка сервера — попробуйте позже');
+});
+}
+
+// ══════ AI ANALYSIS CHAT ══════
+var chartFileInput=document.getElementById('chartFileInput');
+chartFileInput.addEventListener('change',function(e){
+var file=e.target.files[0];
+if(!file)return;
+if(file.size>10*1024*1024){alert('Файл слишком большой (макс 10 МБ)');return}
+_pendingFile=file;
+var preview=document.getElementById('chartPreviewBar');
+var previewImg=document.getElementById('chartPreviewImg');
+var previewName=document.getElementById('chartPreviewName');
+var reader=new FileReader();
+reader.onload=function(ev){
+previewImg.src=ev.target.result;
+previewName.textContent=file.name;
+preview.style.display='flex';
+};
+reader.readAsDataURL(file);
+chartFileInput.value='';
+});
+
+function clearChartPreview(){
+_pendingFile=null;
+document.getElementById('chartPreviewBar').style.display='none';
+document.getElementById('chartPreviewImg').src='';
+}
+
+function _nowTime(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+
+function _addChatMsg(container,type,html){
+var wrap=document.createElement('div');
+wrap.className='cm '+type;
+wrap.innerHTML='<div class="cm-ava">'+(type==='ai'?'S':'U')+'</div><div class="cm-wrap"><div class="cm-bubble">'+html+'</div><div class="cm-time">'+_nowTime()+'</div></div>';
+container.appendChild(wrap);
+container.scrollTop=container.scrollHeight;
+return wrap;
+}
+
+function sendAnalysis(){
+var msgs=document.getElementById('analysisMsgs');
+if(!_pendingFile){
+var field=document.getElementById('chatAnalysisField');
+if(field.value.trim()){
+_addChatMsg(msgs,'user','<div class="cm-text">'+field.value.replace(/</g,'&lt;')+'</div>');
+_addChatMsg(msgs,'ai','<div class="cm-text">Прикрепите скриншот графика для анализа. Нажмите 📎 слева.</div>');
+field.value='';
+}
+return;
+}
+var file=_pendingFile;
+clearChartPreview();
+var reader=new FileReader();
+reader.onload=function(ev){
+var dataUri=ev.target.result;
+var imgHtml='<img class="cm-img-preview" src="'+dataUri+'" alt="chart">';
+_addChatMsg(msgs,'user',imgHtml);
+var typingEl=_addChatMsg(msgs,'ai','<div class="chat-typing"><span></span><span></span><span></span></div>');
+var prompt=document.getElementById('chatAnalysisField').value.trim()||undefined;
+document.getElementById('chatAnalysisField').value='';
+var mediaType=file.type||'image/png';
+var base64=dataUri.split(',')[1];
+_apiCall('POST','/api/analysis',{image:base64,mediaType:mediaType,prompt:prompt}).then(function(d){
+typingEl.remove();
+if(d.ok&&d.analysis){_renderAnalysis(msgs,d.analysis)}
+else{_addChatMsg(msgs,'ai','<div class="cm-text" style="color:var(--short)">Ошибка: '+(d.error||'не удалось проанализировать')+'</div>')}
+}).catch(function(err){
+typingEl.remove();
+_addChatMsg(msgs,'ai','<div class="cm-text" style="color:var(--short)">Ошибка соединения с сервером</div>');
+});
+};
+reader.readAsDataURL(file);
+}
+
+function _renderAnalysis(container,a){
+var dir=(a.direction||'').toLowerCase();
+var isLong=dir==='long'||dir==='buy';
+var cls=isLong?'long':'short';
+var arrow=isLong?'↑':'↓';
+var label=isLong?'LONG':'SHORT';
+var pct=a.confidence||0;
+var pair=(a.pair||'—')+(a.timeframe?' · '+a.timeframe:'');
+var reasons='';
+if(a.indicators&&Array.isArray(a.indicators)){a.indicators.forEach(function(r){reasons+='<li>'+r+'</li>'})}
+else if(a.reasoning){reasons='<li>'+a.reasoning+'</li>'}
+var strat='AI Analysis';
+if(a.entry_zone||a.stop_loss||a.take_profit){
+strat='Entry: '+(a.entry_zone||'—')+' · SL: '+(a.stop_loss||'—')+' · TP: '+(a.take_profit||'—');
+}
+var html='<div class="cm-analysis '+cls+'">'
++'<div class="cm-an-head"><div class="cm-an-icon">'+arrow+'</div>'
++'<div class="cm-an-dir-wrap"><span class="cm-an-dir">'+label+'</span><span class="cm-an-pair">'+pair+'</span></div>'
++'<span class="cm-an-pct">'+pct+'<span class="cm-an-pct-sign">%</span></span></div>'
++'<div class="cm-an-bar-wrap"><div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">'+pct+'%</span></div>'
++'<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:'+pct+'%"></div></div></div>'
++'<div class="cm-an-div"></div>'
++(reasons?'<ul class="cm-an-reasons">'+reasons+'</ul>':'')
++'<div class="cm-an-strat"><div class="cm-an-strat-icon"></div><span class="cm-an-strat-text">'+strat+'</span></div>'
++'</div>';
+_addChatMsg(container,'ai',html);
+}
+
+// Welcome screen file trigger
+(function(){
+var welBox=document.querySelector('.tw-input-box');
+if(welBox){
+welBox.onclick=function(){document.getElementById('chartFileInput').click()};
+welBox.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('chartFileInput').click()}}
+}
+})();
+
+// Enter key to send in analysis chat
+document.getElementById('chatAnalysisField').addEventListener('keydown',function(e){
+if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAnalysis()}
+});
 
 </script>
 
