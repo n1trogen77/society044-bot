@@ -1242,20 +1242,31 @@ reader.readAsDataURL(file);
 }
 
 function _renderAnalysis(container,a){
-var dir=(a.direction||'').toLowerCase();
-var isLong=dir==='long'||dir==='buy';
-var cls=isLong?'long':'short';
-var arrow=isLong?'↑':'↓';
-var label=isLong?'LONG':'SHORT';
+var dir=(a.direction||'').toUpperCase();
+var isCall=dir==='CALL'||dir==='LONG'||dir==='BUY';
+var isNeutral=dir==='NEUTRAL';
+var cls=isNeutral?'neutral':isCall?'long':'short';
+var arrow=isNeutral?'—':isCall?'↑':'↓';
+var label=isNeutral?'WAIT':isCall?'CALL':'PUT';
 var pct=a.confidence||0;
 var pair=(a.pair||'—')+(a.timeframe?' · '+a.timeframe:'');
 var reasons='';
-if(a.indicators&&Array.isArray(a.indicators)){a.indicators.forEach(function(r){reasons+='<li>'+r+'</li>'})}
-else if(a.reasoning){reasons='<li>'+a.reasoning+'</li>'}
-var strat='AI Analysis';
-if(a.entry_zone||a.stop_loss||a.take_profit){
-strat='Entry: '+(a.entry_zone||'—')+' · SL: '+(a.stop_loss||'—')+' · TP: '+(a.take_profit||'—');
-}
+if(a.indicators&&typeof a.indicators==='object'&&!Array.isArray(a.indicators)){
+var ind=a.indicators;
+if(ind.trend)reasons+='<li><b>Тренд:</b> '+ind.trend+'</li>';
+if(ind.ema)reasons+='<li><b>EMA:</b> '+ind.ema+'</li>';
+if(ind.rsi)reasons+='<li><b>RSI:</b> '+ind.rsi+'</li>';
+if(ind.patterns&&ind.patterns.length)reasons+='<li><b>Паттерны:</b> '+ind.patterns.join(', ')+'</li>';
+if(ind.support&&ind.support.length)reasons+='<li><b>Поддержка:</b> '+ind.support.join(', ')+'</li>';
+if(ind.resistance&&ind.resistance.length)reasons+='<li><b>Сопротивление:</b> '+ind.resistance.join(', ')+'</li>';
+if(ind.volume)reasons+='<li><b>Объём:</b> '+ind.volume+'</li>';
+if(ind.additional)reasons+='<li>'+ind.additional+'</li>';
+}else if(a.indicators&&Array.isArray(a.indicators)){a.indicators.forEach(function(r){reasons+='<li>'+r+'</li>'})}
+if(a.reasoning)reasons+='<li style="margin-top:6px;font-style:italic">'+a.reasoning+'</li>';
+var strat='';
+if(a.expiry)strat+='Экспирация: '+a.expiry;
+if(a.optimal_entry)strat+=(strat?' · ':'')+'Вход: '+a.optimal_entry;
+if(!strat)strat='AI Analysis';
 var html='<div class="cm-analysis '+cls+'">'
 +'<div class="cm-an-head"><div class="cm-an-icon">'+arrow+'</div>'
 +'<div class="cm-an-dir-wrap"><span class="cm-an-dir">'+label+'</span><span class="cm-an-pair">'+pair+'</span></div>'
