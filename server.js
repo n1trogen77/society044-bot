@@ -793,6 +793,7 @@ poProxy.on('connection', async (ws, req) => {
 process.on('SIGINT', async () => {
   console.log('Shutting down...');
   signals.stop();
+  require('./lib/po-feed').stop();
   await poBridge.closeAll();
   await trading.closeAll();
   process.exit(0);
@@ -800,6 +801,7 @@ process.on('SIGINT', async () => {
 
 process.on('SIGTERM', async () => {
   signals.stop();
+  require('./lib/po-feed').stop();
   await poBridge.closeAll();
   await trading.closeAll();
   process.exit(0);
