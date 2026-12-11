@@ -1004,7 +1004,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="cm-ava">S</div>
 <div class="cm-wrap">
 <div class="cm-bubble">
-<div class="cm-text">Добро пожаловать в <b style="color:var(--accent)">AI Society 044</b>.<br><br>Отправьте скриншот графика или задайте вопрос по трейдингу — я проведу технический анализ и дам точный сигнал <b style="color:var(--long)">ЗАХОДИ В ЛОНГ</b> / <b style="color:var(--short)">ЗАХОДИ В ШОРТ</b> с процентом уверенности.<br><br><span style="font-size:11px;color:var(--t3)">PNG · JPG · WEBP</span></div>
+<div class="cm-text">Добро пожаловать в <b style="color:var(--accent)">AI Society 044</b>.<br><br>Отправьте скриншот графика — я проведу технический анализ и дам точный сигнал <b style="color:var(--long)">ЛОНГ</b> / <b style="color:var(--short)">ШОРТ</b> с процентом уверенности.<br><br><span style="font-size:11px;color:var(--t3)">PNG · JPG · WEBP</span></div>
 </div>
 <div class="cm-time">сейчас</div>
 </div>
@@ -1017,8 +1017,8 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 </div>
 <div class="chat-input-wrap">
 <div class="chat-input">
-<div class="chat-attach" role="button" aria-label="Прикрепить файл" tabindex="0" onclick="document.getElementById('chartFileInput').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></div>
-<input class="chat-field" id="chatAnalysisField" placeholder="Скинуть анализ EUR/USD, XAU/USD и т.д.">
+<div class="chat-attach" role="button" aria-label="Прикрепить файл" tabindex="0" onclick="document.getElementById('chartFileInput').click()" style="margin-right:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></div>
+<input class="chat-field" id="chatAnalysisField" placeholder="Прикрепите скриншот графика" readonly onclick="document.getElementById('chartFileInput').click()" style="cursor:pointer">
 <div class="chat-send" id="chatAnalysisSend" role="button" aria-label="Отправить" tabindex="0" onclick="sendAnalysis()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
 </div>
 </div>
@@ -1440,23 +1440,7 @@ return false;
 function sendAnalysis(){
 var msgs=document.getElementById('analysisMsgs');
 if(!_pendingFile){
-var field=document.getElementById('chatAnalysisField');
-var text=field.value.trim();
-if(text){
-_addChatMsg(msgs,'user','<div class="cm-text">'+text.replace(/</g,'&lt;')+'</div>');
-if(_isTradingQuery(text)){
-var typingEl=_addChatMsg(msgs,'ai','<div class="chat-typing"><span></span><span></span><span></span></div>');
-_apiCall('POST','/api/analysis',{prompt:text}).then(function(d){
-typingEl.remove();
-if(d.ok&&d.analysis){_renderAnalysis(msgs,d.analysis)}
-else if(d.ok&&d.text){_addChatMsg(msgs,'ai','<div class="cm-text">'+d.text+'</div>')}
-else{_addChatMsg(msgs,'ai','<div class="cm-text">'+(d.message||d.text||'Попробуйте переформулировать вопрос или отправьте скриншот графика.')+'</div>')}
-}).catch(function(){_addChatMsg(msgs,'ai','<div class="cm-text" style="color:var(--short)">Ошибка соединения с сервером</div>')});
-}else{
-_addChatMsg(msgs,'ai','<div class="cm-text">Я анализирую только <b style="color:var(--accent)">трейдинг и финансовые рынки</b>.<br><br>Отправьте скриншот графика или задайте вопрос по трейдингу — стратегии, индикаторы, сигналы, анализ пар.</div>');
-}
-field.value='';
-}
+_addChatMsg(msgs,'ai','<div class="cm-text">Отправьте <b style="color:var(--accent)">скриншот графика</b> для анализа.<br><span style="font-size:11px;color:var(--t3)">PNG · JPG · WEBP</span></div>');
 return;
 }
 var file=_pendingFile;
@@ -1467,8 +1451,7 @@ var dataUri=ev.target.result;
 var imgHtml='<img class="cm-img-preview" src="'+dataUri+'" alt="chart">';
 _addChatMsg(msgs,'user',imgHtml);
 var typingEl=_addChatMsg(msgs,'ai','<div class="chat-typing"><span></span><span></span><span></span></div>');
-var prompt=document.getElementById('chatAnalysisField').value.trim()||undefined;
-document.getElementById('chatAnalysisField').value='';
+var prompt=undefined;
 var mediaType=file.type||'image/png';
 var base64=dataUri.split(',')[1];
 _apiCall('POST','/api/analysis',{image:base64,mediaType:mediaType,prompt:prompt}).then(function(d){
