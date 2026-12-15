@@ -15,6 +15,7 @@ const trading = require('./lib/trading');
 const signals = require('./lib/signals');
 const analyzer = require('./lib/analyzer');
 const telegram = require('./lib/telegram');
+const tgBot = require('./lib/tg-bot');
 const aiAnalysis = require('./lib/ai-analysis');
 
 const app = express();
@@ -794,6 +795,9 @@ poProxy.on('connection', async (ws, req) => {
     console.log('[Startup] Telegram not configured — set TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID');
   }
 
+  // Start partner verification Telegram bot
+  tgBot.start();
+
   server.listen(PORT, () => {
     console.log(`Society 044 Bot running on http://localhost:${PORT}`);
   });
@@ -802,6 +806,7 @@ poProxy.on('connection', async (ws, req) => {
 // Graceful shutdown
 process.on('SIGINT', async () => {
   console.log('Shutting down...');
+  tgBot.stop();
   signals.stop();
   require('./lib/po-feed').stop();
   await poBridge.closeAll();
@@ -810,6 +815,7 @@ process.on('SIGINT', async () => {
 });
 
 process.on('SIGTERM', async () => {
+  tgBot.stop();
   signals.stop();
   require('./lib/po-feed').stop();
   await poBridge.closeAll();

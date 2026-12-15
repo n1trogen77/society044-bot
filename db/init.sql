@@ -60,6 +60,24 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at TIMESTAMPTZ NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS partner_requests (
+  id SERIAL PRIMARY KEY,
+  tg_user_id TEXT UNIQUE NOT NULL,
+  tg_username TEXT DEFAULT '',
+  po_uid TEXT,
+  status TEXT DEFAULT 'none',          -- none, pending, approved, rejected, banned
+  invite_code TEXT,
+  reject_reason TEXT,
+  attempts_today INTEGER DEFAULT 0,
+  last_attempt_at TIMESTAMPTZ,
+  ban_until TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_partner_requests_po_uid ON partner_requests(po_uid);
+CREATE INDEX IF NOT EXISTS idx_partner_requests_status ON partner_requests(status);
+
 CREATE TABLE IF NOT EXISTS analyses (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),
