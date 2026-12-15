@@ -60,6 +60,9 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at TIMESTAMPTZ NOT NULL
 );
 
+-- Drop old partner_requests (schema changed from earlier reverted deploy)
+DROP TABLE IF EXISTS partner_requests CASCADE;
+
 CREATE TABLE IF NOT EXISTS partner_requests (
   id SERIAL PRIMARY KEY,
   tg_user_id TEXT UNIQUE NOT NULL,
