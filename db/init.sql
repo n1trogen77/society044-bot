@@ -60,6 +60,25 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at TIMESTAMPTZ NOT NULL
 );
 
+-- ── Partner verification (Telegram bot) ───────────────────
+CREATE TABLE IF NOT EXISTS partner_requests (
+  id SERIAL PRIMARY KEY,
+  telegram_user_id BIGINT NOT NULL,
+  telegram_username TEXT,
+  po_account_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',  -- pending | approved | rejected
+  invite_code TEXT,
+  reviewed_by TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  reviewed_at TIMESTAMPTZ
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_partner_po_id
+  ON partner_requests (po_account_id) WHERE status != 'rejected';
+
+CREATE INDEX IF NOT EXISTS idx_partner_status
+  ON partner_requests (status);
+
 CREATE TABLE IF NOT EXISTS analyses (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),

@@ -15,6 +15,7 @@ const trading = require('./lib/trading');
 const signals = require('./lib/signals');
 const analyzer = require('./lib/analyzer');
 const telegram = require('./lib/telegram');
+const tgBot = require('./lib/tg-bot');
 const aiAnalysis = require('./lib/ai-analysis');
 
 const app = express();
@@ -234,6 +235,34 @@ app.get('/api/codes/validate/:code', async (req, res) => {
   try {
     const valid = await codes.validateCode(req.params.code);
     res.json({ valid });
+  } catch (err) {
+    res.status(500).json({ error: 'server_error' });
+  }
+});
+
+// ── Partner Requests (admin) ─────────────────────────────
+
+app.get('/api/partners/pending', requireAdmin, async (req, res) => {
+  try {
+    const rows = await getAll(
+      `SELECT * FROM partner_requests WHERE status = 'pending' ORDER BY created_at ASC`
+    );
+    res.json({ requests: rows });
+  } catch (err) {
+    res.status(500).json({ error: 'server_error' });
+  }
+});
+
+app.get('/api/partners', requireAdmin, async (req, res) => {
+  try {
+    const status = req.query.status || 'all';
+    const where = status === 'all' ? '' : `WHERE status = $1`;
+    const params = status === 'all' ? [] : [status];
+    const rows = await getAll(
+      `SELECT * FROM partner_requests ${where} ORDER BY created_at DESC LIMIT 100`,
+      params
+    );
+    res.json({ requests: rows });
   } catch (err) {
     res.status(500).json({ error: 'server_error' });
   }
@@ -794,6 +823,9 @@ poProxy.on('connection', async (ws, req) => {
     console.log('[Startup] Telegram not configured — set TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID');
   }
 
+  // Start Telegram partner verification bot
+  tgBot.start();
+
   server.listen(PORT, () => {
     console.log(`Society 044 Bot running on http://localhost:${PORT}`);
   });
@@ -802,6 +834,7 @@ poProxy.on('connection', async (ws, req) => {
 // Graceful shutdown
 process.on('SIGINT', async () => {
   console.log('Shutting down...');
+  tgBot.stop();
   signals.stop();
   require('./lib/po-feed').stop();
   await poBridge.closeAll();
@@ -810,6 +843,7 @@ process.on('SIGINT', async () => {
 });
 
 process.on('SIGTERM', async () => {
+  tgBot.stop();
   signals.stop();
   require('./lib/po-feed').stop();
   await poBridge.closeAll();
