@@ -690,7 +690,7 @@ async function doLogin(){
   const user=document.getElementById('loginUser').value.trim(), pass=document.getElementById('loginPass').value;
   if(!user||!pass) return showFormError('loginError','Заполните все поля');
   try{
-    const r=await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:user,password:pass})});
+    const r=await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user,password:pass})});
     const d=await r.json();
     if(!r.ok) return showFormError('loginError',d.error||'Ошибка');
     token=d.token; username=user;
@@ -704,7 +704,7 @@ async function doRegister(){
   if(!user||!pass) return showFormError('regError','Заполните все поля');
   if(pass.length<6) return showFormError('regError','Пароль минимум 6 символов');
   try{
-    const r=await fetch(API+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:user,password:pass,inviteCode:invite})});
+    const r=await fetch(API+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user,password:pass,inviteCode:invite})});
     const d=await r.json();
     if(!r.ok) return showFormError('regError',d.error||'Ошибка');
     token=d.token; username=user;
