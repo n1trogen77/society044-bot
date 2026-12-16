@@ -1494,13 +1494,13 @@ var rows='',totalInvested=0,currentBet=bet;
 for(var i=1;i<=steps;i++){
 if(i===1){currentBet=bet}else{currentBet=Math.ceil(((totalInvested+targetProfit)/payoutRate)*100)/100}
 totalInvested+=currentBet;
-var winAmount=currentBet*payoutRate;
-var netProfit=winAmount-totalInvested;
-rows+='<tr><td>'+i+'</td><td class="mg-bet">$'+currentBet.toFixed(2)+'</td><td>$'+totalInvested.toFixed(2)+'</td><td class="mg-win">+$'+winAmount.toFixed(2)+'</td><td class="'+(netProfit>=0?'mg-win':'mg-loss')+'">'+(netProfit>=0?'+':'')+netProfit.toFixed(2)+'</td></tr>';
+var winReturn=currentBet+(currentBet*payoutRate);
+var netProfit=winReturn-totalInvested;
+rows+='<tr><td>'+i+'</td><td class="mg-bet">$'+currentBet.toFixed(2)+'</td><td>$'+totalInvested.toFixed(2)+'</td><td class="mg-win">$'+winReturn.toFixed(2)+'</td><td class="'+(netProfit>=0?'mg-win':'mg-loss')+'">'+(netProfit>=0?'+$':'-$')+Math.abs(netProfit).toFixed(2)+'</td></tr>';
 }
 var lastBet=currentBet;
 var html='<div class="mg-summary"><div class="mg-stat"><div class="mg-stat-label">Макс. ставка (шаг '+steps+')</div><div class="mg-stat-val">$'+lastBet.toFixed(2)+'</div></div><div class="mg-stat"><div class="mg-stat-label">Всего вложено</div><div class="mg-stat-val">$'+totalInvested.toFixed(2)+'</div></div></div>'
-+'<div class="mg-table-wrap"><table class="mg-table"><thead><tr><th>Шаг</th><th>Ставка</th><th>Всего</th><th>Выигрыш</th><th>Чистая P&L</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
++'<div class="mg-table-wrap"><table class="mg-table"><thead><tr><th>Шаг</th><th>Ставка</th><th>Всего</th><th>Возврат</th><th>Чистая P&L</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
 +'<div class="mg-warn">⚠️ <b>Внимание:</b> стратегия Мартингейла не гарантирует прибыль. При серии проигрышей ставки растут экспоненциально. Используйте с осторожностью и только с суммой, которую готовы потерять.</div>';
 document.getElementById('mgResult').innerHTML=html;
 }
