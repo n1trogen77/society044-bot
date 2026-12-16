@@ -1255,14 +1255,11 @@ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAnalysis()}
 
 // ══════ SIGNALS: pair + trade duration ══════
 (function(){
-var PAIRS=[
-{id:'EUR/USD',name:'EUR/USD',otc:false},{id:'GBP/JPY',name:'GBP/JPY',otc:false},{id:'USD/JPY',name:'USD/JPY',otc:false},
-{id:'AUD/USD',name:'AUD/USD',otc:false},{id:'BTC/USD',name:'BTC/USD',otc:false},
-{id:'EUR/USD OTC',name:'EUR/USD',otc:true},{id:'EUR/GBP OTC',name:'EUR/GBP',otc:true},{id:'USD/CHF OTC',name:'USD/CHF',otc:true},
-{id:'GBP/USD OTC',name:'GBP/USD',otc:true},{id:'AUD/CAD OTC',name:'AUD/CAD',otc:true}
-];
+// Dynamic pair list — built from server response, no hardcode
+var PAIRS=[];
 var TFS=[{s:15,l:'15 сек'},{s:30,l:'30 сек'},{s:60,l:'1 мин'},{s:120,l:'2 мин'},{s:300,l:'5 мин'}];
 var status={};          // pair → 'live' | 'closed' | 'warming' | 'offline'
+var sigData={};         // pair → last raw signal data from API
 var sel={pair:null,tf:null};
 var pollId=null,countdownId=null,busy=false;
 
@@ -1283,9 +1280,12 @@ var el=document.getElementById(gid);if(!el)return;
 var otc=gid==='sxPairsOtc',html='';
 PAIRS.forEach(function(p){if(p.otc!==otc)return;
 var st=status[p.id]||'offline',on=st==='live',active=sel.pair===p.id;
+var sd=sigData[p.id],pctStr='';
+if(on&&sd){var d=sd.direction==='long'?'▲':'▼';var c=sd.direction==='long'?'var(--long)':'var(--short)';
+pctStr=' <span style="color:'+c+';font-weight:600">'+d+' '+sd.pct+'%</span>'}
 html+='<button type="button" class="sx-pair'+(active?' active':'')+'" data-pair="'+esc(p.id)+'"'+(on?'':' disabled')+'>'
 +'<span class="sx-pair-name">'+esc(p.name)+(p.otc?' <i>OTC</i>':'')+'</span>'
-+'<span class="sx-pair-st st-'+st+'">'+ST_LABEL[st]+'</span></button>'});
++'<span class="sx-pair-st st-'+st+'">'+(on?pctStr:ST_LABEL[st])+'</span></button>'});
 el.innerHTML=html;
 });
 }
@@ -1302,7 +1302,28 @@ b.textContent=busy?'Анализируем…':ready?'Получить сигн�
 function renderAll(){renderPairs();renderTfs();renderGo()}
 
 function applyStatus(map){
+// Rebuild PAIRS from server response (dynamic discovery)
+if(map){
+var seen={};PAIRS.forEach(function(p){seen[p.id]=1});
+Object.keys(map).forEach(function(id){
+if(!seen[id]){
+var otc=id.indexOf('OTC')!==-1;
+var name=otc?id.replace(' OTC',''):id;
+PAIRS.push({id:id,name:name,otc:otc});
+}
+});
+// Sort: live first, then alphabetically
+PAIRS.sort(function(a,b){
+var aLive=map[a.id]&&map[a.id].live?0:1;
+var bLive=map[b.id]&&map[b.id].live?0:1;
+if(aLive!==bLive)return aLive-bLive;
+return a.id.localeCompare(b.id);
+});
+// Remove pairs no longer sent by server
+PAIRS=PAIRS.filter(function(p){return !!map[p.id]});
+}
 var open=0;
+if(map)sigData=map;
 PAIRS.forEach(function(p){status[p.id]=stOf(map&&map[p.id]);if(status[p.id]==='live')open++});
 if(sel.pair&&status[sel.pair]!=='live')sel.pair=null;
 var badge=document.getElementById('navOpenCount');if(badge)badge.textContent=map?open:'';
