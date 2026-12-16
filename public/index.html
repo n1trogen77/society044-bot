@@ -635,7 +635,11 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .mg-head{margin-bottom:28px}
 .mg-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:500;letter-spacing:.02em;margin-bottom:6px}
 .mg-sub{font-size:13px;color:var(--t3);line-height:1.7}
-.mg-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.mg-presets{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.mg-preset{padding:9px 18px;border-radius:var(--radius-pill);background:var(--glass);border:1px solid var(--glass-border);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;transition:all .3s var(--ease-expo);font-family:inherit;letter-spacing:.02em}
+.mg-preset:hover{border-color:rgba(139,111,71,.3);color:var(--t1);background:rgba(139,111,71,.06)}
+.mg-preset.active{background:rgba(139,111,71,.1);border-color:var(--accent);color:var(--accent-light);box-shadow:0 0 16px rgba(139,111,71,.1)}
+.mg-form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:24px}
 .mg-field{display:flex;flex-direction:column;gap:6px}
 .mg-field.full{grid-column:1/-1}
 .mg-field label{font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.1em}
@@ -667,6 +671,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .mg-view{padding:24px 14px 40px}
 .mg-title{font-size:26px}
 .mg-form{grid-template-columns:1fr}
+.mg-presets{flex-wrap:wrap}
 }
 </style>
 </head>
@@ -852,12 +857,20 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 
 <!-- ═══ Martingale Calculator ═══ -->
 <div class="t-chat" id="chat-martingale"><div class="mg-view"><div class="mg-wrap">
-<div class="mg-head"><div class="mg-title">Калькулятор Мартингейла</div><div class="mg-sub">Рассчитайте ставки по стратегии Мартингейла для бинарных опционов. Введите начальную ставку и процент выплаты.</div></div>
+<div class="mg-head"><div class="mg-title">Калькулятор Мартингейла</div><div class="mg-sub">Рассчитайте ставки по стратегии Мартингейла. Выберите пресет или настройте вручную.</div></div>
+<div class="mg-presets" id="mgPresets">
+<button class="mg-preset active" onclick="mgPreset('safe')">🛡️ Осторожный</button>
+<button class="mg-preset" onclick="mgPreset('standard')">⚖️ Стандарт</button>
+<button class="mg-preset" onclick="mgPreset('aggressive')">🔥 Агрессивный</button>
+<button class="mg-preset" onclick="mgPreset('custom')">⚙️ Свой</button>
+</div>
 <div class="mg-form">
-<div class="mg-field"><label>Начальная ставка ($)</label><input type="number" id="mgBet" value="1" min="0.1" step="0.1"></div>
+<div class="mg-field"><label>Ставка ($)</label><input type="number" id="mgBet" value="1" min="0.1" step="0.1"></div>
 <div class="mg-field"><label>Выплата (%)</label><input type="number" id="mgPayout" value="92" min="1" max="500" step="1"></div>
-<div class="mg-field"><label>Кол-во шагов</label><input type="number" id="mgSteps" value="7" min="1" max="15" step="1"></div>
-<div class="mg-field"><label>Целевая прибыль ($)</label><input type="number" id="mgProfit" value="1" min="0.1" step="0.1"></div>
+<div class="mg-field"><label>Множитель (x)</label><input type="number" id="mgMulti" value="2.1" min="1.1" max="5" step="0.1"></div>
+</div>
+<div class="mg-form" style="grid-template-columns:1fr">
+<div class="mg-field"><label>Кол-во шагов</label><input type="number" id="mgSteps" value="5" min="1" max="15" step="1"></div>
 </div>
 <button class="mg-calc-btn" type="button" onclick="calcMartingale()">Рассчитать</button>
 <div id="mgResult"></div>
@@ -1482,23 +1495,42 @@ renderAll();
 })();
 
 // ══════ MARTINGALE CALCULATOR ══════
+var MG_PRESETS={
+safe:{bet:1,payout:92,multi:2.0,steps:5,label:'🛡️ Осторожный',desc:'Минимальный риск. Низкий множитель, 5 шагов.'},
+standard:{bet:1,payout:92,multi:2.2,steps:7,label:'⚖️ Стандарт',desc:'Баланс риска и прибыли. 7 шагов.'},
+aggressive:{bet:1,payout:92,multi:2.5,steps:10,label:'🔥 Агрессивный',desc:'Высокий риск — высокий возврат. 10 шагов.'},
+custom:{bet:1,payout:92,multi:2.1,steps:7,label:'⚙️ Свой',desc:'Настройте под себя.'}
+};
+var mgActive='safe';
+function mgPreset(key){
+mgActive=key;
+var p=MG_PRESETS[key];
+document.getElementById('mgBet').value=p.bet;
+document.getElementById('mgPayout').value=p.payout;
+document.getElementById('mgMulti').value=p.multi;
+document.getElementById('mgSteps').value=p.steps;
+document.querySelectorAll('.mg-preset').forEach(function(b){b.classList.remove('active')});
+event.target.classList.add('active');
+calcMartingale();
+}
 function calcMartingale(){
 var bet=parseFloat(document.getElementById('mgBet').value)||1;
 var payout=parseFloat(document.getElementById('mgPayout').value)||92;
+var multi=parseFloat(document.getElementById('mgMulti').value)||2.1;
 var steps=parseInt(document.getElementById('mgSteps').value)||7;
-var targetProfit=parseFloat(document.getElementById('mgProfit').value)||bet;
 if(steps<1)steps=1;if(steps>15)steps=15;
-if(payout<=0)payout=1;
+if(payout<=0)payout=1;if(multi<1.1)multi=1.1;
 var payoutRate=payout/100;
 var rows='',totalInvested=0,currentBet=bet;
 for(var i=1;i<=steps;i++){
-if(i===1){currentBet=bet}else{currentBet=Math.ceil(((totalInvested+targetProfit)/payoutRate)*100)/100}
+if(i===1){currentBet=bet}else{currentBet=Math.ceil((currentBet*multi)*100)/100}
 totalInvested+=currentBet;
 var winReturn=currentBet+(currentBet*payoutRate);
 var netProfit=winReturn-totalInvested;
 rows+='<tr><td>'+i+'</td><td class="mg-bet">$'+currentBet.toFixed(2)+'</td><td>$'+totalInvested.toFixed(2)+'</td><td class="mg-win">$'+winReturn.toFixed(2)+'</td><td class="'+(netProfit>=0?'mg-win':'mg-loss')+'">'+(netProfit>=0?'+$':'-$')+Math.abs(netProfit).toFixed(2)+'</td></tr>';
 }
 var lastBet=currentBet;
+var presetInfo=MG_PRESETS[mgActive];
 var html='<div class="mg-summary"><div class="mg-stat"><div class="mg-stat-label">Макс. ставка (шаг '+steps+')</div><div class="mg-stat-val">$'+lastBet.toFixed(2)+'</div></div><div class="mg-stat"><div class="mg-stat-label">Всего вложено</div><div class="mg-stat-val">$'+totalInvested.toFixed(2)+'</div></div></div>'
 +'<div class="mg-table-wrap"><table class="mg-table"><thead><tr><th>Шаг</th><th>Ставка</th><th>Всего</th><th>Возврат</th><th>Чистая P&L</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
 +'<div class="mg-warn">⚠️ <b>Внимание:</b> стратегия Мартингейла не гарантирует прибыль. При серии проигрышей ставки растут экспоненциально. Используйте с осторожностью и только с суммой, которую готовы потерять.</div>';
