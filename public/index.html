@@ -1212,8 +1212,8 @@ var isNeutral=dir==='NEUTRAL';
 var cls=isNeutral?'neutral':isCall?'long':'short';
 var arrow=isNeutral?'—':isCall?'↑':'↓';
 var pct=a.confidence||0;
-var isWeak=pct<80&&!isNeutral;
-var label=isNeutral||isWeak?'ЖДИТЕ':isCall?'ЗАХОДИ В ЛОНГ':'ЗАХОДИ В ШОРТ';
+var isWeak=pct<65&&!isNeutral;
+var label=isNeutral||isWeak?'ЖДИТЕ':isCall?'CALL ↑':'PUT ↓';
 if(isWeak){cls='neutral';arrow='⏳';}
 var pair=(a.pair||'—')+(a.timeframe?' · '+a.timeframe:'');
 var reasons='';
@@ -1236,14 +1236,12 @@ if(!strat)strat='AI Analysis';
 var html='<div class="cm-analysis '+cls+'">'
 +'<div class="cm-an-head"><div class="cm-an-icon">'+arrow+'</div>'
 +'<div class="cm-an-dir-wrap"><span class="cm-an-dir">'+label+'</span><span class="cm-an-pair">'+pair+'</span></div>'
-+'<span class="cm-an-pct">'+pct+'<span class="cm-an-pct-sign">%</span></span></div>'
-+'<div class="cm-an-bar-wrap"><div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">'+pct+'%</span></div>'
-+'<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:'+pct+'%"></div></div></div>'
++'</div>'
 +'<div class="cm-an-div"></div>'
 +(reasons?'<ul class="cm-an-reasons">'+reasons+'</ul>':'')
 +'<div class="cm-an-strat"><div class="cm-an-strat-icon"></div><span class="cm-an-strat-text">'+strat+'</span></div>'
 +'</div>';
-if(isWeak){html+='<div class="cm-text" style="margin-top:12px;font-size:12px;color:var(--t3);padding:12px 16px;background:var(--glass);border-radius:var(--radius-sm);border:1px solid var(--glass-border)">⏳ <b style="color:var(--accent)">Сигнал формируется.</b> Уверенность ниже 80% — рекомендуем дождаться усиления тренда перед входом в сделку.</div>'}
+if(isWeak){html+='<div class="cm-text" style="margin-top:12px;font-size:12px;color:var(--t3);padding:12px 16px;background:var(--glass);border-radius:var(--radius-sm);border:1px solid var(--glass-border)">⏳ <b style="color:var(--accent)">Сигнал неясный.</b> Индикаторы не дают чёткого направления — лучше подождать.</div>'}
 _addChatMsg(container,'ai',html);
 }
 
@@ -1280,12 +1278,11 @@ var el=document.getElementById(gid);if(!el)return;
 var otc=gid==='sxPairsOtc',html='';
 PAIRS.forEach(function(p){if(p.otc!==otc)return;
 var st=status[p.id]||'offline',on=st==='live',active=sel.pair===p.id;
-var sd=sigData[p.id],pctStr='';
-if(on&&sd){var d=sd.direction==='long'?'▲':'▼';var c=sd.direction==='long'?'var(--long)':'var(--short)';
-pctStr=' <span style="color:'+c+';font-weight:600">'+d+' '+sd.pct+'%</span>'}
+var sd=sigData[p.id],payStr='';
+if(on&&sd&&typeof sd.payout==='number'&&sd.payout>0){payStr=' <span style="color:var(--accent);font-weight:600">+'+sd.payout+'%</span>'}
 html+='<button type="button" class="sx-pair'+(active?' active':'')+'" data-pair="'+esc(p.id)+'"'+(on?'':' disabled')+'>'
 +'<span class="sx-pair-name">'+esc(p.name)+(p.otc?' <i>OTC</i>':'')+'</span>'
-+'<span class="sx-pair-st st-'+st+'">'+(on?pctStr:ST_LABEL[st])+'</span></button>'});
++'<span class="sx-pair-st st-'+st+'">'+ST_LABEL[st]+payStr+'</span></button>'});
 el.innerHTML=html;
 });
 }
@@ -1323,7 +1320,13 @@ return a.id.localeCompare(b.id);
 PAIRS=PAIRS.filter(function(p){return !!map[p.id]});
 }
 var open=0;
-if(map)sigData=map;
+if(map){
+Object.keys(map).forEach(function(id){
+var raw=map[id];
+if(raw&&typeof raw.payout==='number'&&raw.payout>0)sigData[id]={payout:raw.payout};
+else if(!sigData[id])sigData[id]={};
+});
+}
 PAIRS.forEach(function(p){status[p.id]=stOf(map&&map[p.id]);if(status[p.id]==='live')open++});
 if(sel.pair&&status[sel.pair]!=='live')sel.pair=null;
 var badge=document.getElementById('navOpenCount');if(badge)badge.textContent=map?open:'';
@@ -1369,20 +1372,17 @@ function showMsg(html){var r=document.getElementById('sxResult');if(r)r.innerHTM
 function scrollToResult(){var r=document.getElementById('sxResult');if(r&&r.scrollIntoView)setTimeout(function(){r.scrollIntoView({behavior:'smooth',block:'nearest'})},50)}
 
 function renderSignal(a){
-var pair=a.pair,isLong=a.direction==='long',weak=a.pct<80;
+var pair=a.pair,isLong=a.direction==='long',weak=a.pct<65;
 var cls=weak?'neutral':(isLong?'long':'short');
 var arrow=weak?'⏳':isLong?'↑':'↓';
-var label=weak?'ЖДИТЕ':isLong?'ВВЕРХ':'ВНИЗ';
+var label=weak?'ЖДИТЕ':isLong?'CALL ↑':'PUT ↓';
 var validity=Math.min(30,Math.max(5,Math.round(a.expiry/3)));
 var emaUp=a.ema9>a.ema21;
 var t=new Date(a.generatedAt||Date.now());
 var ts=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+':'+('0'+t.getSeconds()).slice(-2);
 var html='<div class="sx-card"><div class="cm-analysis '+cls+'">'
 +'<div class="cm-an-head"><div class="cm-an-icon">'+arrow+'</div>'
-+'<div class="cm-an-dir-wrap"><span class="cm-an-dir">'+label+'</span><span class="cm-an-pair">'+esc(pair)+' · сделка '+tfLabel(a.expiry)+'</span></div>'
-+'<span class="cm-an-pct">'+a.pct+'<span class="cm-an-pct-sign">%</span></span></div>'
-+'<div class="cm-an-bar-wrap"><div class="cm-an-bar-labels"><span class="cm-an-bar-l">Уверенность</span><span class="cm-an-bar-l">'+a.pct+'%</span></div>'
-+'<div class="cm-an-bar"><div class="cm-an-bar-fill" style="width:'+a.pct+'%"></div></div></div>'
++'<div class="cm-an-dir-wrap"><span class="cm-an-dir">'+label+'</span><span class="cm-an-pair">'+esc(pair)+' · сделка '+tfLabel(a.expiry)+'</span></div></div>'
 +'<div class="cm-an-div"></div><ul class="cm-an-reasons">'
 +'<li><b>Цена:</b> '+fmtPrice(pair,a.price)+'</li>'
 +'<li><b>EMA 9 / 21:</b> '+fmtPrice(pair,a.ema9)+' '+(emaUp?'&gt;':'&lt;')+' '+fmtPrice(pair,a.ema21)+' — '+(emaUp?'краткосрочный рост':'краткосрочное снижение')+'</li>'
