@@ -214,8 +214,9 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .t-welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;transition:opacity .3s}
 .t-welcome.hidden{opacity:0;pointer-events:none}
 
-.tw-mark{width:72px;height:72px;border-radius:var(--radius-lg);background:linear-gradient(135deg,var(--accent),var(--accent-dark));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:23px;color:#fff;margin-bottom:28px;box-shadow:0 8px 48px rgba(139,111,71,.3),0 0 80px rgba(139,111,71,.1),inset 0 1px 0 rgba(255,255,255,.12);animation:fadeInUp .5s var(--ease-expo) both;position:relative}
-.tw-mark::after{content:'';position:absolute;inset:-5px;border-radius:var(--radius-xl);background:linear-gradient(135deg,rgba(139,111,71,.3),transparent);z-index:-1;filter:blur(10px);animation:glowPulse 3s ease-in-out infinite}
+.tw-mark{width:72px;height:72px;border-radius:var(--radius-lg);background:#09090B;display:flex;align-items:center;justify-content:center;margin-bottom:28px;box-shadow:0 8px 48px rgba(0,0,0,.4);animation:fadeInUp .5s var(--ease-expo) both;position:relative;overflow:hidden;padding:0}
+.tw-mark img{width:100%;height:100%;object-fit:cover;border-radius:var(--radius-lg)}
+.tw-mark::after{content:'';position:absolute;inset:-5px;border-radius:var(--radius-xl);background:linear-gradient(135deg,rgba(139,111,71,.2),transparent);z-index:-1;filter:blur(10px);animation:glowPulse 3s ease-in-out infinite}
 @keyframes glowPulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
 .tw-title{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:400;letter-spacing:.04em;margin-bottom:6px;animation:fadeInUp .5s ease .1s both}
 .tw-num{font-family:'DM Serif Display',serif;font-size:38px;font-weight:400;color:var(--t1);margin-bottom:8px;animation:fadeInUp .5s ease .05s both}
@@ -626,11 +627,46 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 .sx-valid{text-align:center;font-size:11px;color:var(--t3);margin-top:12px}
 .sx-valid b{color:var(--accent-light)}
 .sx-msg{margin-top:24px;padding:16px 18px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-md);font-size:13px;color:var(--t2);text-align:center}
+/* ── Martingale Calculator ── */
+.mg-view{height:100%;overflow-y:auto;padding:36px 24px 48px}
+.mg-view::-webkit-scrollbar{width:4px}
+.mg-view::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.mg-wrap{max-width:560px;margin:0 auto;animation:fadeInUp .5s var(--ease-expo) both}
+.mg-head{margin-bottom:28px}
+.mg-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:500;letter-spacing:.02em;margin-bottom:6px}
+.mg-sub{font-size:13px;color:var(--t3);line-height:1.7}
+.mg-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.mg-field{display:flex;flex-direction:column;gap:6px}
+.mg-field.full{grid-column:1/-1}
+.mg-field label{font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.mg-field input{padding:13px 16px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-md);color:var(--t1);font-size:14px;font-family:inherit;outline:none;transition:all .3s var(--ease-expo);font-variant-numeric:tabular-nums}
+.mg-field input:focus{border-color:rgba(139,111,71,.4);box-shadow:0 0 0 3px rgba(139,111,71,.08)}
+.mg-calc-btn{width:100%;padding:15px;border:none;border-radius:var(--radius-lg);background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .35s var(--ease-expo);box-shadow:0 6px 24px var(--accent-glow)}
+.mg-calc-btn:hover{transform:translateY(-1px);box-shadow:0 10px 32px rgba(139,111,71,.3)}
+.mg-calc-btn:active{transform:scale(.98)}
+.mg-table-wrap{margin-top:20px;border:1px solid var(--glass-border);border-radius:var(--radius-lg);overflow:hidden;background:var(--glass)}
+.mg-table{width:100%;border-collapse:collapse;font-size:12px}
+.mg-table th{padding:12px 14px;text-align:left;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);background:rgba(255,255,255,.02);border-bottom:1px solid var(--glass-border)}
+.mg-table td{padding:11px 14px;border-bottom:1px solid var(--glass-border);color:var(--t2);font-variant-numeric:tabular-nums}
+.mg-table tr:last-child td{border-bottom:none}
+.mg-table tr:hover td{background:rgba(255,255,255,.02)}
+.mg-table .mg-win{color:var(--long);font-weight:700}
+.mg-table .mg-loss{color:var(--short);font-weight:700}
+.mg-table .mg-bet{color:var(--accent-light);font-weight:700}
+.mg-warn{margin-top:16px;padding:14px 16px;background:rgba(197,109,114,.06);border:1px solid rgba(197,109,114,.1);border-radius:var(--radius-md);font-size:12px;color:var(--t2);line-height:1.6}
+.mg-warn b{color:var(--short)}
+.mg-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.mg-stat{padding:14px 16px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-md)}
+.mg-stat-label{font-size:10px;color:var(--t3);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.mg-stat-val{font-size:18px;font-weight:800;color:var(--t1);font-variant-numeric:tabular-nums}
 @media(max-width:768px){
 .sx-view{padding:24px 14px 40px}
 .sx-title{font-size:26px}
 .sx-grid{grid-template-columns:repeat(2,1fr)}
 .sx-chip{padding:10px 14px;font-size:12px}
+.mg-view{padding:24px 14px 40px}
+.mg-title{font-size:26px}
+.mg-form{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -748,6 +784,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="t-nav-item" data-nav="home" onclick="showWelcome()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWelcome()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="t-nav-label">Главная</span></div>
 <div class="t-nav-item" data-nav="analysis" onclick="openChat('analysis')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('analysis')}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 8.5 2 12l7.5 3.5L12 22l2.5-6.5L22 12l-7.5-3.5z"/></svg></span><span class="t-nav-label">AI Society 044</span></div>
 <div class="t-nav-item" data-nav="signals" onclick="openSignals()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSignals()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span><span class="t-nav-label">Сигналы</span><span class="t-nav-badge" id="navOpenCount"></span></div>
+<div class="t-nav-item" data-nav="martingale" onclick="openMartingale()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMartingale()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg></span><span class="t-nav-label">Мартингейл</span></div>
 </div></div>
 <div class="t-sb-foot">Engine <b>S044 v5.1</b> · Latency <b id="latencyVal">12ms</b></div>
 <div style="padding:12px 16px;border-top:1px solid var(--border)">
@@ -774,7 +811,7 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="t-content">
 <!-- Welcome screen -->
 <div class="t-welcome" id="welcomeView">
-<div class="tw-mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="2 17 8 9 13 14 22 5"/><polyline points="16 5 22 5 22 11"/></svg></div>
+<div class="tw-mark"><img src="/bear.png" alt="Society 044"></div>
 <div class="tw-num">044</div>
 <div class="tw-title">SOCIETY</div>
 <div class="tw-line"></div>
@@ -811,6 +848,19 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="sx-step"><div class="sx-step-label"><span class="sx-num">2</span>Время сделки</div><div class="sx-tf" id="sxTf"></div></div>
 <button class="sx-go" id="sxGo" type="button" disabled onclick="getSignal()">Выберите пару и время</button>
 <div id="sxResult"></div>
+</div></div></div>
+
+<!-- ═══ Martingale Calculator ═══ -->
+<div class="t-chat" id="chat-martingale"><div class="mg-view"><div class="mg-wrap">
+<div class="mg-head"><div class="mg-title">Калькулятор Мартингейла</div><div class="mg-sub">Рассчитайте ставки по стратегии Мартингейла для бинарных опционов. Введите начальную ставку и процент выплаты.</div></div>
+<div class="mg-form">
+<div class="mg-field"><label>Начальная ставка ($)</label><input type="number" id="mgBet" value="1" min="0.1" step="0.1"></div>
+<div class="mg-field"><label>Выплата (%)</label><input type="number" id="mgPayout" value="92" min="1" max="500" step="1"></div>
+<div class="mg-field"><label>Кол-во шагов</label><input type="number" id="mgSteps" value="7" min="1" max="15" step="1"></div>
+<div class="mg-field"><label>Целевая прибыль ($)</label><input type="number" id="mgProfit" value="1" min="0.1" step="0.1"></div>
+</div>
+<button class="mg-calc-btn" type="button" onclick="calcMartingale()">Рассчитать</button>
+<div id="mgResult"></div>
 </div></div></div>
 
 <!-- ═══ AI Analysis Chat (interactive — user sends screenshots) ═══ -->
@@ -875,7 +925,7 @@ time+=.15;requestAnimationFrame(draw)}draw()})();
 
 // ══════ ROUTER ══════
 var currentChat=null;
-var chatNames={analysis:'AI Society 044',signals:'Сигналы'};
+var chatNames={analysis:'AI Society 044',signals:'Сигналы',martingale:'Мартингейл'};
 
 function go(hash){if(location.hash!==hash)location.hash=hash;else handleRoute()}
 
@@ -894,6 +944,10 @@ document.getElementById('form-'+hash.replace('#/','')).classList.add('show');
 if(!localStorage.getItem('s044_token')){go('#/login');return}
 if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar();_playWelcomeAnim()}
 _showWelcome();
+} else if(hash==='#/martingale'){
+if(!localStorage.getItem('s044_token')){go('#/login');return}
+if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
+_openChat('martingale');
 } else if(hash==='#/signals'){
 if(!localStorage.getItem('s044_token')){go('#/login');return}
 if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
@@ -925,6 +979,7 @@ function showWelcome(){go('#/terminal')}
 function openChat(id){go('#/chat/'+id)}
 function startNewChat(){go('#/chat/analysis')}
 function openSignals(){go('#/signals')}
+function openMartingale(){go('#/martingale')}
 function _setNav(key){document.querySelectorAll('.t-nav-item').forEach(function(it){it.classList.toggle('active',it.getAttribute('data-nav')===key)})}
 
 function _playWelcomeAnim(){
@@ -1425,6 +1480,30 @@ else{showMsg(REASONS[a&&a.reason]||'Сигнал сейчас недоступе
 
 renderAll();
 })();
+
+// ══════ MARTINGALE CALCULATOR ══════
+function calcMartingale(){
+var bet=parseFloat(document.getElementById('mgBet').value)||1;
+var payout=parseFloat(document.getElementById('mgPayout').value)||92;
+var steps=parseInt(document.getElementById('mgSteps').value)||7;
+var targetProfit=parseFloat(document.getElementById('mgProfit').value)||bet;
+if(steps<1)steps=1;if(steps>15)steps=15;
+if(payout<=0)payout=1;
+var payoutRate=payout/100;
+var rows='',totalInvested=0,currentBet=bet;
+for(var i=1;i<=steps;i++){
+if(i===1){currentBet=bet}else{currentBet=Math.ceil(((totalInvested+targetProfit)/payoutRate)*100)/100}
+totalInvested+=currentBet;
+var winAmount=currentBet*payoutRate;
+var netProfit=winAmount-totalInvested;
+rows+='<tr><td>'+i+'</td><td class="mg-bet">$'+currentBet.toFixed(2)+'</td><td>$'+totalInvested.toFixed(2)+'</td><td class="mg-win">+$'+winAmount.toFixed(2)+'</td><td class="'+(netProfit>=0?'mg-win':'mg-loss')+'">'+(netProfit>=0?'+':'')+netProfit.toFixed(2)+'</td></tr>';
+}
+var lastBet=currentBet;
+var html='<div class="mg-summary"><div class="mg-stat"><div class="mg-stat-label">Макс. ставка (шаг '+steps+')</div><div class="mg-stat-val">$'+lastBet.toFixed(2)+'</div></div><div class="mg-stat"><div class="mg-stat-label">Всего вложено</div><div class="mg-stat-val">$'+totalInvested.toFixed(2)+'</div></div></div>'
++'<div class="mg-table-wrap"><table class="mg-table"><thead><tr><th>Шаг</th><th>Ставка</th><th>Всего</th><th>Выигрыш</th><th>Чистая P&L</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
++'<div class="mg-warn">⚠️ <b>Внимание:</b> стратегия Мартингейла не гарантирует прибыль. При серии проигрышей ставки растут экспоненциально. Используйте с осторожностью и только с суммой, которую готовы потерять.</div>';
+document.getElementById('mgResult').innerHTML=html;
+}
 </script>
 
 </body>
