@@ -1030,7 +1030,12 @@ if(currentChat){go('#/terminal')}else{go('#/')}
 window.addEventListener('resize',function(){if(currentChat==='analysis'){drawMiniChart('chartCAnalysis',77,'up')}});
 
 // ══════ INIT ROUTE ══════
-if(location.hash&&location.hash!=='#/'&&location.hash!=='#')handleRoute();
+if(location.hash&&location.hash!=='#/'&&location.hash!=='#'){
+handleRoute();
+} else if(localStorage.getItem('s044_token')){
+// Auto-enter terminal if already logged in
+go('#/terminal');
+}
 
 // ══════ API & AUTH ══════
 var API_BASE=(location.hostname==='localhost'||location.hostname.includes('railway.app'))?location.origin:'https://society044-bot-production.up.railway.app';
@@ -1041,7 +1046,9 @@ var token=localStorage.getItem('s044_token');
 var opts={method:method,headers:{'Content-Type':'application/json'}};
 if(token)opts.headers['Authorization']='Bearer '+token;
 if(body)opts.body=JSON.stringify(body);
-return fetch(API_BASE+path,opts).then(function(r){return r.json()});
+return fetch(API_BASE+path,opts).then(function(r){
+if(r.status===401&&path!=='/api/logout'){localStorage.removeItem('s044_token');localStorage.removeItem('s044_user');go('#/login');return{error:'session_expired'}}
+return r.json()});
 }
 
 function _showFormError(id,msg){
