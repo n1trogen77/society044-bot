@@ -492,6 +492,29 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 @keyframes twEntrFade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes twEntrLine{from{width:0;opacity:0}to{width:48px;opacity:1}}
 
+/* Cinematic Intro */
+.s044-intro{position:fixed;inset:0;z-index:999;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:1;transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+.s044-intro.out{opacity:0;transform:scale(1.1)}
+.s044-intro .intro-digits{display:flex;gap:6px;margin-bottom:24px}
+.s044-intro .intro-d{font-family:'DM Serif Display',serif;font-size:clamp(64px,16vw,130px);color:transparent;background:linear-gradient(135deg,#A8875C,#D4A96A,#8B6F47);-webkit-background-clip:text;background-clip:text;opacity:0;transform:translateY(40px) scale(.8);filter:drop-shadow(0 0 40px rgba(139,111,71,.5))}
+.s044-intro .intro-d.show{animation:introD .8s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes introD{to{opacity:1;transform:translateY(0) scale(1)}}
+.s044-intro .intro-line{width:0;height:2px;background:linear-gradient(90deg,transparent,#A8875C,#D4A96A,#A8875C,transparent);margin-bottom:22px;box-shadow:0 0 30px rgba(139,111,71,.6),0 0 60px rgba(139,111,71,.3)}
+.s044-intro .intro-line.show{animation:introL .9s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes introL{to{width:min(320px,65vw)}}
+.s044-intro .intro-name{font-family:'Cormorant Garamond',serif;font-size:clamp(14px,3.5vw,24px);letter-spacing:1em;text-transform:uppercase;color:rgba(168,135,92,0);text-indent:1em}
+.s044-intro .intro-name.show{animation:introN 1.2s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes introN{to{color:rgba(168,135,92,.85);letter-spacing:.5em;text-indent:.5em}}
+.s044-intro .intro-glow{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(139,111,71,.12) 0%,transparent 70%);pointer-events:none;opacity:0}
+.s044-intro .intro-glow.show{animation:introG 3s ease-in-out infinite alternate}
+@keyframes introG{from{opacity:.4;transform:scale(.7)}to{opacity:1;transform:scale(1.4)}}
+.s044-intro .intro-ring{position:absolute;border:1px solid rgba(139,111,71,.2);border-radius:50%;pointer-events:none;opacity:0}
+.s044-intro .intro-ring.show{animation:introR 2.5s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes introR{0%{width:60px;height:60px;opacity:.6}100%{width:600px;height:600px;opacity:0}}
+.s044-intro .intro-p{position:absolute;width:3px;height:3px;background:rgba(212,169,106,.7);border-radius:50%;pointer-events:none;opacity:0}
+.s044-intro .intro-p.show{animation:introP 2.5s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes introP{0%{opacity:0;transform:translate(0,0) scale(0)}15%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+
 /* Telegram link */
 .tw-tg-link{margin-top:40px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:fadeInUp .6s ease .5s both}
 .tw-tg-link span{font-size:11px;color:var(--t3);letter-spacing:.02em}
@@ -789,11 +812,12 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="t-nav-item" data-nav="home" onclick="showWelcome()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWelcome()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="t-nav-label">Главная</span></div>
 <div class="t-nav-item" data-nav="analysis" onclick="openChat('analysis')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChat('analysis')}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 8.5 2 12l7.5 3.5L12 22l2.5-6.5L22 12l-7.5-3.5z"/></svg></span><span class="t-nav-label">AI Society 044</span></div>
 <div class="t-nav-item" data-nav="signals" onclick="openSignals()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSignals()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span><span class="t-nav-label">Сигналы</span><span class="t-nav-badge" id="navOpenCount"></span></div>
-<div class="t-nav-item" data-nav="martingale" onclick="openMartingale()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMartingale()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg></span><span class="t-nav-label">Мартингейл</span></div>
+<div class="t-nav-item" data-nav="martingale" onclick="openMartingale()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMartingale()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg></span><span class="t-nav-label">Калькулятор</span></div>
+<div class="t-nav-item" data-nav="socials" onclick="openSocials()" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSocials()}"><span class="t-nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span><span class="t-nav-label">Соц сети</span></div>
 </div></div>
 <div class="t-sb-foot">Engine <b>S044 v5.1</b> · Latency <b id="latencyVal">12ms</b></div>
 <div style="padding:12px 16px;border-top:1px solid var(--border)">
-<div onclick="doLogout()" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--t3);transition:all .3s cubic-bezier(.22,1,.36,1);font-weight:500" onmouseover="this.style.background='rgba(197,109,114,.06)';this.style.color='var(--short)';this.style.borderColor='rgba(197,109,114,.1)'" onmouseout="this.style.background='';this.style.color='var(--t3)';this.style.borderColor=''">
+<div onclick="doLogout()" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:rgba(197,109,114,.65);transition:all .3s cubic-bezier(.22,1,.36,1);font-weight:500" onmouseover="this.style.background='rgba(197,109,114,.06)';this.style.color='var(--short)';this.style.borderColor='rgba(197,109,114,.1)'" onmouseout="this.style.background='';this.style.color='rgba(197,109,114,.65)';this.style.borderColor=''">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
 Выйти
 </div>
@@ -816,7 +840,6 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div class="t-content">
 <!-- Welcome screen -->
 <div class="t-welcome" id="welcomeView">
-<div class="tw-mark"><img src="/bear.png" alt="Society 044"></div>
 <div class="tw-num">044</div>
 <div class="tw-title">SOCIETY</div>
 <div class="tw-line"></div>
@@ -876,6 +899,23 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 <div id="mgResult"></div>
 </div></div></div>
 
+<!-- ═══ Socials ═══ -->
+<div class="t-chat" id="chat-socials" style="display:none">
+<div style="max-width:520px;margin:0 auto;padding:40px 20px">
+<div style="text-align:center;margin-bottom:36px"><div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--t1);margin-bottom:8px">Наши соц сети</div><div style="color:var(--t2);font-size:14px">Присоединяйтесь к сообществу Society 044</div></div>
+<a href="https://t.me/+Zxi1UmeuXek4MDI0" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:16px;padding:20px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-md);text-decoration:none;color:var(--t1);margin-bottom:14px;transition:all .3s var(--ease-back)" onmouseover="this.style.borderColor='var(--accent)';this.style.background='var(--glass-hover)'" onmouseout="this.style.borderColor='var(--glass-border)';this.style.background='var(--glass)'">
+<div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#2AABEE,#229ED9);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.28-.02-.12.03-2.02 1.28-5.69 3.77-.54.37-1.03.55-1.47.54-.48-.01-1.4-.27-2.09-.49-.84-.28-1.51-.42-1.45-.89.03-.25.38-.5 1.04-.78 4.07-1.77 6.79-2.94 8.14-3.5 3.88-1.62 4.69-1.9 5.21-1.91.12 0 .37.03.54.17.14.12.18.28.2.47-.01.06.01.24 0 .37z"/></svg></div>
+<div><div style="font-weight:600;font-size:15px;margin-bottom:3px">Группа</div><div style="font-size:13px;color:var(--t2)">Telegram-канал Society 044</div></div>
+<svg style="margin-left:auto;opacity:.4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+</a>
+<a href="https://t.me/society044" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:16px;padding:20px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-md);text-decoration:none;color:var(--t1);transition:all .3s var(--ease-back)" onmouseover="this.style.borderColor='var(--accent)';this.style.background='var(--glass-hover)'" onmouseout="this.style.borderColor='var(--glass-border)';this.style.background='var(--glass)'">
+<div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+<div><div style="font-weight:600;font-size:15px;margin-bottom:3px">Менеджер</div><div style="font-size:13px;color:var(--t2)">Написать менеджеру</div></div>
+<svg style="margin-left:auto;opacity:.4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+</a>
+</div>
+</div>
+
 <!-- ═══ AI Analysis Chat (interactive — user sends screenshots) ═══ -->
 <input type="file" id="chartFileInput" accept="image/png,image/jpeg,image/webp" style="display:none">
 <div class="t-chat" id="chat-analysis">
@@ -906,6 +946,14 @@ body.in-app .hero-section,body.in-app .faq,body.in-app .foot{display:none}
 
 </div><!-- /t-content -->
 </div><!-- /t-main -->
+<div class="s044-intro" id="s044Intro" style="display:none">
+<div class="intro-glow"></div>
+<div class="intro-ring"></div>
+<div class="intro-digits"><span class="intro-d">0</span><span class="intro-d">4</span><span class="intro-d">4</span></div>
+<div class="intro-line"></div>
+<div class="intro-name">SOCIETY</div>
+<script>(function(){var c=document.getElementById('s044Intro');for(var i=0;i<30;i++){var p=document.createElement('div');p.className='intro-p';var a=Math.random()*Math.PI*2,r=80+Math.random()*200;p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r+'px');c.appendChild(p)}})()</script>
+</div>
 </div><!-- /terminal -->
 
 <script>
@@ -938,7 +986,7 @@ time+=.15;requestAnimationFrame(draw)}draw()})();
 
 // ══════ ROUTER ══════
 var currentChat=null;
-var chatNames={analysis:'AI Society 044',signals:'Сигналы',martingale:'Мартингейл'};
+var chatNames={analysis:'AI Society 044',signals:'Сигналы',martingale:'Мартингейл',socials:'Соц сети'};
 
 function go(hash){if(location.hash!==hash)location.hash=hash;else handleRoute()}
 
@@ -965,6 +1013,10 @@ _openChat('martingale');
 if(!localStorage.getItem('s044_token')){go('#/login');return}
 if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
 _openChat('signals');
+} else if(hash==='#/socials'){
+if(!localStorage.getItem('s044_token')){go('#/login');return}
+if(!wasTerminal){term.classList.add('active');if(window._chartPause)window._chartPause(true);if(window._latencyTicker)window._latencyTicker(true);_initSidebar()}
+_openChat('socials');
 } else if(hash.indexOf('#/chat/')===0){
 if(!localStorage.getItem('s044_token')){go('#/login');return}
 var chatId=hash.replace('#/chat/','');
@@ -993,12 +1045,22 @@ function openChat(id){go('#/chat/'+id)}
 function startNewChat(){go('#/chat/analysis')}
 function openSignals(){go('#/signals')}
 function openMartingale(){go('#/martingale')}
+function openSocials(){go('#/socials')}
 function _setNav(key){document.querySelectorAll('.t-nav-item').forEach(function(it){it.classList.toggle('active',it.getAttribute('data-nav')===key)})}
 
 function _playWelcomeAnim(){
-var w=document.getElementById('welcomeView');
-w.classList.add('tw-entrance');
-setTimeout(function(){w.classList.remove('tw-entrance')},2000);
+var intro=document.getElementById('s044Intro');
+if(!intro){var w=document.getElementById('welcomeView');w.classList.add('tw-entrance');setTimeout(function(){w.classList.remove('tw-entrance')},2000);return}
+intro.style.display='flex';
+var ds=intro.querySelectorAll('.intro-d');
+ds.forEach(function(d,i){setTimeout(function(){d.classList.add('show')},200+i*180)});
+setTimeout(function(){intro.querySelector('.intro-line').classList.add('show')},900);
+setTimeout(function(){intro.querySelector('.intro-name').classList.add('show')},1100);
+setTimeout(function(){intro.querySelector('.intro-glow').classList.add('show')},600);
+setTimeout(function(){intro.querySelector('.intro-ring').classList.add('show')},1300);
+var ps=intro.querySelectorAll('.intro-p');
+ps.forEach(function(p,i){setTimeout(function(){p.classList.add('show')},1200+i*50)});
+setTimeout(function(){intro.classList.add('out');setTimeout(function(){intro.style.display='none';var w=document.getElementById('welcomeView');w.classList.add('tw-entrance');setTimeout(function(){w.classList.remove('tw-entrance')},2000)},800)},2500);
 }
 
 // ══════ INTERNAL VIEW FUNCTIONS ══════
@@ -1346,11 +1408,10 @@ var el=document.getElementById(gid);if(!el)return;
 var otc=gid==='sxPairsOtc',html='';
 PAIRS.forEach(function(p){if(p.otc!==otc)return;
 var st=status[p.id]||'offline',on=st==='live',active=sel.pair===p.id;
-var sd=sigData[p.id],payStr='';
-if(on&&sd&&typeof sd.payout==='number'&&sd.payout>0){payStr=' <span style="color:var(--accent);font-weight:600">+'+sd.payout+'%</span>'}
+var sd=sigData[p.id];
 html+='<button type="button" class="sx-pair'+(active?' active':'')+'" data-pair="'+esc(p.id)+'"'+(on?'':' disabled')+'>'
 +'<span class="sx-pair-name">'+esc(p.name)+(p.otc?' <i>OTC</i>':'')+'</span>'
-+'<span class="sx-pair-st st-'+st+'">'+ST_LABEL[st]+payStr+'</span></button>'});
++'<span class="sx-pair-st st-'+st+'">'+ST_LABEL[st]+'</span></button>'});
 el.innerHTML=html;
 });
 }
