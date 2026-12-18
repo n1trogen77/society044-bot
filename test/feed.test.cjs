@@ -2,6 +2,21 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const feed=require('../lib/po-feed');
 const pair='EUR/USD OTC';
+test('pre-auth asset snapshot stays private until success and is scoped to one socket',t=>{
+  feed._resetMarket();
+  t.mock.method(feed,'_subscribeAll',()=>{});
+  const asset='EURUSD_otc';
+  feed._dispatch('updateAssets',[{asset,payout:92}]);
+  assert.equal(feed.getPayout(pair),null);
+  feed._dispatch('successauth',{});
+  assert.equal(feed.getPayout(pair),92);
+  feed._resetMarket();
+  feed._dispatch('updateAssets',[{asset,payout:88}]);
+  feed._resetMarket();
+  feed._dispatch('successauth',{});
+  assert.equal(feed.getPayout(pair),null);
+  feed._resetMarket();
+});
 test('feed age uses live server time and receipt time independently',()=>{
   feed._resetMarket();
   feed.connected=true;
