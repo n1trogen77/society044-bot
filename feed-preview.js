@@ -56,7 +56,7 @@ const fmt=v=>v==null?'—':v+'%';
 for(const r of rows.filter(r=>r.pair.replace('/','').includes(q.value.toUpperCase().replace('/','')))){
 const tr=body.insertRow();
 const quote=r.open===false?'Закрыта':fmt(r.broker)+(r.age>=60&&r.broker!=null?'*':'');
-const state=r.live?(r.open===true?'Доступна':'Нет данных'):r.status.startsWith('warming')?'Прогрев':r.status==='offline'?'Нет связи':r.status==='closed (no ticks)'?'Нет цены':'Закрыта';
+const state=r.live?(r.open===true?'Доступна':'Нет данных'):r.status.startsWith('warming')?'Прогрев':r.status==='offline'?'Нет связи':r.status==='closed (price frozen)'?'Нет движения':r.status==='closed (no ticks)'?'Нет цены':'Закрыта';
 for(const val of [r.pair,quote,fmt(r.payout)+(r.age>=60&&r.payout!=null?"*":""),state])tr.insertCell().textContent=val;
 }}
 q.oninput=render;
