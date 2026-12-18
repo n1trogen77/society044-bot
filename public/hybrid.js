@@ -9,7 +9,7 @@
   let records=[];
   const storeKey=()=> '044_signal_history_'+sessionUser.id;
   const live = p => p.status === 'live';
-  const payout = p => live(p) ? (Number.isFinite(p.payout)&&p.payout>0?p.payout+'%':'—') : statusLabels[p.status];
+  const payout = p => live(p) ? (Number.isFinite(p.payout)&&p.payout>0?p.payout+'%'+(p.payoutAgeSec>=60?' · '+Math.floor(p.payoutAgeSec/60)+' мин назад':''):'—') : statusLabels[p.status];
   const time = new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'});
   const dir = d => d==='long'?'Вверх':d==='short'?'Вниз':'Ждите';
   function record(signal) {

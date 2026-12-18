@@ -29,7 +29,7 @@ function snapshot(){
   const now=Date.now(),state=signals.getState(),rows=[];
   for(const [pair,s] of Object.entries(state)){
     const row=source.get(pair.replace('/','').replace(' ','_'));
-    const fresh=row && now-row.time<60000;
+    const fresh=row && now-row.time<180000;
     rows.push({pair,status:s.status,live:s.live,payout:s.payout,
       broker:fresh?row.rate:null,open:fresh?row.open:null,age:row?Math.floor((now-row.time)/1000):null,
       lastRate:row?.open===true?row.rate:null});
@@ -37,7 +37,7 @@ function snapshot(){
   const extra=[];
   for(const [name,r] of source){
     const pair=name.slice(0,3)+'/'+name.slice(3,6)+(name.endsWith('_OTC')?' OTC':'');
-    if(!Object.hasOwn(state,pair))extra.push({pair,open:r.open,broker:r.rate});
+    if(now-r.time<180000 && !Object.hasOwn(state,pair))extra.push({pair,open:r.open,broker:r.rate});
   }
   return {time:new Date(now),feed:feed.diagnostics(),rows,extra};
 }
@@ -45,7 +45,7 @@ const page=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="vie
 <style>body{background:#0b0b0c;color:#eee;font:15px system-ui;margin:32px auto;max-width:820px;padding:0 15px}h1{font-size:23px;letter-spacing:-.7px}small,p,th{color:#aaa}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #29292c;padding:12px 2px}th:first-child,td:first-child{text-align:left}th{font-size:12px;font-weight:500}input{background:#171719;color:inherit;padding:12px;border:1px solid #333;border-radius:8px;width:100%;box-sizing:border-box;font:inherit}@media(max-width:500px){body{font-size:13px}}</style>
 <small>SOCIETY 044 · ТЕСТ</small><h1>Котировки Pocket Option</h1><p id="info">Подключение…</p><input placeholder="Поиск валютной пары" type="search" aria-label="Поиск валютной пары">
 <table><thead><tr><th>Пара</th><th>PO</th><th>Терминал</th><th>Состояние</th></tr></thead><tbody></tbody></table>
-<p>PO — последний пакет демопотока. Через 60 с без обновлений терминал скрывает выплату. Звёздочкой отмечены устаревшие данные.</p>
+<p>PO — последний пакет демопотока. После 60 с звёздочка означает последнее известное значение. После 180 с без обновления выплата скрывается.</p>
 <details><summary>Активы за пределами списка терминала</summary><p id="other"></p></details>
 <script>
 const info=document.querySelector('#info'),body=document.querySelector('tbody'),q=document.querySelector('input');
@@ -55,9 +55,9 @@ body.replaceChildren();
 const fmt=v=>v==null?'—':v+'%';
 for(const r of rows.filter(r=>r.pair.replace('/','').includes(q.value.toUpperCase().replace('/','')))){
 const tr=body.insertRow();
-const quote=r.age>=60?(r.lastRate==null?'—':fmt(r.lastRate)+'*'):r.open===false?'Закрыта':fmt(r.broker);
+const quote=r.open===false?'Закрыта':fmt(r.broker)+(r.age>=60&&r.broker!=null?'*':'');
 const state=r.live?(r.open===true?'Доступна':'Нет данных'):r.status.startsWith('warming')?'Прогрев':r.status==='offline'?'Нет связи':r.status==='closed (no ticks)'?'Нет цены':'Закрыта';
-for(const val of [r.pair,quote,fmt(r.payout),state])tr.insertCell().textContent=val;
+for(const val of [r.pair,quote,fmt(r.payout)+(r.age>=60&&r.payout!=null?"*":""),state])tr.insertCell().textContent=val;
 }}
 q.oninput=render;
 async function update(){try{

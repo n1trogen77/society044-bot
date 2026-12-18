@@ -329,7 +329,7 @@ async function refreshMarket() {
       pairs = Object.entries(signals).map(([id, raw]) => {
         const pct = raw?.payout;
         const payout = Number.isInteger(pct) && pct > 0 && pct <= 100 ? pct : null;
-        return { id, otc: id.includes('OTC'), status: marketStatus(raw), payout };
+        return { id, otc: id.includes('OTC'), status: marketStatus(raw), payout, payoutAgeSec:raw.payoutAgeSec };
       });
       pairs.sort((a, b) => Number(b.status === 'live') - Number(a.status === 'live') || a.id.localeCompare(b.id));
       feed = 'ready';
