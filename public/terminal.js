@@ -701,6 +701,14 @@ $('mgForm').addEventListener('click', event => {
 $('mgForm').addEventListener('submit', event => {
   event.preventDefault();
   calcMartingale();
+  const summary = $('mgResult').querySelector('.mg-summary');
+  if (!summary) {
+    $('mgForm').querySelector(':invalid')?.focus();
+    return;
+  }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('mgResult').scrollIntoView({ block: 'nearest', behavior: reduced ? 'instant' : 'smooth' });
+  if (!reduced) summary.animate([{backgroundColor: '#ffffff12'}, {backgroundColor: 'transparent'}], 550);
 });
 calcMartingale();
 

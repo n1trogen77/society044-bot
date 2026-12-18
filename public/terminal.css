@@ -367,6 +367,7 @@ input::placeholder { color: var(--dim); }
 #chat-martingale {max-width:860px;margin-inline:auto}
 #chat-martingale h1 {font-size:clamp(23px,3vw,34px);letter-spacing:-.045em}
 .calculator-grid {display:block}
+#mgForm .button {margin:0 0 16px;min-height:44px}
 .calculator-grid .panel {background:none;border:none}
 .calculator-form .panel-body {padding:0}
 #mgPresets {display:flex;flex-wrap:nowrap;gap:2px;background:#141417;padding:3px;border-radius:8px;width:fit-content;margin:0 0 24px}
