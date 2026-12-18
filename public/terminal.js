@@ -534,7 +534,10 @@ function addAnalysisMessage(type, contents) {
   message.className = 'cm ' + type;
   const avatar = document.createElement('div');
   avatar.className = 'cm-ava';
-  avatar.textContent = type === 'ai' ? 'AI' : 'Я';
+  if (type === 'ai') {
+    avatar.className = 'fur';
+    avatar.setAttribute('aria-hidden', 'true');
+  } else avatar.hidden = true;
   const wrap = document.createElement('div');
   wrap.className = 'cm-wrap';
   const bubble = document.createElement('div');
@@ -544,25 +547,55 @@ function addAnalysisMessage(type, contents) {
   message.append(avatar, wrap);
   chat.append(message);
   chat.scrollTop = chat.scrollHeight;
+  if (contents.classList.contains('analysis-answer')) {
+    const first = chat.querySelectorAll('.analysis-answer').length === 1;
+    avatar.classList.add(contents.dataset.tone);
+    if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const area = chat.getBoundingClientRect();
+      const box = avatar.getBoundingClientRect();
+      const x = area.left + (area.width - box.width) / 2 - box.left;
+      const y = area.top + (area.height - box.height) / 2 - box.top;
+      avatar.animate([
+        { transform: 'translate(' + x + 'px,' + y + 'px) scale(3)', filter: 'none' },
+        { transform: 'none', filter: 'none', offset: .6 },
+        { transform: 'none', filter: getComputedStyle(avatar).filter }
+      ], {duration: 1450, easing: 'ease-in-out'});
+      wrap.animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
+        {duration: 360, delay: 610, fill: 'backwards'});
+    }
+  }
   return message;
 }
 
 function renderAnalysis(analysis) {
   const dir = String(analysis.direction || '').toUpperCase();
   const weak = (analysis.confidence || 0) < 65 && dir !== 'NEUTRAL';
-  const direction = weak || dir === 'NEUTRAL' ? 'neutral' : ['CALL', 'LONG', 'BUY'].includes(dir) ? 'long' : 'short';
-  const labels = { trend: 'Тренд', ema: 'EMA', rsi: 'RSI', patterns: 'Паттерны', support: 'Поддержка', resistance: 'Сопротивление', volume: 'Объём', additional: '' };
+  const up = ['CALL', 'LONG', 'BUY', 'UP'].includes(dir);
+  const down = ['PUT', 'SHORT', 'SELL', 'DOWN'].includes(dir);
+  const tone = weak || !(up || down) ? 'neutral' : up ? 'long' : 'short';
+  const answer = document.createElement('div');
+  answer.className = 'analysis-answer ' + tone;
+  answer.dataset.tone = tone;
+  const header = emptyText('Society AI', 'signature');
+  header.append(emptyText([analysis.pair, analysis.timeframe].filter(Boolean).join(' · '), 'instrument'));
+  const signal = tone === 'neutral' ? 'Нет чёткого сигнала' : up ? '↗ ВВЕРХ' : '↘ ВНИЗ';
   const ind = analysis.indicators || {};
-  const details = Array.isArray(ind) ? ind.map(value => ['', value]) : Object.entries(labels).map(([key, label]) => [label, Array.isArray(ind[key]) ? ind[key].join(', ') : ind[key]]);
-  details.push(['', analysis.reasoning]);
-  const timing = [analysis.expiry && 'Экспирация ' + analysis.expiry, analysis.optimal_entry && 'Вход ' + analysis.optimal_entry].filter(Boolean).join(' · ');
-  return renderReading({
-    direction,
-    pair: (analysis.pair || 'График') + (analysis.timeframe ? ' · ' + analysis.timeframe : ''),
-    confidence: analysis.confidence,
-    details,
-    note: [timing, weak && 'Индикаторы не дают чёткого направления.'].filter(Boolean).join(' · '),
-  });
+  const prose = [analysis.reasoning].filter(Boolean);
+  if (Array.isArray(ind)) prose.push(...ind);
+  else {
+    if (ind.rsi != null && !/RSI/i.test(prose.join(' '))) prose.push('RSI — ' + ind.rsi);
+    const labels = {trend:'Тренд', ema:'EMA', patterns:'Паттерны', support:'Поддержка', resistance:'Сопротивление', volume:'Объём', additional:''};
+    for (const [key,label] of Object.entries(labels)) {
+      const value = Array.isArray(ind[key]) ? ind[key].join(', ') : ind[key];
+      if (value && !String(analysis.reasoning || '').includes(String(value))) prose.push(label ? label + ' — ' + value : value);
+    }
+  }
+  const text = prose.map(s => String(s).trim()).filter(Boolean).map(s => /[.!?]$/.test(s) ? s : s + '.').join(' ')
+    .replace(/\b(CALL|UP)\b/g, 'ВВЕРХ').replace(/\b(PUT|DOWN)\b/g, 'ВНИЗ');
+  answer.append(header, emptyText(signal, 'reading-direction'), emptyText(text, 'explanation'));
+  const timing = [analysis.expiry && 'Экспирация ' + analysis.expiry, analysis.optimal_entry && 'Вход ' + analysis.optimal_entry].filter(Boolean);
+  if (timing.length) answer.append(emptyText(timing.join(' · '), 'reading-note'));
+  return answer;
 }
 
 $('chatAnalysisSend').addEventListener('click', async () => {

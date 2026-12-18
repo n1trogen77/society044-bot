@@ -316,3 +316,49 @@ input::placeholder { color: var(--dim); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Screenshot conversation */
+.analysis-grid {display:flex;flex-direction:column;max-width:760px;margin:auto;gap:12px}
+.analysis-grid .panel-head,.upload-zone span{display:none}
+.analysis-grid .analysis-panel{order:-1;background:transparent;border:0}
+.analysis-grid .panel-body{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px}
+.analysis-grid .upload-zone,.analysis-grid .button{width:auto;min-height:44px;height:auto;padding:8px 12px;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
+.analysis-grid .upload-zone svg{width:18px;height:18px;margin:0}
+.analysis-grid .preview-bar,.analysis-grid .form-error:not(:empty){flex-basis:100%;order:-1}
+.analysis-grid .form-error:empty{display:none}
+#analysisMsgs{height:clamp(280px,48svh,600px);padding:12px}
+.analysis-empty{height:100%}
+.fur{display:block;width:144px;aspect-ratio:1;background:center/cover url(avatar.png);mix-blend-mode:screen;mask-image:linear-gradient(black 70%,transparent);flex:none}
+.cm .fur{width:60px;margin-top:-7px;position:relative;z-index:1}
+.fur.long{filter:brightness(1.7) sepia(1) saturate(4) hue-rotate(100deg)}
+.fur.short{filter:brightness(1.7) sepia(1) saturate(5) hue-rotate(310deg)}
+.ai .cm-wrap{max-width:500px;flex:1}
+.ai .cm-bubble{background:#151517;border-color:#29292c;border-radius:3px 15px 15px;padding:18px 22px}
+.user .cm-bubble{padding:0;overflow:hidden}
+.cm-img-preview{max-height:150px}
+.analysis-answer{font:15px/1.55 "Segoe UI",sans-serif;color:#dddde0}
+.analysis-answer .signature{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.signature .instrument{font:12px Consolas,monospace;color:#bbbcc2}
+.analysis-answer .reading-direction{font:bold 21px Arial;margin:13px 0 8px}
+.analysis-answer .explanation{white-space:pre-line}
+.analysis-answer .reading-note{margin-top:9px}
+@media(max-width:540px){
+ #analysisMsgs{padding:4px}
+ .ai .cm-bubble{padding:12px}
+ .cm .fur{width:39px}
+ .cm.ai{gap:4px}
+ .analysis-answer{font-size:14px}
+ .signature .instrument{font-size:10px}
+ .analysis-grid .upload-zone,.analysis-grid .button{padding:6px;font-size:12px;min-width:0}
+ .analysis-grid .upload-zone svg{display:none}
+}
+.analysis-grid{align-items:stretch}
+.fur{mask-image:url(avatar.png),linear-gradient(black 68%,transparent);mask-mode:luminance,alpha;mask-size:cover;mask-composite:intersect}
+.cm .fur{width:64px}
+@media(max-width:540px){
+ .cm .fur{width:40px}
+ .analysis-grid .panel-body{padding:8px;gap:6px}
+ .analysis-grid .upload-zone strong{font-size:12px}
+ .analysis-grid .button{flex:1.35}
+ #chat-analysis .view-heading p{display:none}
+}
