@@ -326,7 +326,11 @@ async function refreshMarket() {
       if (!response.ok) throw new Error('market_unavailable');
       const { signals } = await response.json();
       if (!signals || typeof signals !== 'object' || Array.isArray(signals)) throw new Error('market_unavailable');
-      pairs = Object.entries(signals).map(([id, raw]) => ({ id, otc: id.includes('OTC'), status: marketStatus(raw), payout: raw?.payout }));
+      pairs = Object.entries(signals).map(([id, raw]) => {
+        const pct = raw?.payout;
+        const payout = Number.isInteger(pct) && pct > 0 && pct <= 100 ? pct : null;
+        return { id, otc: id.includes('OTC'), status: marketStatus(raw), payout };
+      });
       pairs.sort((a, b) => Number(b.status === 'live') - Number(a.status === 'live') || a.id.localeCompare(b.id));
       feed = 'ready';
     } catch {

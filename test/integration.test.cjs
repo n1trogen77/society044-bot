@@ -63,6 +63,26 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.ok((await api('logout',login.token,{})).ok);
     assert.equal((await api('me',login.token)).status,401);
   });
+  await t.test('public payout excludes account data, invalid and stale quotes',async()=>{
+    const asset='EURUSD_otc';
+    const payout=async()=>(await api('signals')).signals[f.pair].payout;
+    f.feed._dispatch('updateClosedDeals',[{asset,profit:1146,percentProfit:84}]);
+    assert.equal(await payout(),null);
+    f.feed._dispatch('assets',[{asset,payout:84}]);
+    f.feed._dispatch('updateClosedDeals',[{asset,profit:42,payout:42}]);
+    assert.equal(await payout(),84);
+    f.feed._dispatch('updateAssets',{assets:[{asset,profit:84}]});
+    assert.equal(await payout(),null);
+    for (const invalid of [1146,0.84,-1,0,'84']) {
+      f.feed._dispatch('assetsUpdated',[{asset,payout:invalid}]);
+      assert.equal(await payout(),null);
+    }
+    f.feed._dispatch('updateAssets',[{asset,percentProfit:92}]);
+    assert.equal(await payout(),92);
+    f.feed._payouts.get(f.pair).expiresAt=Date.now()-1;
+    assert.equal(await payout(),null);
+    assert.deepEqual(f.feed.getAllPayouts(),{});
+  });
   await t.test('signal engine, Telegram notification and five durations',async()=>{
     assert.ok((await api('signals')).signals[f.pair].live);
     assert.ok(f.sent.some(m=>m.chat_id==='test-channel'&&m.text.includes(f.pair)));
