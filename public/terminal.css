@@ -551,3 +551,15 @@ body:has(#terminal:not([hidden])) .cinema { display:none; }
   to { mask-position:0 0; }
 }
 @keyframes cinema-bear { from { scale:1.06; translate:0 3.45svh; } }
+
+/* Email codes: verification + password reset */
+.auth-form .forgot-link { margin-top: 10px; font-size: 14px; text-align: right; }
+.auth-form .forgot-link a { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--dim); }
+.auth-form .forgot-link a:hover { color: var(--ink); text-decoration-color: currentColor; }
+.auth-form .verify-note { color: var(--muted); margin: 0 0 18px; line-height: 1.45; }
+.auth-form .verify-note b { color: var(--ink); font-weight: 600; word-break: break-all; }
+.auth-form .otp-input { letter-spacing: .45em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.auth-form .code-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.text-button { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--dim); }
+.text-button:hover:not(:disabled) { color: var(--ink); text-decoration-color: currentColor; }
+.text-button:disabled { cursor: default; text-decoration: none; opacity: .55; }

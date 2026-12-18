@@ -34,6 +34,7 @@ module.exports = async function fixture() {
   };
   const sent=[],requests=[];
   const telegram={failPhotos:false,methods:[]};
+  const mails=[],mail={fail:false};
   const request=https.request;
   https.request=(opts,respond)=>{
     const req=new EventEmitter();
@@ -46,7 +47,11 @@ module.exports = async function fixture() {
       res.statusCode=200;
       respond(res);
       let result;
-      if(opts.hostname==='api.telegram.org'){
+      if(opts.hostname==='api.resend.com'||opts.hostname==='api.brevo.com'){
+        mails.push({host:opts.hostname,auth:opts.headers&&(opts.headers.Authorization||opts.headers['api-key']),...body});
+        res.statusCode=mail.fail?500:200;
+        result=mail.fail?{message:'test mail failure'}:{id:'mail-test'};
+      }else if(opts.hostname==='api.telegram.org'){
         sent.push(body);
         telegram.methods.push(opts.path.split('/').pop());
         result=body.photo && telegram.failPhotos ? {ok:false,description:'Test photo failure'} : {ok:true};
@@ -91,7 +96,7 @@ module.exports = async function fixture() {
     server.close();
     await sql.close();
   };
-  return {url,close,feed,pair,requests,sent,sql,schema,message,telegram,async approve(uid='777777',id=45){
+  return {url,close,feed,pair,requests,sent,sql,schema,message,telegram,mails,mail,async approve(uid='777777',id=45){
     await message(id,uid);
     await message(91,'/approve '+uid);
     const msg=sent.findLast(x=>x.chat_id==id && (x.caption||x.text||'').includes('S044-'));

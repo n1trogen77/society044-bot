@@ -13,6 +13,8 @@ const routes = {
   '#/socials': ['socials', 'chat-socials', 'Соцсети'],
 };
 const aliases = { '#/chat/signals': '#/signals', '#/chat/martingale': '#/martingale', '#/chat/socials': '#/socials' };
+const authRoutes = ['#/login', '#/register', '#/reset'];
+const authTitles = { '#/login': 'Вход', '#/register': 'Регистрация', '#/reset': 'Восстановление пароля' };
 let activeView;
 let lastRoute;
 let nextAfterLogin;
@@ -28,7 +30,7 @@ function renderRoute() {
   if ($('pairSheet').open) $('pairSheet').close();
   const hash = location.hash;
   const route = aliases[hash] || hash;
-  const authPage = route === '#/login' || route === '#/register';
+  const authPage = authRoutes.includes(route);
   const page = routes[route];
   if (page && !sessionUser) {
     nextAfterLogin = route;
@@ -49,10 +51,10 @@ function renderRoute() {
   if (activeView === 'signals' && starredOnly && mobilePairs.matches) requestAnimationFrame(() => {
     if(activeView === 'signals' && !pairSheet.open) openPairs();
   });
-  if (page && lastRoute !== route && !['#/login','#/register'].includes(lastRoute) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (page && lastRoute !== route && !authRoutes.includes(lastRoute) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     visible.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
   }
-  document.title = (page?.[2] || (authPage ? (route === '#/login' ? 'Вход' : 'Регистрация') : 'AI Trading Terminal')) + ' — SOCIETY 044';
+  document.title = (page?.[2] || (authPage ? authTitles[route] : 'AI Trading Terminal')) + ' — SOCIETY 044';
 
   if (page) {
     $('topbarPair').textContent = page[2];
@@ -69,7 +71,7 @@ function renderRoute() {
     $('userMail').textContent=account.textContent;
     $('starCount').textContent=favorites().size;
     if(activeView==='profile') playCard();
-    if(lastRoute==='#/login'||lastRoute==='#/register'){
+    if(authRoutes.includes(lastRoute)){
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
         [document.querySelector('.sidebar'),document.querySelector('.workspace-bar'),visible,...visible.querySelectorAll('.hub .row')].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:520,delay:i*92,easing:'ease-out',fill:'backwards'}));
     }
@@ -98,8 +100,12 @@ function endSession(route) {
   document.dispatchEvent(new Event('terminal-session'));
   $('form-login').reset();
   $('form-register').reset();
+  $('form-reset').reset();
   $('login-error').textContent = '';
   $('reg-error').textContent = '';
+  $('reset-error').textContent = '';
+  regPending = null; resetEmail = null;
+  showRegStep(false); showResetStep(false);
   resetAnalysis();
   clearSignal();
   selectedPair = null;
@@ -140,57 +146,257 @@ const authErrors = {
   password_too_short: 'Пароль — минимум 8 символов',
   password_too_long: 'Пароль — максимум 128 символов',
   invalid_email: 'Проверьте email',
-  rate_limited: 'Слишком много попыток. Подождите несколько минут.',
+  rate_limited: 'Слишком много попыток. Подождите несколько минут или восстановите пароль.',
+  code_invalid: 'Неверный код',
+  code_expired: 'Код истёк или уже использован. Запросите новый.',
+  code_cooldown: 'Новый код можно запросить чуть позже',
+  mail_unavailable: 'Не удалось отправить письмо. Попробуйте через пару минут.',
+  mail_disabled: 'Восстановление через почту пока недоступно. Напишите менеджеру в Telegram: @society044',
   server_error: 'Ошибка сервера — попробуйте позже',
 };
 
-async function submitAuth(event) {
-  event.preventDefault();
-  const register = event.currentTarget.id === 'form-register';
-  const prefix = register ? 'reg' : 'login';
-  const error = $(prefix + '-error');
-  const button = $(prefix + '-btn');
+let regPending = null;   // { email, password, inviteCode } while waiting for the email code
+let resetEmail = null;   // email while waiting for the reset code
+const cooldowns = {};
+
+function finishLogin(data, email, form) {
+  localStorage.setItem(tokenKey, data.token);
+  sessionRevision++;
+  identify(data.userId, email);
+  form.reset();
+  location.hash = routes[nextAfterLogin] ? nextAfterLogin : '#/terminal';
+  nextAfterLogin = null;
+}
+
+async function withBusy(button, busyText, task) {
   if (button.disabled) return;
-  const email = $(prefix + '-email').value.trim();
-  const password = $(prefix + '-pass').value;
-  const inviteCode = $('reg-code').value.trim().toUpperCase();
-  error.textContent = '';
-  if (!email || !password || (register && !inviteCode)) {
-    error.textContent = authErrors.missing_fields;
-    return;
-  }
-  if (register && password.length < 8) {
-    error.textContent = authErrors.password_too_short;
-    return;
-  }
   const label = button.textContent;
   button.disabled = true;
-  button.textContent = register ? 'Создаём аккаунт…' : 'Входим…';
-  try {
-    const data = await api(register ? '/api/register' : '/api/login', {
-      method: 'POST',
-      body: register ? { email, password, inviteCode } : { email, password },
-    });
-    if (data.ok && data.token) {
-      localStorage.setItem(tokenKey, data.token);
-      sessionRevision++;
-      identify(data.userId,email);
-      event.target.reset();
-      location.hash = routes[nextAfterLogin] ? nextAfterLogin : '#/terminal';
-      nextAfterLogin = null;
-    } else {
-      error.textContent = authErrors[data.error] || (register ? 'Ошибка регистрации' : authErrors.invalid_credentials);
-    }
-  } catch {
-    error.textContent = authErrors.server_error;
-  } finally {
+  button.textContent = busyText;
+  try { await task(); }
+  finally {
     button.disabled = false;
-    button.textContent = label;
+    if (button.textContent === busyText) button.textContent = label;
   }
 }
 
-$('form-login').addEventListener('submit', submitAuth);
-$('form-register').addEventListener('submit', submitAuth);
+function codeError(data) {
+  if (data.error === 'code_invalid' && data.attemptsLeft != null) return 'Неверный код. Осталось попыток: ' + data.attemptsLeft;
+  return authErrors[data.error] || authErrors.server_error;
+}
+
+function startCooldown(id, seconds) {
+  const button = $(id);
+  const label = 'Отправить код ещё раз';
+  clearInterval(cooldowns[id]);
+  let left = Math.max(1, Math.round(seconds));
+  const tick = () => {
+    if (left <= 0) {
+      clearInterval(cooldowns[id]);
+      button.disabled = false;
+      button.textContent = label;
+      return;
+    }
+    button.disabled = true;
+    button.textContent = label + ' · ' + left + ' с';
+    left--;
+  };
+  tick();
+  cooldowns[id] = setInterval(tick, 1000);
+}
+
+function otp(id) { return $(id).value.replace(/\D/g, ''); }
+
+function showRegStep(codeStep) {
+  $('reg-step1').hidden = codeStep;
+  $('reg-step2').hidden = !codeStep;
+  $('reg-btn').textContent = codeStep ? 'Подтвердить' : 'Создать аккаунт';
+  if (codeStep) {
+    const note = $('reg-verify-note');
+    note.textContent = 'Мы отправили 6-значный код на ';
+    const b = document.createElement('b');
+    b.textContent = regPending.email;
+    note.append(b, '. Введите его, чтобы завершить регистрацию. Не видите письмо — проверьте «Спам».');
+    $('reg-otp').value = '';
+    $('reg-otp').focus();
+  }
+}
+
+function showResetStep(codeStep) {
+  $('reset-step1').hidden = codeStep;
+  $('reset-step2').hidden = !codeStep;
+  $('reset-btn').textContent = codeStep ? 'Сменить пароль' : 'Отправить код';
+  const lead = $('reset-lead');
+  if (codeStep) {
+    lead.textContent = 'Если аккаунт с адресом ';
+    const b = document.createElement('b');
+    b.textContent = resetEmail;
+    lead.append(b, ' существует, мы отправили на него код. Введите код и придумайте новый пароль.');
+    $('reset-otp').value = '';
+    $('reset-pass').value = '';
+    $('reset-otp').focus();
+  } else {
+    lead.textContent = 'Введите email аккаунта — пришлём код для смены пароля.';
+  }
+}
+
+async function submitLogin(event) {
+  event.preventDefault();
+  const error = $('login-error');
+  const email = $('login-email').value.trim();
+  const password = $('login-pass').value;
+  error.textContent = '';
+  if (!email || !password) { error.textContent = authErrors.missing_fields; return; }
+  await withBusy($('login-btn'), 'Входим…', async () => {
+    try {
+      const data = await api('/api/login', { method: 'POST', body: { email, password } });
+      if (data.ok && data.token) finishLogin(data, email, event.target);
+      else error.textContent = authErrors[data.error] || authErrors.invalid_credentials;
+    } catch { error.textContent = authErrors.server_error; }
+  });
+}
+
+async function requestRegisterCode() {
+  return api('/api/register', { method: 'POST', body: { email: regPending.email, password: regPending.password, inviteCode: regPending.inviteCode } });
+}
+
+async function submitRegister(event) {
+  event.preventDefault();
+  const error = $('reg-error');
+  const form = event.target;
+  error.textContent = '';
+
+  if (regPending) {
+    const code = otp('reg-otp');
+    if (code.length !== 6) { error.textContent = 'Введите 6 цифр из письма'; return; }
+    await withBusy($('reg-btn'), 'Проверяем…', async () => {
+      try {
+        const data = await api('/api/register/confirm', { method: 'POST', body: { email: regPending.email, code } });
+        if (data.ok && data.token) {
+          const email = regPending.email;
+          regPending = null;
+          showRegStep(false);
+          finishLogin(data, email, form);
+        } else {
+          error.textContent = codeError(data);
+          if (data.error === 'invalid_code' || data.error === 'email_taken') {
+            regPending = null;
+            showRegStep(false);
+            error.textContent = authErrors[data.error];
+          }
+        }
+      } catch { error.textContent = authErrors.server_error; }
+    });
+    return;
+  }
+
+  const email = $('reg-email').value.trim();
+  const password = $('reg-pass').value;
+  const inviteCode = $('reg-code').value.trim().toUpperCase();
+  if (!email || !password || !inviteCode) { error.textContent = authErrors.missing_fields; return; }
+  if (password.length < 8) { error.textContent = authErrors.password_too_short; return; }
+  await withBusy($('reg-btn'), 'Создаём аккаунт…', async () => {
+    try {
+      const data = await api('/api/register', { method: 'POST', body: { email, password, inviteCode } });
+      if (data.ok && data.token) {
+        finishLogin(data, email, form);
+      } else if (data.ok && data.verify) {
+        regPending = { email: data.email || email, password, inviteCode };
+        showRegStep(true);
+        startCooldown('reg-resend', 60);
+      } else {
+        error.textContent = authErrors[data.error] || 'Ошибка регистрации';
+        if (data.error === 'code_cooldown' && regPending == null && data.retryAfter) {
+          error.textContent = 'Код уже отправлен. Повторно — через ' + data.retryAfter + ' с';
+        }
+      }
+    } catch { error.textContent = authErrors.server_error; }
+  });
+}
+
+async function submitReset(event) {
+  event.preventDefault();
+  const error = $('reset-error');
+  const form = event.target;
+  error.textContent = '';
+
+  if (!resetEmail) {
+    const email = $('reset-email').value.trim();
+    if (!email) { error.textContent = authErrors.missing_fields; return; }
+    await withBusy($('reset-btn'), 'Отправляем…', async () => {
+      try {
+        const data = await api('/api/password/forgot', { method: 'POST', body: { email } });
+        if (data.ok) {
+          resetEmail = email;
+          showResetStep(true);
+          startCooldown('reset-resend', 60);
+        } else error.textContent = authErrors[data.error] || authErrors.server_error;
+      } catch { error.textContent = authErrors.server_error; }
+    });
+    return;
+  }
+
+  const code = otp('reset-otp');
+  const password = $('reset-pass').value;
+  if (code.length !== 6) { error.textContent = 'Введите 6 цифр из письма'; return; }
+  if (password.length < 8) { error.textContent = authErrors.password_too_short; return; }
+  await withBusy($('reset-btn'), 'Сохраняем…', async () => {
+    try {
+      const data = await api('/api/password/reset', { method: 'POST', body: { email: resetEmail, code, password } });
+      if (data.ok && data.token) {
+        const email = resetEmail;
+        resetEmail = null;
+        showResetStep(false);
+        finishLogin(data, email, form);
+      } else error.textContent = codeError(data);
+    } catch { error.textContent = authErrors.server_error; }
+  });
+}
+
+$('form-login').addEventListener('submit', submitLogin);
+$('form-register').addEventListener('submit', submitRegister);
+$('form-reset').addEventListener('submit', submitReset);
+
+$('reg-resend').addEventListener('click', async () => {
+  if (!regPending) return;
+  const error = $('reg-error');
+  error.textContent = '';
+  try {
+    const data = await requestRegisterCode();
+    if (data.ok && data.verify) { startCooldown('reg-resend', 60); error.textContent = ''; $('reg-otp').focus(); }
+    else if (data.retryAfter) { startCooldown('reg-resend', data.retryAfter); }
+    else error.textContent = authErrors[data.error] || authErrors.server_error;
+  } catch { error.textContent = authErrors.server_error; }
+});
+$('reg-back').addEventListener('click', () => {
+  regPending = null;
+  $('reg-error').textContent = '';
+  showRegStep(false);
+  $('reg-email').focus();
+});
+$('reset-resend').addEventListener('click', async () => {
+  if (!resetEmail) return;
+  const error = $('reset-error');
+  error.textContent = '';
+  try {
+    const data = await api('/api/password/forgot', { method: 'POST', body: { email: resetEmail } });
+    if (data.ok) { startCooldown('reset-resend', 60); $('reset-otp').focus(); }
+    else if (data.retryAfter) startCooldown('reset-resend', data.retryAfter);
+    else error.textContent = authErrors[data.error] || authErrors.server_error;
+  } catch { error.textContent = authErrors.server_error; }
+});
+$('reset-back').addEventListener('click', () => {
+  resetEmail = null;
+  $('reset-error').textContent = '';
+  showResetStep(false);
+  $('reset-email').focus();
+});
+$('forgot-link').addEventListener('click', () => {
+  if (!$('reset-email').value) $('reset-email').value = $('login-email').value.trim();
+});
+for (const id of ['reg-otp', 'reset-otp']) {
+  $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+}
 for (const button of document.querySelectorAll('.logout')) {
   button.addEventListener('click', () => {
     if (localStorage.getItem(tokenKey)) api('/api/logout', { method: 'POST', body: {} }).catch(() => {});
@@ -870,7 +1076,7 @@ document.querySelectorAll('a[href="#/signals"]:not(.favorites-link)').forEach(el
 renderPairLists();
 renderSignalControls();
 function changeRoute() {
-  const isPublic = hash => ['', '#/', '#/login', '#/register'].includes(hash);
+  const isPublic = hash => ['', '#/', ...authRoutes].includes(hash);
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches ||
       !isPublic(lastRoute) || !isPublic(location.hash)) {
     renderRoute();
@@ -896,7 +1102,7 @@ async function restoreSession(){
       if(!user.userId||!user.email)throw Error('session_unavailable');
       if(token!==localStorage.getItem(tokenKey))return;
       identify(user.userId,user.email);
-      if(!location.hash||['#/login','#/register','#/'].includes(location.hash))location.replace('#/terminal');
+      if(!location.hash||['#/', ...authRoutes].includes(location.hash))location.replace('#/terminal');
     }catch(error){
       if(error.message!=='session_expired'){
         nextAfterLogin=location.hash;

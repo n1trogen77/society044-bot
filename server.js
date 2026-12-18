@@ -13,6 +13,8 @@ const telegram = require('./lib/telegram');
 const tgBot = require('./lib/tg-bot');
 const aiAnalysis = require('./lib/ai-analysis');
 const rl = require('./lib/rate-limit');
+const mailer = require('./lib/mailer');
+const emailCodes = require('./lib/email-codes');
 
 const app = express();
 const server = http.createServer(app);
@@ -131,6 +133,13 @@ const byUser = (name, limit, windowMs, error) =>
 
 // ── Auth Routes ──────────────────────────────────────────
 
+const codeErrorStatus = { code_cooldown: 429, rate_limited: 429, mail_unavailable: 503 };
+function sendCodeError(res, r) {
+  if (r.retryAfter) res.set('Retry-After', String(r.retryAfter));
+  return res.status(codeErrorStatus[r.error] || 400).json({ error: r.error, retryAfter: r.retryAfter });
+}
+
+// Step 1. Validates everything; if email is configured, sends a code instead of creating the account.
 app.post('/api/register',
   rl.limiter({ name: 'register', limit: 10, windowMs: HOUR, keyFn: req => req.ip }),
   async (req, res) => {
@@ -141,17 +150,101 @@ app.post('/api/register',
     if (inviteCode.length > 32) return res.status(400).json({ error: 'invalid_code' });
 
     try {
-      const result = await auth.register(email, password, inviteCode);
+      if (!mailer.enabled()) {
+        const result = await auth.register(email, password, inviteCode);
+        if (!result.ok) {
+          const statusMap = { invalid_code: 400, email_taken: 409 };
+          return res.status(statusMap[result.error] || 400).json({ error: result.error });
+        }
+        return res.json({ ok: true, userId: result.userId, token: result.token });
+      }
+
+      const normEmail = auth.normalizeEmail(email);
+      const invalid = auth.validateCredentials(normEmail, password);
+      if (invalid) return res.status(400).json({ error: invalid });
+      if (!(await auth.inviteAvailable(inviteCode))) return res.status(400).json({ error: 'invalid_code' });
+      if (await auth.emailTaken(normEmail)) return res.status(409).json({ error: 'email_taken' });
+
+      const payload = { passwordHash: await auth.hashPassword(password), inviteCode: inviteCode.trim().toUpperCase() };
+      const sent = await emailCodes.issue('register', normEmail, payload);
+      if (!sent.ok) return sendCodeError(res, sent);
+      res.json({ ok: true, verify: true, email: normEmail, ttlMin: sent.ttlMin });
+    } catch (err) {
+      console.error('Register error:', err.message);
+      res.status(500).json({ error: 'server_error' });
+    }
+  });
+
+// Step 2. Code from the email → account is created (email marked verified).
+app.post('/api/register/confirm',
+  rl.limiter({ name: 'register-confirm', limit: 20, windowMs: 15 * MIN, keyFn: req => req.ip }),
+  async (req, res) => {
+    const { email, code } = req.body || {};
+    if (typeof email !== 'string' || typeof code !== 'string') return res.status(400).json({ error: 'missing_fields' });
+    try {
+      const normEmail = auth.normalizeEmail(email);
+      const check = await emailCodes.verify('register', normEmail, code);
+      if (!check.ok) return res.status(400).json({ error: check.error, attemptsLeft: check.attemptsLeft });
+      const { passwordHash, inviteCode } = check.payload || {};
+      if (!passwordHash || !inviteCode) return res.status(400).json({ error: 'code_expired' });
+      const result = await auth.createAccount(normEmail, passwordHash, inviteCode, true);
       if (!result.ok) {
         const statusMap = { invalid_code: 400, email_taken: 409 };
         return res.status(statusMap[result.error] || 400).json({ error: result.error });
       }
       res.json({ ok: true, userId: result.userId, token: result.token });
     } catch (err) {
-      console.error('Register error:', err.message);
+      console.error('Register confirm error:', err.message);
       res.status(500).json({ error: 'server_error' });
     }
   });
+
+// Password reset step 1. Same answer whether or not the account exists (no email enumeration).
+app.post('/api/password/forgot',
+  rl.limiter({ name: 'forgot', limit: 10, windowMs: HOUR, keyFn: req => req.ip }),
+  async (req, res) => {
+    const { email } = req.body || {};
+    if (typeof email !== 'string' || !email.trim()) return res.status(400).json({ error: 'missing_fields' });
+    if (!mailer.enabled()) return res.status(503).json({ error: 'mail_disabled' });
+    try {
+      const normEmail = auth.normalizeEmail(email);
+      if (await auth.emailTaken(normEmail)) {
+        const sent = await emailCodes.issue('reset', normEmail);
+        if (!sent.ok && sent.error === 'mail_unavailable') return res.status(503).json({ error: 'mail_unavailable' });
+      }
+      res.json({ ok: true, ttlMin: emailCodes.TTL_MIN });
+    } catch (err) {
+      console.error('Forgot password error:', err.message);
+      res.status(500).json({ error: 'server_error' });
+    }
+  });
+
+// Password reset step 2. Code + new password → password changed, all old sessions revoked.
+app.post('/api/password/reset',
+  rl.limiter({ name: 'reset', limit: 20, windowMs: 15 * MIN, keyFn: req => req.ip }),
+  async (req, res) => {
+    const { email, code, password } = req.body || {};
+    if (![email, code, password].every(v => typeof v === 'string' && v)) return res.status(400).json({ error: 'missing_fields' });
+    const normEmail = auth.normalizeEmail(email);
+    if (password.length < auth.PASSWORD_MIN) return res.status(400).json({ error: 'password_too_short' });
+    if (password.length > auth.PASSWORD_MAX) return res.status(400).json({ error: 'password_too_long' });
+    try {
+      const check = await emailCodes.verify('reset', normEmail, code);
+      if (!check.ok) return res.status(400).json({ error: check.error, attemptsLeft: check.attemptsLeft });
+      const result = await auth.resetPassword(normEmail, password);
+      if (!result.ok) return res.status(400).json({ error: result.error });
+      rl.clear('login-acct:' + normEmail);
+      res.json({ ok: true, userId: result.userId, token: result.token });
+    } catch (err) {
+      console.error('Password reset error:', err.message);
+      res.status(500).json({ error: 'server_error' });
+    }
+  });
+
+// Public flags the UI needs before login
+app.get('/api/auth/config', (req, res) => {
+  res.json({ emailVerification: mailer.enabled(), passwordReset: mailer.enabled() });
+});
 
 app.post('/api/login', async (req, res) => {
   const { email, password } = req.body || {};
@@ -363,7 +456,11 @@ if (require.main === module) {
     }
 
     // Cleanup expired sessions every hour
-    setInterval(() => auth.cleanupExpiredSessions().catch(e => console.error('[Sessions] cleanup:', e.message)), HOUR);
+    setInterval(() => {
+      auth.cleanupExpiredSessions().catch(e => console.error('[Sessions] cleanup:', e.message));
+      emailCodes.cleanup().catch(e => console.error('[EmailCodes] cleanup:', e.message));
+    }, HOUR);
+    console.log('[Startup] Email:', mailer.enabled() ? 'enabled via ' + mailer.provider() : 'disabled (set RESEND_API_KEY or BREVO_API_KEY + MAIL_FROM)');
 
     // Start signal engine (analyzer listens to the same PO feed)
     analyzer.init();
