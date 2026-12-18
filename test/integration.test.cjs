@@ -17,8 +17,47 @@ test('Telegram → registration → terminal → logout',async t=>{
     }
   });
   const email='local@example.test',password='unit-test-password';
-  await f.message(45,'/start');
+  const bot=require('../lib/tg-bot');
+  const join=()=>bot.processUpdate({callback_query:{
+    id:'test-callback',data:'join_team',from:{id:45},message:{chat:{id:45,type:'private'}}
+  }});
+  await t.test('welcome, login, localized access links and a single set of instructions',async()=>{
+    process.env.PARTNER_LINK='https://partner.example.test/world';
+    process.env.PARTNER_LINK_RU='https://partner.example.test/ru';
+    process.env.MIN_DEPOSIT='35';
+    await bot.processUpdate({message:{chat:{id:45,type:'private'},from:{id:45,first_name:'A & <B>'},text:'/start'}});
+    const welcome=f.sent.at(-1);
+    assert.match(welcome.photo,/tg-welcome\.png\?v=[0-9a-f]{10}$/);
+    assert.match(welcome.caption,/A &amp; &lt;B&gt;/);
+    assert.ok(welcome.caption.includes('35 $'));
+    assert.equal(welcome.reply_markup.inline_keyboard[0][0].callback_data,'join_team');
+    assert.equal(welcome.reply_markup.inline_keyboard[1][0].url,'https://terminal.example.test/#/login');
+    const before=f.sent.length;
+    await join();
+    assert.equal(f.sent.length,before+2);
+    assert.equal(f.sent.at(-2).callback_query_id,'test-callback');
+    const instructions=f.sent.at(-1);
+    assert.match(instructions.photo,/tg-access\.png\?v=[0-9a-f]{10}$/);
+    assert.match(instructions.caption,/номер счёта/);
+    assert.ok(instructions.caption.includes('35 $'));
+    assert.deepEqual(instructions.reply_markup.inline_keyboard.flat().map(b=>b.url),
+      [process.env.PARTNER_LINK_RU,process.env.PARTNER_LINK]);
+  });
+  await t.test('text fallback keeps the button and preserves the single-link setup',async()=>{
+    delete process.env.PARTNER_LINK_RU;
+    f.telegram.failPhotos=true;
+    try { await join(); } finally { f.telegram.failPhotos=false; }
+    assert.equal(f.sent.at(-1).text,f.sent.at(-2).caption);
+    assert.deepEqual(f.sent.at(-1).reply_markup.inline_keyboard.flat().map(b=>b.url),[process.env.PARTNER_LINK]);
+  });
   await f.message(45,'777777');
+  await t.test('checking the status does not resubmit a pending request',async()=>{
+    const before=f.sent.length;
+    await f.message(45,'/start');
+    assert.equal(f.sent.length,before+1);
+    assert.match(f.sent.at(-1).text,/на проверке/);
+    assert.equal((await f.sql.query('SELECT attempts_today FROM partner_requests')).rows[0].attempts_today,1);
+  });
   await f.message(47,'/approve 777777');
   assert.equal((await f.sql.query('SELECT * FROM invite_codes')).rows.length,0);
   const inviteCode=await f.approve();
@@ -26,7 +65,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     const banner=f.sent.find(x=>x.chat_id==45 && x.caption?.includes(inviteCode));
     assert.match(banner.photo,/\/tg-approved\.png\?v=[0-9a-f]{10}$/);
     await f.message(45,'/start');
-    assert.ok(f.sent.at(-1).text.includes(inviteCode));
+    assert.ok(f.sent.at(-1).caption.includes(inviteCode));
     assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].url,'https://terminal.example.test/#/register');
     const before=f.sent.length;
     await require('../lib/tg-bot').processUpdate({message:{chat:{id:-100,type:'group'},from:{id:45},text:'777777'}});
@@ -48,6 +87,16 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].url,'https://terminal.example.test/#/login');
     assert.ok(!JSON.stringify(f.sent.at(-1)).includes(inviteCode));
     assert.equal((await api('me',token)).email,email);
+  });
+  await t.test('rejection reason is safe in Telegram HTML and resubmission still works',async()=>{
+    await f.message(48,'ID123456');
+    await f.message(91,'/reject 123456 A < B & C');
+    assert.equal(f.sent.at(-1).chat_id,'48');
+    assert.match(f.sent.at(-1).text,/A &lt; B &amp; C/);
+    assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data,'join_team');
+    await f.message(48,'123456');
+    assert.equal((await f.sql.query("SELECT status FROM partner_requests WHERE tg_user_id='48'")).rows[0].status,'pending');
+    for (const msg of f.sent.filter(x=>x.photo)) assert.ok(msg.caption.length<=1024);
   });
   await t.test('one-use invite, rollback and competing requests',async()=>{
     assert.equal((await api('register',null,{email:'new@example.test',password,inviteCode})).error,'invalid_code');
@@ -85,7 +134,9 @@ test('Telegram → registration → terminal → logout',async t=>{
   });
   await t.test('signal engine, Telegram notification and five durations',async()=>{
     assert.ok((await api('signals')).signals[f.pair].live);
-    assert.ok(f.sent.some(m=>m.chat_id==='test-channel'&&m.text.includes(f.pair)));
+    const notice=f.sent.find(m=>m.chat_id==='test-channel'&&m.text.includes(f.pair));
+    assert.match(notice.text,/ВВЕРХ|ВНИЗ/);
+    assert.doesNotMatch(notice.text,/%|LONG|SHORT/);
     for(const seconds of [15,30,60,120,300]){
       const result=await api(signal+seconds,token);
       assert.ok(result.available);

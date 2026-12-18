@@ -33,6 +33,7 @@ module.exports = async function fixture() {
     try{return await client.query(q,p);}finally{client.release();}
   };
   const sent=[],requests=[];
+  const telegram={failPhotos:false};
   const request=https.request;
   https.request=(opts,respond)=>{
     const req=new EventEmitter();
@@ -47,7 +48,7 @@ module.exports = async function fixture() {
       let result;
       if(opts.hostname==='api.telegram.org'){
         sent.push(body);
-        result={ok:true};
+        result=body.photo && telegram.failPhotos ? {ok:false,description:'Test photo failure'} : {ok:true};
       }else{
         assert.equal(opts.hostname,'api.anthropic.com');
         assert.equal(opts.path,'/v1/messages');
@@ -85,7 +86,7 @@ module.exports = async function fixture() {
     server.close();
     await sql.close();
   };
-  return {url,close,feed,pair,requests,sent,sql,schema,message,async approve(uid='777777',id=45){
+  return {url,close,feed,pair,requests,sent,sql,schema,message,telegram,async approve(uid='777777',id=45){
     await message(id,uid);
     await message(91,'/approve '+uid);
     const msg=sent.findLast(x=>x.chat_id==id && (x.caption||x.text||'').includes('S044-'));
