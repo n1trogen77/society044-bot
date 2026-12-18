@@ -11,7 +11,15 @@ const StudioBear = (() => {
     seed = seed * 16807 % 2147483647;
     return seed / 2147483647;
   }
-  const shapes = [
+  const portrait=document.body.dataset.design==='hybrid';
+  const pivot=portrait ? .323 : .205;
+  const shapes = portrait ? [
+    // Broader shoulders, inset ears and a slightly flattened, full-cheeked head.
+    [0,-1.03,-.19,.924,.743,.58,44000,0,.54],
+    [-.436,.708,-.10,.188,.19,.16,6600,1,1],
+    [.436,.708,-.10,.188,.19,.16,6600,1,1],
+    [0,pivot,0,.555,.49,.517,48000,1,.90]
+  ] : [
     // centre, radii, number of hairs, head rotation
     [0,-1.23,-.19,.91,.76,.62,36000,0],
     [-.61,.64,-.11,.255,.255,.205,8400,1],
@@ -20,7 +28,8 @@ const StudioBear = (() => {
   ];
   function marked(x,y,z) {
     if (z < .32) return false;
-    const u = x / .102, v = y / .102;
+    const unit=portrait ? .078 : .102;
+    const u = x / unit, v = y / unit;
     return (Math.abs(u)<1.72 && v>2.42 && v<3.52)
       || (u>-2.37 && u<-.99 && v>1.41 && v<2.88)
       || (u>.99 && u<2.37 && v>.20 && v<2.88)
@@ -30,11 +39,17 @@ const StudioBear = (() => {
   }
   function geometry() {
     const mesh = [], hairs = [];
-    for (const [cx,cy,cz,rx,ry,rz,count,head] of shapes) {
+    for (const [cx,cy,cz,rx,ry,rz,count,head,exponent=1] of shapes) {
+      const signed=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
       function vertex(buffer,x,y,z,tone,tip=0) {
-        const px=x*rx, py=y*ry, pz=z*rz;
-        const length = head ? .048 : .046;
-        const white = marked(px,py,pz) && cy===.205;
+        const px=signed(x,exponent)*rx, py=signed(y,exponent)*ry, pz=signed(z,exponent)*rz;
+        if(exponent!==1){
+          const nx=signed(x,2-exponent)/rx, ny=signed(y,2-exponent)/ry, nz=signed(z,2-exponent)/rz;
+          const norm=Math.hypot(nx,ny,nz);
+          x=nx/norm; y=ny/norm; z=nz/norm;
+        }
+        const length = portrait ? (head ? .038 : .044) : (head ? .048 : .046);
+        const white = marked(px,py,pz) && cy===pivot;
         const fuzz = tip*length;
         buffer.push(cx+px+fuzz*(x+random()*.6-.3),
           cy+py+fuzz*(y-.24+random()*.6-.3),cz+pz+fuzz*z,
@@ -49,8 +64,15 @@ const StudioBear = (() => {
         point(i,j+1); point(i+1,j); point(i+1,j+1);
       }
       for(let i=0;i<count;i++) {
-        const y=random()*2-1, r=Math.sqrt(1-y*y), a=random()*Math.PI*2;
-        const x=r*Math.cos(a), z=r*Math.sin(a);
+        let y=random()*2-1, r=Math.sqrt(1-y*y), a=random()*Math.PI*2;
+        let x=r*Math.cos(a), z=r*Math.sin(a);
+        // Redistribute strands over the flat front of the torso.
+        if(portrait&&!head&&i%3!==0){
+          x=signed(random()*2-1,1/exponent);
+          y= Math.pow(random(),1/exponent);
+          if(x*x+y*y>=1){i--;continue;}
+          z=Math.sqrt(1-x*x-y*y);
+        }
         const sheen=.52+random()**3*1.02;
         vertex(hairs,x,y,z,.32);
         vertex(hairs,x,y,z,sheen,.42+random()*.83);
@@ -81,15 +103,15 @@ const StudioBear = (() => {
         vec3 p=position, n=normal;
         float turn=pose.x*mix(.18,1.,material.z);
         p.xz=rotate(turn)*p.xz; n.xz=rotate(turn)*n.xz;
-        p.y-=.205;
+        p.y-=${pivot};
         p.yz=rotate(pose.y*material.z)*p.yz;
         n.yz=rotate(pose.y*material.z)*n.yz;
-        p.y+=.205+pose.z*material.z;
+        p.y+=${pivot}+pose.z*material.z;
         gl_Position=vec4(p.xy,-p.z*.5,1.);
         float key=max(0.,dot(n,normalize(vec3(-.72,.92,.48))));
         float edge=pow(1.-clamp(n.z,0.,1.),3.);
         float rim=max(0.,dot(n,normalize(vec3(.86,.64,-.29))));
-        float ao=mix(.32+smoothstep(.15,.83,abs(p.x))*.68,1.,material.z);
+        float ao=mix(${portrait?'.58+smoothstep(.08,.75,abs(p.x))*.42':'.32+smoothstep(.15,.83,abs(p.x))*.68'},1.,material.z);
         float light=(.092+.245*key+.52*edge*(.57+.43*n.y)+.41*pow(rim,5.))*ao;
         vec3 silver=vec3(.95,.97,1.)*light;
         float wave=smoothstep(-.25,.25,pose.w+p.y*.47-p.x*.28+.08*sin(p.x*7.));
@@ -136,12 +158,15 @@ const StudioBear = (() => {
       gradient.addColorStop(0,light);
       gradient.addColorStop(.85,'#101116');
       gradient.addColorStop(1,light);
-      ctx.beginPath(); ctx.ellipse(x,-y,rx,ry,0,0,Math.PI*2);
+      ctx.beginPath();
+      if(portrait&&y<0&&ctx.roundRect)ctx.roundRect(x-rx,-y-ry,rx*2,ry*2,.4);
+      else ctx.ellipse(x,-y,rx,ry,0,0,Math.PI*2);
       ctx.fillStyle=gradient; ctx.fill();
     }
     ctx.fillStyle='white';
     question.forEach((row,i)=>[...row].forEach((v,j)=>{
-      if(v==='1')ctx.fillRect((j-2.5)*.1-turn*.55,(i-3.5)*.1-.205,.102,.102);
+      const cell=portrait ? .078 : .1;
+      if(v==='1')ctx.fillRect((j-2.5)*cell-turn*.45,(i-3.5)*cell-pivot,cell+.002,cell+.002);
     }));
     ctx.restore();
   }

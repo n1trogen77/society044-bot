@@ -3,23 +3,26 @@
 const $ = id => document.getElementById(id);
 const tokenKey = 's044_token';
 const userKey = 's044_user';
-const apiBase = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.hostname.includes('railway.app')
-  ? location.origin
-  : 'https://society044-bot-production.up.railway.app';
-
+const apiBase = location.origin;
 const routes = {
   '#/profile': ['profile', 'profileView', 'Профиль'],
   '#/terminal': ['home', 'welcomeView', 'Обзор'],
   '#/signals': ['signals', 'chat-signals', 'Сигналы'],
   '#/chat/analysis': ['analysis', 'chat-analysis', 'AI-анализ'],
-  '#/martingale': ['martingale', 'chat-martingale', 'Калькулятор'],
-  '#/socials': ['socials', 'chat-socials', 'Сообщество'],
+  '#/martingale': ['martingale', 'chat-martingale', 'Калькулятор позиций'],
+  '#/socials': ['socials', 'chat-socials', 'Соцсети'],
 };
 const aliases = { '#/chat/signals': '#/signals', '#/chat/martingale': '#/martingale', '#/chat/socials': '#/socials' };
 let activeView;
 let lastRoute;
 let nextAfterLogin;
 let sessionRevision = 0;
+let sessionUser = null;
+function identify(userId,email) {
+  sessionUser={id:userId,email};
+  localStorage.setItem(userKey,JSON.stringify(sessionUser));
+  document.dispatchEvent(new Event('terminal-session'));
+}
 
 function renderRoute() {
   if ($('pairSheet').open) $('pairSheet').close();
@@ -27,7 +30,7 @@ function renderRoute() {
   const route = aliases[hash] || hash;
   const authPage = route === '#/login' || route === '#/register';
   const page = routes[route];
-  if (page && !localStorage.getItem(tokenKey)) {
+  if (page && !sessionUser) {
     nextAfterLogin = route;
     location.replace('#/login');
     return;
@@ -57,13 +60,10 @@ function renderRoute() {
       if (link.dataset.nav === activeView) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    let email;
-    try { email = JSON.parse(localStorage.getItem(userKey))?.email; } catch { /* Older sessions may have no profile. */ }
+    const {email,id}=sessionUser;
     const account = document.querySelector('.account-email');
     account.textContent = email || 'Society 044';
     account.title = account.textContent;
-    let id;
-    try {id=JSON.parse(localStorage.getItem(userKey))?.id} catch {}
     $('userNumber').textContent=id??'—';
     copyId.disabled=id==null;
     $('userMail').textContent=account.textContent;
@@ -90,10 +90,12 @@ function renderRoute() {
 
 function endSession(route) {
   sessionRevision++;
+  sessionUser=null;
   showStars(false);
   $('userMail').textContent=$('userNumber').textContent='';
   localStorage.removeItem(tokenKey);
   localStorage.removeItem(userKey);
+  document.dispatchEvent(new Event('terminal-session'));
   $('form-login').reset();
   $('form-register').reset();
   $('login-error').textContent = '';
@@ -115,7 +117,11 @@ async function api(path, { method = 'GET', body, privateRoute = false } = {}) {
   const headers = {};
   if (token) headers.Authorization = 'Bearer ' + token;
   if (body) headers['Content-Type'] = 'application/json';
-  const response = await fetch(apiBase + path, { method, headers, body: body && JSON.stringify(body) });
+  const response = await fetch(apiBase + path, {
+    method, headers, body: body && JSON.stringify(body), cache:'no-store',
+    signal: AbortSignal.timeout(path==='/api/analysis'?70000:15000),
+    keepalive:path==='/api/logout'
+  });
   if (response.status === 401 && privateRoute && revision === sessionRevision) {
     nextAfterLogin = aliases[location.hash] || location.hash;
     endSession('#/login');
@@ -144,7 +150,7 @@ async function submitAuth(event) {
   if (button.disabled) return;
   const email = $(prefix + '-email').value.trim();
   const password = $(prefix + '-pass').value;
-  const inviteCode = $('reg-code').value.trim();
+  const inviteCode = $('reg-code').value.trim().toUpperCase();
   error.textContent = '';
   if (!email || !password || (register && !inviteCode)) {
     error.textContent = authErrors.missing_fields;
@@ -164,7 +170,8 @@ async function submitAuth(event) {
     });
     if (data.ok && data.token) {
       localStorage.setItem(tokenKey, data.token);
-      localStorage.setItem(userKey, JSON.stringify({ id: data.userId, email }));
+      sessionRevision++;
+      identify(data.userId,email);
       event.target.reset();
       location.hash = routes[nextAfterLogin] ? nextAfterLogin : '#/terminal';
       nextAfterLogin = null;
@@ -230,44 +237,10 @@ function emptyText(text, className = 'empty-state') {
 
 function renderMarket() {
   const live = pairs.filter(pair => pair.status === 'live');
-  $('availability').textContent = live.length ? 'Доступно ' + live.length + ' из ' + pairs.length + ' пар' : feed === 'offline' ? 'Котировки недоступны' : 'Нет открытых пар';
-  const state = $('feedState');
-  state.dataset.state = live.length ? 'live' : feed;
-  const message = feed === 'loading' ? 'Проверяем котировки…' : feed === 'offline' ? 'Котировки недоступны' : 'Нет открытых пар';
-  state.lastElementChild.textContent = live.length ? 'Пары доступны' : message;
-  $('openTotal').textContent = feed === 'ready' ? live.length : '—';
-  $('otcTotal').textContent = feed === 'ready' ? live.filter(pair => pair.otc).length : '—';
-  $('pairTotal').textContent = feed === 'ready' ? pairs.length : '—';
-  const saved = favorites();
-  const quickPairs = live.filter(pair => saved.has(pair.id)).slice(0,4);
-  const links = quickPairs.map(pair => {
-    const link = document.createElement('a');
-    link.href = '#/signals';
-    link.textContent = pair.id;
-    link.onclick = () => { showStars(false); selectPair(pair.id, false); };
-    return link;
-  });
-  $('shortcuts').replaceChildren(...links);
-  const rows = pairs.slice(0, 8).map(pair => {
-    const open = pair.status === 'live';
-    const row = document.createElement(open ? 'a' : 'div');
-    row.className = 'market-row';
-    if (open) {
-      row.href = '#/signals';
-      row.addEventListener('click', () => {
-        $('pairSearch').value = '';
-        selectPair(pair.id, false);
-      });
-    }
-    const name = document.createElement('span');
-    name.textContent = pair.id;
-    const payout = document.createElement('span');
-    payout.textContent = open && typeof pair.payout === 'number' && pair.payout > 0 ? pair.payout + '%' : '—';
-    row.append(name, payout, statusText(pair.status));
-    return row;
-  });
-  const container = $('marketRows');
-  container.replaceChildren(...(rows.length ? rows : [emptyText(feed === 'ready' ? 'Список валютных пар пока пуст.' : message, 'empty-row')]));
+  $('availability').textContent = feed === 'offline' ? 'Котировки недоступны' : live.length ? 'Доступно валютных пар' : 'Нет открытых пар';
+  $('feedState').dataset.state = feed;
+  $('feedState').lastElementChild.textContent = feed === 'offline' ? 'Нет связи' : '';
+  document.dispatchEvent(new Event('terminal-market'));
 }
 
 function renderPairLists() {
@@ -346,10 +319,10 @@ for (const [value, label] of expiries) {
 
 async function refreshMarket() {
   if (marketRequest) return marketRequest;
-  $('refreshMarket').disabled = true;
+
   marketRequest = (async () => {
     try {
-      const response = await fetch(apiBase + '/api/signals', { signal: AbortSignal.timeout(10000) });
+      const response = await fetch(apiBase + '/api/signals', { cache:'no-store',signal: AbortSignal.timeout(10000) });
       if (!response.ok) throw new Error('market_unavailable');
       const { signals } = await response.json();
       if (!signals || typeof signals !== 'object' || Array.isArray(signals)) throw new Error('market_unavailable');
@@ -360,19 +333,20 @@ async function refreshMarket() {
       pairs = [];
       feed = 'offline';
     } finally {
-      if (feed === 'ready' && !pairs.some(pair => pair.id === selectedPair && pair.status === 'live')) selectedPair = null;
-      if (feed === 'offline') selectedPair = null;
+      if (selectedPair && !pairs.some(pair => pair.id === selectedPair && pair.status === 'live')) {
+        selectedPair = null;
+        clearSignal();
+      }
       renderMarket();
       renderPairLists();
       renderSignalControls();
-      $('refreshMarket').disabled = false;
+
       marketRequest = null;
     }
   })();
   return marketRequest;
 }
 
-$('refreshMarket').addEventListener('click', refreshMarket);
 setInterval(() => {
   if (!document.hidden && (activeView === 'home' || activeView === 'signals')) refreshMarket();
 }, 15000);
@@ -411,7 +385,7 @@ function renderReading({ direction, pair, confidence, details, note }) {
   head.className = 'reading-title';
   const title = document.createElement('strong');
   title.className = 'reading-direction';
-  title.textContent = { long: '↗ ВВЕРХ', short: '↘ ВНИЗ', neutral: 'Ждите' }[direction];
+  title.textContent = { long: 'ВВЕРХ', short: 'ВНИЗ', neutral: 'Ждите' }[direction];
   const subject = document.createElement('small');
   subject.textContent = pair;
   head.append(title, subject);
@@ -438,7 +412,18 @@ function renderReading({ direction, pair, confidence, details, note }) {
   return reading;
 }
 
+async function requestSignal(pair,expiry) {
+  const started=Date.now();
+  const data=await api('/api/signal?'+new URLSearchParams({pair,expiry}),{privateRoute:true});
+  if(!data.available)return data;
+  if(data.pair!==pair || data.expiry!==expiry || !['short','long'].includes(data.direction)
+      || !Number.isFinite(data.pct) || !Number.isFinite(data.price))return {available:false};
+  // Use browser time at dispatch as a conservative bound, even with device clock skew.
+  return {...data,receivedAt:started};
+}
+
 function renderSignal(signal) {
+  document.dispatchEvent(new CustomEvent('terminal-signal',{detail:signal}));
   const { pair, expiry, pct, ema9, ema21, price, rsi, support, resistance, candleSec } = signal;
   const weak = pct < 65;
   const mascot=$('signalBear');
@@ -459,6 +444,13 @@ function renderSignal(signal) {
     ],
     note: weak ? 'Слабый сигнал. Вход не рекомендуется.' : 'Вход сейчас · экспирация ' + timeLabel(expiry),
   }));
+  {
+    const subject=card.querySelector('.reading-title small');
+    const duration=document.createElement('span');
+    duration.textContent=timeLabel(expiry);
+    duration.setAttribute('aria-label','Время сделки '+timeLabel(expiry));
+    subject.replaceChildren(pair,duration);
+  }
   const time = clock.format(new Date(signal.generatedAt || Date.now()));
   const stamp = emptyText('Получен в ' + time, 'sx-valid');
   const info = document.createElement('details');
@@ -470,7 +462,7 @@ function renderSignal(signal) {
   clearInterval(signalTimer);
   if (weak) return;
 
-  const deadline = Date.now() + Math.min(30, Math.max(5, Math.round(expiry / 3))) * 1000;
+  const deadline = signal.receivedAt + Math.min(30, Math.max(5, Math.round(expiry / 3))) * 1000;
   stamp.setAttribute('aria-live', 'off');
   function updateCountdown() {
     const left = Math.ceil((deadline - Date.now()) / 1000);
@@ -502,7 +494,7 @@ $('sxGo').addEventListener('click', async () => {
   $('sxResult').replaceChildren(emptyText('Анализируем котировки…'));
   renderSignalControls();
   try {
-    const signal = await api('/api/signal?' + new URLSearchParams({ pair, expiry }), { privateRoute: true });
+    const signal = await requestSignal(pair,expiry);
     if (revision !== sessionRevision || pair !== selectedPair || expiry !== selectedExpiry) return;
     if (signal.available) renderSignal(signal);
     else {
@@ -521,8 +513,8 @@ $('sxGo').addEventListener('click', async () => {
 });
 
 const fileTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
-// The JSON endpoint accepts 12 MiB. Keep base64 and JSON within that limit.
-const maxImageBytes = 9 * 1024 * 1024 - 1024;
+// The AI endpoint caps the encoded image at 10 MiB.
+const maxImageBytes = 7.5 * 1024 * 1024;
 let attachment;
 let analyzing = false;
 let fileRevision = 0;
@@ -571,7 +563,7 @@ $('chartFileInput').addEventListener('change', event => {
     return;
   }
   if (file.size > maxImageBytes) {
-    error.textContent = 'Изображение слишком большое. Максимальный размер — 8,9 МБ.';
+    error.textContent = 'Изображение слишком большое. Максимальный размер — 7,5 МБ.';
     return;
   }
   const reader = new FileReader();
@@ -638,12 +630,12 @@ function renderAnalysis(analysis) {
   answer.dataset.tone = tone;
   const header = emptyText('Society AI', 'signature');
   header.append(emptyText([analysis.pair, analysis.timeframe].filter(Boolean).join(' · '), 'instrument'));
-  const signal = tone === 'neutral' ? 'Нет чёткого сигнала' : up ? '↗ ВВЕРХ' : '↘ ВНИЗ';
+  const signal = tone === 'neutral' ? 'Нет чёткого сигнала' : up ? 'ВВЕРХ' : 'ВНИЗ';
   const ind = analysis.indicators || {};
   const prose = [analysis.reasoning].filter(Boolean);
   if (Array.isArray(ind)) prose.push(...ind);
   else {
-    if (ind.rsi != null && !/RSI/i.test(prose.join(' '))) prose.push('RSI — ' + ind.rsi);
+    if (ind.rsi != null && !/RSI/i.test(prose.join(' '))) prose.push(/RSI/i.test(ind.rsi) ? ind.rsi : 'RSI — ' + ind.rsi);
     const labels = {trend:'Тренд', ema:'EMA', patterns:'Паттерны', support:'Поддержка', resistance:'Сопротивление', volume:'Объём', additional:''};
     for (const [key,label] of Object.entries(labels)) {
       const value = Array.isArray(ind[key]) ? ind[key].join(', ') : ind[key];
@@ -682,7 +674,7 @@ $('chatAnalysisSend').addEventListener('click', async () => {
       addAnalysisMessage('ai', renderAnalysis(data.analysis));
     } else {
       const error = { ai_not_configured: 'AI-анализ сейчас недоступен.', image_too_large: 'Сервер отклонил размер изображения.' }[data.error];
-      addAnalysisMessage('ai', emptyText(error || data.message || 'Не удалось проанализировать график.', 'reading-note'));
+      addAnalysisMessage('ai', emptyText(error || 'Не удалось проанализировать график. Попробуйте ещё раз.', 'reading-note'));
     }
   } catch {
     if (revision !== sessionRevision) return;
@@ -771,7 +763,6 @@ $('mgForm').addEventListener('submit', event => {
   if (!reduced) summary.animate([{backgroundColor: '#ffffff12'}, {backgroundColor: 'transparent'}], 550);
 });
 calcMartingale();
-
 
 const colorBear = StudioBear.mount;
 const motionSwitch=document.querySelector('#member .toggle');
@@ -883,9 +874,30 @@ function changeRoute() {
   });
 }
 
-window.addEventListener('hashchange', changeRoute);
+window.addEventListener('storage',e=>{
+  if(e.key===tokenKey || e.key===null)location.reload();
+});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('authView').hidden) location.hash = '#/';
 });
-if ((!location.hash || location.hash === '#') && localStorage.getItem(tokenKey)) location.replace('#/terminal');
-renderRoute();
+async function restoreSession(){
+  const token=localStorage.getItem(tokenKey);
+  if(token){
+    try {
+      const user=await api('/api/me',{privateRoute:true});
+      if(!user.userId||!user.email)throw Error('session_unavailable');
+      if(token!==localStorage.getItem(tokenKey))return;
+      identify(user.userId,user.email);
+      if(!location.hash||['#/login','#/register','#/'].includes(location.hash))location.replace('#/terminal');
+    }catch(error){
+      if(error.message!=='session_expired'){
+        nextAfterLogin=location.hash;
+        location.replace('#/login');
+        $('login-error').textContent='Не удалось проверить сессию. Обновите страницу или войдите снова.';
+      }
+    }
+  }
+  window.addEventListener('hashchange',changeRoute);
+  renderRoute();
+}
+restoreSession();

@@ -11,12 +11,15 @@
   <link rel="stylesheet" href="/terminal.css">
   <link rel="stylesheet" href="/studio.css">
   <script src="/studio.js" defer></script>
+  <link rel="stylesheet" href="/overview.css">
   <script src="/terminal.js" defer></script>
+  <link rel="stylesheet" href="/hybrid.css">
+  <script src="/hybrid.js" defer></script>
 </head>
-<body>
+<body data-design="hybrid">
   <div class="cinema">
     <header class="cinema-nav">
-      <a href="#/" aria-label="Society 044" class="monogram">S</a>
+      <a href="#/" aria-label="Society 044" class="brand"><span>SOCIETY <b>044</b></span></a>
       <a href="#faq">Помощь</a>
     </header>
     <div class="cinema-art"><div data-bear></div></div>
@@ -79,13 +82,13 @@
 
   <div class="terminal" id="terminal" hidden>
     <aside class="sidebar">
-      <a class="brand" href="#/terminal"><span class="monogram" aria-hidden="true">S</span><span>SOCIETY <b>044</b></span></a>
+      <a class="brand" href="#/terminal"><span>SOCIETY <b>044</b></span></a>
       <nav class="workspace-nav" aria-label="Разделы терминала">
         <a class="nav-link" href="#/terminal" data-nav="home"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Обзор</span></a>
         <a class="nav-link" href="#/signals" data-nav="signals"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Сигналы</span></a>
         <a class="nav-link" href="#/chat/analysis" data-nav="analysis"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M7 12h10M12 7v10"/></svg><span>AI-анализ</span></a>
         <a class="nav-link" href="#/martingale" data-nav="martingale"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="1"/><path d="M8 7h8m-8 5h1m6 0h1m-8 5h1m6 0h1"/></svg><span>Расчёт</span></a>
-        <a class="nav-link" href="#/socials" data-nav="socials"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11.5h8"/></svg><span>Клуб</span></a>
+        <a class="nav-link" href="#/socials" data-nav="socials"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11.5h8"/></svg><span>Соцсети</span></a>
       </nav>
       <div class="side-account">
         <a class="account-avatar" href="#/profile" aria-label="Профиль"><span data-bear></span></a>
@@ -95,7 +98,7 @@
     </aside>
     <div class="workspace">
       <header class="workspace-bar">
-        <a class="brand mobile-brand" href="#/terminal" aria-label="Society 044"><span class="monogram" aria-hidden="true">S</span><span>SOCIETY <b>044</b></span></a>
+        <a class="brand mobile-brand" href="#/terminal" aria-label="Society 044"><span>SOCIETY <b>044</b></span></a>
         <div class="breadcrumbs"><span>Терминал</span><span aria-hidden="true">/</span><strong id="topbarPair">Обзор</strong></div>
         <div class="workspace-controls"><a class="user-link" aria-label="Профиль" href="#/profile"><span data-bear></span></a>
           <span class="feed-state" id="feedState" data-state="loading" role="status"><span>Проверяем котировки</span></span>
@@ -103,34 +106,83 @@
         </div>
       </header>
       <main class="workspace-content">
-        <section id="welcomeView" class="view"><div class="hub"><div class="portrait" data-bear></div><section><div class="intro"><div class="status"><span id="availability"></span></div><h1>Терминал</h1></div>
-<a class="row" href="#/signals"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><div>Сигналы<small>Валютная пара и время сделки</small></div></a><a class="row" href="#/chat/analysis"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M7 12h10M12 7v10"/></svg><div>AI-анализ<small>Анализ по скриншоту</small></div></a><a class="row" href="#/martingale"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="1"/><path d="M8 7h8m-8 5h1m6 0h1m-8 5h1m6 0h1"/></svg><div>Калькулятор<small>Расчёт серии ставок</small></div></a>
-<a class="pick favorites-link" href="#/signals">Избранные пары<span id="starCount"></span></a></section></div>
-<div id="shortcuts" aria-label="Быстрый выбор пары"></div>
-<details class="quotes"><summary>Обзор рынка</summary><section class="panel market-panel">
-              <div class="panel-head"><div><h2>Валютные пары</h2><p>Pocket Option</p></div><button id="refreshMarket" type="button" class="button secondary">Обновить</button></div>
-              <div class="market-stats">
-                <div><span>Открыто</span><strong id="openTotal">—</strong></div>
-                <div><span>Открыто OTC</span><strong id="otcTotal">—</strong></div>
-                <div><span>Всего пар</span><strong id="pairTotal">—</strong></div>
-              </div>
-              <div class="market-table">
-                <div class="market-columns"><span>Инструмент</span><span>Выплата</span><span>Статус</span></div>
-                <div id="marketRows"><p class="empty-row">Проверяем доступность пар…</p></div>
-              </div>
-              <a class="panel-link" href="#/signals">Все валютные пары</a>
-            </section>
-            </details></section>
-        <section class="view" id="profileView" hidden><div id="member"><div class="card"><strong>SOCIETY <span>044</span></strong><span data-bear></span><button class="copy" aria-label="Скопировать ID"><span>ID АККАУНТА</span><div><span id="userNumber"></span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v13H8zM15 5V3H4v13h1"/></svg></div></button></div><section><h1>Профиль</h1><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM3 6l9 7 9-7"/></svg><div><small>Электронная почта</small><span id="userMail"></span></div></div><a class="item favorites-link" href="#/signals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.5 1-4.8 4.7L18 21l-6-3-6 3 1.3-6.3L2.5 10 9 9z"/></svg>Избранные пары</a><button role="switch" aria-checked="true" class="item toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l4-9 4 18 4-9h4"/></svg>Анимация медведя<i class="switch"></i></button><a class="item" href="https://t.me/society044"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a9 9 0 1 1 5 4l-6 1zM8 11h8m-8 4h5"/></svg>Связаться с менеджером</a><button class="exit" id="askExit">Выйти из аккаунта</button></section></div>
+        <section class="view" id="welcomeView">
 
-          <dialog id="exitDialog"><form method="dialog"><h2>Выйти из аккаунта?</h2><button class="button secondary">Отмена</button><button type="button" class="button primary logout">Выйти</button></form></dialog>
+<div class="hybrid-layout">
+  <div class="market-column">
+  <section class="pulse">
+    <div class="pulse-copy">
+      <h1>Рынок сейчас</h1>
+      <div class="open-count"><strong id="openCount">—</strong> <span id="ofTotal"></span></div>
+      <p id="availability">Загрузка котировок…</p>
+    </div>
+
+    <div id="activeReading" hidden>
+      <h2 id="activeAsset"></h2>
+      <strong id="activeSide" role="status"></strong>
+      <p id="remaining"></p>
+    </div>
+    <div data-bear id="marketBear" class="watch-bear"></div>
+    <div class="meter" aria-hidden="true" id="marketMeter"></div>
+    <div class="split-count"><span id="regularCount"></span><span id="otcCount"></span></div>
+  </section>
+
+  <section id="deskOrder">
+    <div class="journal-head"><h2>Быстрый сигнал</h2></div>
+    <button id="orderPair" aria-haspopup="dialog"><strong id="orderName"></strong><span id="orderPay"></span></button>
+  </section>
+  </div>
+  <div class="tools">
+    <section class="saved">
+      <div class="journal-head"><h2>Избранное</h2><button id="manage">Все пары</button></div>
+      <div id="favoritesRail"></div>
+    </section>
+    <section class="journal">
+      <div class="journal-head"><h2>История сигналов</h2><button id="allHistory">Все</button></div>
+      <div id="historyRows"></div>
+    </section>
+  </div>
+</div>
+<dialog id="chooser" aria-labelledby="sheetTitle">
+  <header><h2 id="sheetTitle">Валютные пары</h2><input id="marketSearch" aria-label="Поиск валютной пары" placeholder="Поиск валютной пары" type="search"><button id="dismissSheet" aria-label="Закрыть">×</button></header>
+  <div id="sheetMarket">
+    <div class="filters" aria-label="Фильтр рынка" role="group">
+      <button data-filter="all" aria-pressed="true">Все</button>
+      <button data-filter="regular">Рынок</button>
+      <button data-filter="otc">OTC</button>
+      <button data-filter="saved">Избранное</button>
+    </div>
+    <div class="watch-head"><button id="sortName">Пара</button><button id="sortPay">Выплата</button></div>
+    <div id="watchRows"></div>
+  </div>
+  <div id="sheetOrder" hidden>
+    <p id="chosenPay"></p>
+    <div class="expiries" aria-label="Время сделки" role="group"></div>
+    <p id="quickMessage" role="status"></p>
+    <button class="button primary wide" id="requestNow">Получить сигнал</button>
+  </div>
+</dialog>
+ <span hidden id="starCount"></span>
+ </section>
+ <section class="view" id="profileView" hidden><div id="member"><div class="card"><strong>SOCIETY <span>044</span></strong><span data-bear></span><button class="copy" aria-label="Скопировать ID"><span>ID АККАУНТА</span><div><span id="userNumber"></span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v13H8zM15 5V3H4v13h1"/></svg></div></button></div><section><h1>Профиль</h1><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM3 6l9 7 9-7"/></svg><div><small>Электронная почта</small><span id="userMail"></span></div></div><a class="item favorites-link" href="#/signals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.5 1-4.8 4.7L18 21l-6-3-6 3 1.3-6.3L2.5 10 9 9z"/></svg>Избранные пары</a><button role="switch" aria-checked="true" class="item toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l4-9 4 18 4-9h4"/></svg>Анимация медведя<i class="switch"></i></button><a class="item" href="https://t.me/society044"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a9 9 0 1 1 5 4l-6 1zM8 11h8m-8 4h5"/></svg>Связаться с менеджером</a><button class="exit" id="askExit">Выйти из аккаунта</button></section></div>
+
+          <dialog id="exitDialog" aria-labelledby="exitTitle" aria-describedby="exitAccount">
+            <form method="dialog">
+              <h2 id="exitTitle">Выйти из аккаунта?</h2>
+              <p id="exitAccount"></p>
+              <div class="exit-actions">
+                <button type="submit" autofocus>Отмена</button>
+                <button type="button" class="logout">Выйти</button>
+              </div>
+            </form>
+          </dialog>
         </section>
         <section class="view" id="chat-signals" hidden>
           <dialog id="pairSheet" aria-labelledby="pairsTitle"></dialog>
-          <div class="view-heading"><div><h1>Сигналы</h1><p>Анализ котировок Pocket Option под выбранное время сделки.</p></div></div>
+          <h1 class="sr-only">Сигналы</h1>
           <div class="split signal-grid">
             <section class="panel pair-panel" id="pairPanel">
-              <div class="panel-head"><h2 id="pairsTitle">Валютные пары</h2><button class="dismiss" id="closePairs" aria-label="Закрыть">×</button><label class="search"><span class="sr-only">Поиск пары</span><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg><input id="pairSearch" type="search" placeholder="Поиск пары"></label></div>
+              <div class="panel-head"><h2 id="pairsTitle" class="sr-only">Валютные пары</h2><button class="dismiss" id="closePairs" aria-label="Закрыть">×</button><label class="search"><span class="sr-only">Поиск валютной пары</span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg><input id="pairSearch" type="search" placeholder="Поиск валютной пары"></label></div>
               <button class="only-stars button secondary" id="filterStars" type="button" aria-pressed="false">☆ Избранное</button><div class="pair-section"><h3>Рынок</h3><div class="pair-grid" id="sxPairsMarket"></div></div>
               <div class="pair-section"><h3>OTC <span>24/7</span></h3><div class="pair-grid" id="sxPairsOtc"></div></div>
             </section>
@@ -160,7 +212,7 @@
               <div class="panel-head"><h2>Исходный график</h2></div>
               <div class="panel-body">
                 <input type="file" id="chartFileInput" accept="image/png,image/jpeg,image/webp" hidden>
-                <button class="upload-zone" type="button" id="attachChart" aria-label="Выбрать скриншот"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><strong>Добавить скриншот</strong><span>PNG, JPG, WEBP · до 8,9 МБ</span></button>
+                <button class="upload-zone" type="button" id="attachChart" aria-label="Выбрать скриншот"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><strong>Добавить скриншот</strong><span>PNG, JPG, WEBP · до 7,5 МБ</span></button>
                 <div class="preview-bar" id="chartPreviewBar" hidden>
                   <img id="chartPreviewImg" alt="Предпросмотр скриншота">
                   <span id="chartPreviewName"></span>
@@ -180,7 +232,7 @@
         </section>
 
         <section class="view" id="chat-martingale" hidden>
-          <div class="view-heading"><div><h1>Калькулятор ставок</h1></div></div>
+          <div class="view-heading"><div><h1>Калькулятор позиций</h1></div></div>
           <div class="split calculator-grid">
             <form class="panel calculator-form" id="mgForm" novalidate>
 
@@ -212,7 +264,7 @@
         <section class="view" id="chat-socials" hidden>
             <div class="club">
               <div data-bear></div>
-              <h1>Сообщество</h1>
+              <h1>Соцсети</h1>
               <p>Новости и статистика сигналов в Telegram. По вопросам доступа напишите менеджеру.</p>
               <a class="club-link" href="https://t.me/+Zxi1UmeuXek4MDI0" target="_blank" rel="noopener noreferrer" aria-label="Открыть канал Society 044 в Telegram"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 22 3l-4 18-7-5-4 3v-6zM7 13l10-6-6 9"/></svg>Открыть канал</a>
               <a class="club-link" href="https://t.me/society044" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17a9 9 0 1 1 5 4l-6 1zM8 11h8m-8 4h5"/></svg>Написать менеджеру</a>

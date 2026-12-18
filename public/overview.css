@@ -1,0 +1,98 @@
+#welcomeView { --muted:#a3a6ac; --rule:#27282a; font-variant-numeric:tabular-nums; }
+#welcomeView button:not(.primary) { background:none; border:0; padding:0; }
+#welcomeView button { transition:opacity .18s,background .22s,color .22s; }
+#welcomeView button:active { opacity:.62; }
+.focus-layout,.market-layout { display:grid; grid-template-columns:minmax(0, .88fr) minmax(0,1.12fr); align-items:center; gap:clamp(48px,8vw,130px); min-height:calc(100svh - 244px); }
+.focus-hero { display:flex; flex-direction:column; align-items:center; margin:auto; width:min(100%,370px); }
+.orb { width:min(90%,310px,36svh); aspect-ratio:1; position:relative; display:grid; place-items:center; }
+.orb svg { width:100%; height:100%; position:absolute; inset:0; transform:rotate(-90deg); stroke:#505257; stroke-width:1.9; stroke-linecap:butt; }
+#countRing { stroke:#eceef1; transition:stroke-dasharray .22s linear; }
+#orbBear { width:78%; clip-path:circle(59%); }
+.focus-title { font-size:clamp(27px,2.4vw,36px); font-weight:600; line-height:1.13; letter-spacing:-.045em; margin:18px 0 6px; }
+#focusStatus { font-size:15px; color:var(--muted); line-height:1.35; }
+.order { display:flex; width:100%; padding:11px 0; align-items:center; margin:14px 0 6px; }
+.order label { flex:1; position:relative; display:grid; place-items:center; min-height:46px; font-size:17px; font-weight:600; }
+.order label:first-child { flex:1.3; }
+.order label+label:before { content:""; position:absolute; left:0; height:22px; background:#393a3d; width:1px; }
+.order select { position:absolute; inset:0; cursor:pointer; opacity:0; width:100%; font-size:16px; }
+.order label:focus-within { outline:1px solid silver; border-radius:12px; }
+.order label span { border-bottom:1px dashed #55565a; }
+#quickGo { font-size:16px; }
+.journal-head,.journal-row,.split-count,.watch-head,.watch-instrument { display:flex; align-items:center; justify-content:space-between; }
+.journal-head { padding-bottom:14px; }
+.journal-head h2 { font-size:clamp(21px,2vw,29px); font-weight:600; letter-spacing:-.04em; }
+#allHistory { color:var(--muted); font-size:14px; min-height:44px; }
+#welcomeView #historyRows .journal-row { display:grid; grid-template-columns:1.35fr .85fr .72fr .55fr; gap:10px; min-height:72px; border-top:1px solid var(--rule); width:100%; font-size:16px; text-align:left; }
+.journal-row span,.watch-instrument { font-weight:600; }
+.journal-row time,.journal-row small { font-size:14px; color:var(--muted); }
+.journal-row time { text-align:right; }
+.journal-row b { font-size:15px; font-weight:500; }
+#welcomeView .long { color:#6ad2a7; }
+#welcomeView .short { color:#ff828c; }
+.journal-note { color:var(--muted); max-width:42ch; font-size:14px; margin-top:14px; text-wrap:pretty; }
+.market-layout { align-items:start; padding-top:5svh; grid-template-columns:minmax(0, .94fr) minmax(0,1.06fr); }
+.pulse { display:grid; grid-template-columns:1.18fr 1fr; align-items:center; position:sticky; top:130px; }
+.pulse h1 { font-size:clamp(24px,2.3vw,34px); font-weight:600; line-height:1.1; letter-spacing:-.04em; }
+.open-count { display:flex; align-items:baseline; gap:12px; margin:20px 0 6px; line-height:1; }
+.open-count strong { font-size:clamp(72px,7vw,100px); font-weight:550; letter-spacing:-.075em; }
+.open-count span { color:var(--muted); font-size:20px; letter-spacing:-.03em; }
+.pulse-copy p,.split-count { font-size:14px; color:var(--muted); }
+.watch-bear { width:110%; justify-self:end; }
+.meter,.split-count { grid-column:1/-1; }
+.meter { display:flex; gap:5px; margin:26px 0 11px; }
+.meter i { flex:1; height:6px; border-radius:2px; background:#2b2c2e; }
+.meter i.live { background:#e2e4e6; }
+.split-count span { white-space:pre; }
+.filters { display:flex; align-items:center; padding:4px; background:#161719; border-radius:14px; gap:2px; }
+.filters button { flex:1; min-height:39px; color:var(--muted); font-size:14px; font-weight:550; border-radius:10px; }
+.filters button:last-child { flex:1.4; }
+#welcomeView .filters button[aria-pressed=true] { color:#fff; background:#343539; }
+.watch-head { color:var(--muted); font-size:13px; padding-left:45px; margin:8px 0 0; }
+.watch-head button { min-height:42px; }
+.watch-head .sorted { color:var(--ink); }
+.watch-row { display:flex; align-items:center; border-top:1px solid var(--rule); }
+.watch-star { width:45px; align-self:stretch; display:grid; align-items:center; justify-items:start; }
+.watch-star svg { width:20px; height:20px; stroke:#77797f; stroke-width:1.5; }
+.watch-star[aria-pressed=true] svg { fill:#e6e7ea; stroke:#e6e7ea; }
+.watch-instrument { flex:1; min-height:57px; font-size:17px; }
+.watch-instrument span:last-child { font-weight:500; }
+.watch-instrument small { margin-left:6px; font-size:12px; color:var(--muted); font-weight:500; }
+.watch-instrument:disabled { color:#919398; }
+.watch-instrument:disabled span:last-child { font-size:14px; }
+.other-view { display:block; width:fit-content; line-height:44px; margin:22px auto 0; color:#aaadb2; font-size:14px; }
+@media(hover:hover) {
+  #welcomeView .watch-row:hover,#welcomeView .journal-row:hover { background:#ffffff08; }
+  .other-view:hover,#allHistory:hover { color:white; }
+}
+@media(max-width:860px) {
+  .focus-layout,.market-layout { display:block; max-width:510px; margin:auto; padding:0; min-height:0; }
+  .focus-hero { width:100%; }
+  .orb { width:min(53vw,26svh,236px); }
+  .focus-title { margin:12px 0 4px; font-size:26px; }
+  .order { margin:6px 0; padding:4px 0; }
+  .order label { font-size:16px; }
+  .journal { margin-top:23px; }
+  .journal-head { padding-bottom:3px; }
+  .journal-head h2 { font-size:20px; }
+  #welcomeView #historyRows .journal-row { min-height:51px; gap:5px; font-size:15px; }
+  .journal-row b,.journal-row time,.journal-row small,.journal-note { font-size:13px; }
+  .journal-note { margin-top:10px; }
+  .pulse { position:static; grid-template-columns:1.3fr 1fr; }
+  .pulse h1 { font-size:25px; }
+  .open-count { margin:12px 0 5px; }
+  .open-count strong { font-size:64px; }
+  .open-count span { font-size:17px; }
+  .watch-bear { width:min(100%,190px); }
+  .meter { margin:17px 0 9px; gap:4px; }
+  .filters { margin-top:24px; }
+  .filters button { font-size:13px; }
+  .watch-instrument { min-height:55px; font-size:16px; }
+  .watch-head { margin:3px 0 0; }
+  .other-view { margin-top:10px; }
+}
+@media(max-width:360px) {
+  .journal-row span { font-size:13px; }
+  .journal-row small,.journal-row b,.journal-row time { font-size:12px; }
+  .filters button { font-size:12px; }
+  .pulse-copy p { font-size:12px; }
+}
