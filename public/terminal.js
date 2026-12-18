@@ -8,6 +8,7 @@ const apiBase = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) 
   : 'https://society044-bot-production.up.railway.app';
 
 const routes = {
+  '#/profile': ['profile', 'profileView', 'Профиль'],
   '#/terminal': ['home', 'welcomeView', 'Обзор'],
   '#/signals': ['signals', 'chat-signals', 'Сигналы'],
   '#/chat/analysis': ['analysis', 'chat-analysis', 'AI-анализ'],
@@ -54,6 +55,17 @@ function renderRoute() {
     const account = document.querySelector('.account-email');
     account.textContent = email || 'Society 044';
     account.title = account.textContent;
+    let id;
+    try {id=JSON.parse(localStorage.getItem(userKey))?.id} catch {}
+    $('userNumber').textContent=id??'—';
+    copyId.disabled=id==null;
+    $('userMail').textContent=account.textContent;
+    $('starCount').textContent=favorites().size;
+    if(activeView==='profile') playCard();
+    if(lastRoute==='#/login'||lastRoute==='#/register'){
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        [document.querySelector('.sidebar'),document.querySelector('.workspace-bar'),visible,...visible.querySelectorAll('.hub .row')].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:520,delay:i*92,easing:'ease-out',fill:'backwards'}));
+    }
     refreshMarket();
   }
 
@@ -65,12 +77,14 @@ function renderRoute() {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   }
-  if (!page && !authPage) drawDemoChart();
+
   lastRoute = route;
 }
 
 function endSession(route) {
   sessionRevision++;
+  showStars(false);
+  $('userMail').textContent=$('userNumber').textContent='';
   localStorage.removeItem(tokenKey);
   localStorage.removeItem(userKey);
   $('form-login').reset();
@@ -209,6 +223,7 @@ function emptyText(text, className = 'empty-state') {
 
 function renderMarket() {
   const live = pairs.filter(pair => pair.status === 'live');
+  $('availability').textContent=live.length?'Доступно '+live.length+' из '+pairs.length+' пар':'Нет доступных пар';
   const state = $('feedState');
   state.dataset.state = live.length ? 'live' : feed;
   const message = feed === 'loading' ? 'Проверяем котировки…' : feed === 'offline' ? 'Котировки недоступны' : 'Нет открытых пар';
@@ -240,9 +255,10 @@ function renderMarket() {
 
 function renderPairLists() {
   const search = $('pairSearch').value.trim().toUpperCase();
+  const saved=favorites();
   const focusedPair = document.activeElement?.dataset.pair;
   for (const [id, otc] of [['sxPairsMarket', false], ['sxPairsOtc', true]]) {
-    const matches = pairs.filter(pair => pair.otc === otc && pair.id.toUpperCase().includes(search));
+    const matches = pairs.filter(pair => pair.otc === otc && (!starredOnly || saved.has(pair.id)) && pair.id.toUpperCase().includes(search));
     const list = $(id);
     const buttons = matches.map(pair => {
       const button = document.createElement('button');
@@ -255,11 +271,25 @@ function renderPairLists() {
       name.textContent = pair.id;
       button.append(name, statusText(pair.status));
       button.addEventListener('click', () => selectPair(pair.id));
-      return button;
+      const star=document.createElement('button');
+      star.className='star-pair';
+      star.textContent=saved.has(pair.id)?'★':'☆';
+      star.setAttribute('aria-label','Избранное · '+pair.id);
+      star.setAttribute('aria-pressed',String(saved.has(pair.id)));
+      star.onclick=()=>{
+        if(saved.has(pair.id))saved.delete(pair.id);else saved.add(pair.id);
+        localStorage.setItem(starKey(),JSON.stringify([...saved]));
+        $('starCount').textContent=saved.size;
+        renderPairLists();
+      };
+      const entry=document.createElement('div');
+      entry.className='pair-entry';
+      entry.append(button,star);
+      return entry;
     });
-    const message = feed === 'loading' ? 'Загрузка пар…' : feed === 'offline' ? 'Нет связи с сервером.' : search ? 'Совпадений нет.' : 'Нет доступных инструментов.';
+    const message = feed === 'loading' ? 'Загрузка пар…' : feed === 'offline' ? 'Нет связи с сервером.' : starredOnly ? 'Нет избранных пар в этом разделе.' : search ? 'Совпадений нет.' : 'Нет доступных инструментов.';
     list.replaceChildren(...(buttons.length ? buttons : [emptyText(message, 'pair-empty')]));
-    buttons.find(button => button.dataset.pair === focusedPair && !button.disabled)?.focus({ preventScroll: true });
+    Array.from(list.querySelectorAll('.sx-pair')).find(button => button.dataset.pair === focusedPair && !button.disabled)?.focus({ preventScroll: true });
   }
 }
 
@@ -331,6 +361,7 @@ setInterval(() => {
 }, 15000);
 
 function clearSignal() {
+  colorBear($('signalBear'),0);
   clearInterval(signalTimer);
   $('sxResult').replaceChildren(emptyText('Выберите открытую пару и время сделки, чтобы запросить сигнал.'));
 }
@@ -362,9 +393,9 @@ function renderReading({ direction, pair, confidence, details, note }) {
   head.className = 'reading-title';
   const title = document.createElement('strong');
   title.className = 'reading-direction';
-  title.textContent = { long: 'CALL ↑', short: 'PUT ↓', neutral: 'Ждите' }[direction];
+  title.textContent = { long: '↗ ВВЕРХ', short: '↘ ВНИЗ', neutral: 'Ждите' }[direction];
   const subject = document.createElement('small');
-  subject.textContent = pair + (Number.isFinite(confidence) ? ' · Уверенность ' + confidence + '%' : '');
+  subject.textContent = pair;
   head.append(title, subject);
   reading.append(head);
 
@@ -392,6 +423,8 @@ function renderReading({ direction, pair, confidence, details, note }) {
 function renderSignal(signal) {
   const { pair, expiry, pct, ema9, ema21, price, rsi, support, resistance, candleSec } = signal;
   const weak = pct < 65;
+  const mascot=$('signalBear');
+  colorBear(mascot,weak?0:signal.direction==='long'?1:2);
   const emaUp = ema9 > ema21;
   const card = document.createElement('div');
   card.className = 'sx-card';
@@ -457,7 +490,8 @@ $('sxGo').addEventListener('click', async () => {
     signalBusy = false;
     renderSignalControls();
     if (activeView === 'signals' && revision === sessionRevision && pair === selectedPair && expiry === selectedExpiry) {
-      $('sxResult').parentElement.scrollIntoView({ block: 'nearest' });
+      const target = $('signalBear').querySelector('canvas') || $('sxResult').querySelector('.sx-card') ? $('signalBear') : $('sxResult').parentElement;
+      target.scrollIntoView({ block: 'start' });
     }
   }
 });
@@ -549,8 +583,8 @@ function addAnalysisMessage(type, contents) {
   chat.scrollTop = chat.scrollHeight;
   if (contents.classList.contains('analysis-answer')) {
     const first = chat.querySelectorAll('.analysis-answer').length === 1;
-    avatar.classList.add(contents.dataset.tone);
-    if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    colorBear(avatar,contents.dataset.tone==='long'?1:contents.dataset.tone==='short'?2:0,first?840:0);
+    if (first && !document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const area = chat.getBoundingClientRect();
       const box = avatar.getBoundingClientRect();
       const x = area.left + (area.width - box.width) / 2 - box.left;
@@ -712,73 +746,145 @@ $('mgForm').addEventListener('submit', event => {
 });
 calcMartingale();
 
-function drawDemoChart() {
-  const canvas = $('chartBg');
-  const { width, height } = canvas.getBoundingClientRect();
-  if (!width || !height) return;
-  const scale = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = width * scale;
-  canvas.height = height * scale;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.scale(scale, scale);
 
-  const left = 14;
-  const right = width - 63;
-  const top = 14;
-  const bottom = height - 31;
-  const plotWidth = right - left;
-  const plotHeight = bottom - top;
-  const min = 1.074;
-  const max = 1.094;
-  const toY = value => top + (max - value) / (max - min) * plotHeight;
-  const closes = [76, 80, 78, 82, 81, 85, 84, 87, 88, 85, 81, 83, 87, 89, 87, 91, 90, 92, 88, 87, 89, 85, 86, 88, 91, 89, 93, 92, 95, 92, 97, 96, 101, 98, 102, 105, 103, 106, 110, 108, 107, 111, 109, 113, 111, 114, 110, 112];
-  const price = n => 1.079 + (n - 76) * .00029;
-  const step = plotWidth / (closes.length + 2);
-  const last = price(closes.at(-1));
-  const endY = toY(last);
-
-  ctx.font = '10px Consolas, monospace';
-  ctx.textBaseline = 'middle';
-  ctx.lineWidth = 1;
-  function line(x1, y1, x2, y2, color) {
-    ctx.strokeStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-  }
-  for (let row = 0; row <= 5; row++) {
-    const y = top + row * plotHeight / 5;
-    line(left, y, right, y, '#242429');
-    ctx.fillStyle = '#9c9ca8';
-    if (Math.abs(y - endY) > 14) ctx.fillText((max - row * (max - min) / 5).toFixed(4), right + 8, y);
-  }
-  for (let column = 0; column <= 4; column++) {
-    const x = left + column * plotWidth / 4;
-    line(x, top, x, bottom, '#242429');
-    ctx.fillStyle = '#9c9ca8';
-    ctx.fillText(['09:30', '09:42', '09:54', '10:06', '10:18'][column], x - (column ? 13 : 0), bottom + 16);
-  }
-  for (const [index, close] of closes.entries()) {
-    const open = index ? closes[index - 1] + (index % 3 - 1) * .75 : 73;
-    const x = left + (index + 1) * step;
-    const color = close >= open ? '#a6a6b0' : '#595963';
-    const wick = (2 + index % 4) * .55;
-    line(x, toY(price(Math.max(open, close) + wick)), x, toY(price(Math.min(open, close) - wick)), color);
-    ctx.fillStyle = color;
-    ctx.fillRect(x - step * .29, Math.min(toY(price(open)), toY(price(close))), step * .58, Math.max(1, Math.abs(toY(price(open)) - toY(price(close)))));
-  }
-  ctx.setLineDash([3, 4]);
-  line(left, endY, right, endY, '#6d6d79');
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#bdbdc7';
-  ctx.fillRect(right + 3, endY - 8, 52, 16);
-  ctx.fillStyle = '#151518';
-  ctx.fillText(last.toFixed(4), right + 9, endY);
+const colorBear=(()=>{
+  const size=300,duration=15;
+  let base;
+  const radius=new Uint8Array(size*size);
+const silk=new Uint8Array(size*size);
+function prepare(){
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const u=x/size-.5,v=y/size-.43;
+   radius[y*size+x]=Math.min(255,Math.round(355*Math.hypot(u,v)));
+   silk[y*size+x]=Math.round(127+95*v+39*Math.sin(6*u+3*v)+18*Math.cos(8*v-5*u));
+ }
+}
+function smooth(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
+const fronts=new Float32Array(256),waves=new Float32Array(256);
+function paint(data,t,n){
+ const fade=n?1-smooth((t-duration)/.83):0;
+ const time=(t-1)*2.65*(n===1?1:-1);
+ for(let i=0;i<256;i++){
+   const d=t*.96-i/255;
+   fronts[i]=fade*smooth(d*4.5)*(.68+.69*Math.exp(-86*(d-.18)**2));
+   const phase=i/255*14+time;
+   waves[i]=1+smooth((t-.72)/.8)*(.36*Math.sin(phase)+.12*Math.cos(phase*1.7-time*.46));
+ }
+ for(let j=0;j<data.length;j+=4){
+   const v=base[j];
+   if(v<4||v>157)continue;
+   const k=fronts[radius[j/4]]*waves[silk[j/4]]*Math.min(1,(157-v)/64);
+   data[j]=v*(1.34+(n===1?-.96:2.55)*k);
+   data[j+1]=v*(1.34+(n===1?2.45:-.88)*k);
+   data[j+2]=v*(1.34+(n===1?1.12:-.62)*k);
+ }
 }
 
-new ResizeObserver(drawDemoChart).observe($('chartBg'));
+
+  const cache=document.createElement('canvas');
+  cache.width=cache.height=size;
+  const ctx=cache.getContext('2d');
+  const source=new Image();
+  source.src='/avatar.png';
+  prepare();
+  return async (element,tone,delay=0)=>{
+    const stamp=Symbol();
+    element.frameKey=stamp;
+    element.replaceChildren();
+    if(!tone)return;
+    try{await source.decode()}catch{return}
+    if(element.frameKey!==stamp)return;
+    if(!base){
+      ctx.drawImage(source,0,0,size,size);
+      base=ctx.getImageData(0,0,size,size).data;
+    }
+    const canvas=cache.cloneNode();
+    const out=canvas.getContext('2d'),frame=out.createImageData(size,size);
+    frame.data.set(base);
+    element.append(canvas);
+    const start=performance.now()+delay;
+    function tick(now){
+      if(element.frameKey!==stamp||!element.isConnected)return;
+      const t=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('still')?4:Math.max(0,(now-start)/1000);
+      paint(frame.data,t,tone);
+      out.putImageData(frame,0,0);
+      if(t<4)requestAnimationFrame(tick);
+    }
+    tick(start);
+  };
+})();
+const motionSwitch=document.querySelector('#member .toggle');
+function setMotion(on){
+  document.body.classList.toggle('still',!on);
+  motionSwitch.setAttribute('aria-checked',String(on));
+}
+setMotion(localStorage.getItem('044_animation')!=='off');
+motionSwitch.onclick=()=>{
+  setMotion(document.body.classList.contains('still'));
+  localStorage.setItem('044_animation',document.body.classList.contains('still')?'off':'on');
+};
+const playCard=(()=>{
+const card=document.querySelector('.card'),grain=document.createElement('canvas');
+grain.width=1500;grain.height=850;card.prepend(grain);
+const ctx=grain.getContext('2d'),img=ctx.createImageData(1500,850);let seed=173;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647-.5}
+for(let y=0;y<850;y++){
+let line=rand()*50,t=0;
+for(let x=0;x<1500;x++){
+t=.94*t+rand()*39;
+let v=127+line+t+rand()*55,i=(y*1500+x)*4;
+img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;
+}}
+ctx.putImageData(img,0,0);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+let px=0,py=0,drag=false,prev=0;
+function draw(x,y,p){
+card.style.setProperty('--x',x+'deg');card.style.setProperty('--y',y+'deg');
+card.style.setProperty('--p',p+'%');
+card.style.setProperty('--light',document.body.classList.contains('still')?1.55:1.48+.65*Math.exp(-Math.pow((p-69)/18,2)));
+}
+const seek=t=>{let s=t*Math.PI*2;draw(-4.3*Math.sin(s),2.1*Math.sin(s*2),50-87*Math.cos(s))};
+function move(e){
+if(reduce.matches)return;
+const r=card.getBoundingClientRect();drag=true;
+px=Math.max(-1,Math.min(1,2*(e.clientX-r.left)/r.width-1));py=2*(e.clientY-r.top)/r.height-1;
+draw(px*8,-py*5,50+px*62);
+}
+card.onpointermove=card.onpointerdown=move;
+card.onpointercancel=card.onpointerleave=()=>{drag=false;prev=performance.now()};
+card.onpointerup=e=>{if(e.pointerType!=='mouse')card.onpointerleave()};
+function loop(now){if ($('profileView').hidden || document.hidden) { active=false; return; }if(!drag){if(reduce.matches || document.body.classList.contains("still"))draw(0,0,24);else if(prev&&now-prev<650){
+let a=(1-Math.cos(Math.PI*(now-prev)/650))/2;draw(px*8*(1-a),-py*5*(1-a),(50+px*62)*(1-a)-37*a);
+}else seek(((now-prev-(prev?650:0))%7400)/7400)}
+requestAnimationFrame(loop)}
+
+let active=false;
+return ()=>{ if(!active){ active=true;requestAnimationFrame(loop); } };
+})();
+document.addEventListener('visibilitychange',()=>{if(activeView==='profile') playCard()});
+$('askExit').onclick=()=>$('exitDialog').showModal();
+$('exitDialog').querySelector('.logout').addEventListener('click',()=>$('exitDialog').close());
+const copyId=document.querySelector('#member .copy');
+copyId.onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($('userNumber').textContent);
+    copyId.firstElementChild.textContent='СКОПИРОВАНО';
+    setTimeout(()=>copyId.firstElementChild.textContent='ID АККАУНТА',1500);
+  }catch{window.prompt('ID аккаунта',$('userNumber').textContent)}
+};
+let starredOnly=false;
+function starKey(){return '044_favorites_'+localStorage.getItem(userKey)}
+function favorites(){try{return new Set(JSON.parse(localStorage.getItem(starKey())||'[]'))}catch{return new Set()}}
+function showStars(value){
+  starredOnly=value;
+  $('filterStars').setAttribute('aria-pressed',String(value));
+  $('filterStars').textContent=value?'★ Избранное · Показать все':'☆ Избранное';
+  $('pairSearch').value='';
+  renderPairLists();
+}
+$('filterStars').onclick=()=>showStars(!starredOnly);
+document.querySelectorAll('.favorites-link').forEach(el=>el.onclick=()=>showStars(true));
+document.querySelectorAll('a[href="#/signals"]:not(.favorites-link)').forEach(el=>el.addEventListener('click',()=>showStars(false)));
 renderPairLists();
 renderSignalControls();
 window.addEventListener('hashchange', renderRoute);
