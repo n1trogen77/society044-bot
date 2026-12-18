@@ -56,7 +56,7 @@ const server = http.createServer((req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_KEY = process.env.ADMIN_KEY || 'change-me';
+const ADMIN_KEY = process.env.ADMIN_KEY;
 const SESSION_COOKIE = 's044_token';
 
 // ── Middleware ────────────────────────────────────────────
@@ -110,8 +110,12 @@ async function withAuth(req, res, next) {
   const authHeader = req.headers['authorization'];
   const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   const token = bearerToken || req.cookies[SESSION_COOKIE] || req.headers['x-token'];
-  req.user = await auth.validateSession(token);
-  next();
+  try {
+    req.user = await auth.validateSession(token);
+    next();
+  } catch {
+    res.status(503).json({error: 'session_unavailable'});
+  }
 }
 
 // Require auth
@@ -125,7 +129,7 @@ function requireAuth(req, res, next) {
 // Require admin key (for code generation)
 function requireAdmin(req, res, next) {
   const key = req.headers['x-admin-key'] || req.query.admin_key;
-  if (key !== ADMIN_KEY) return res.status(403).json({ error: 'forbidden' });
+  if (!ADMIN_KEY || key !== ADMIN_KEY) return res.status(403).json({ error: 'forbidden' });
   next();
 }
 
@@ -134,7 +138,7 @@ function requireAdmin(req, res, next) {
 app.post('/api/register', async (req, res) => {
   const { email, password, inviteCode } = req.body;
 
-  if (!email || !password || !inviteCode) {
+  if (![email, password, inviteCode].every(value => typeof value === 'string' && value.trim())) {
     return res.status(400).json({ error: 'missing_fields' });
   }
 
@@ -143,7 +147,7 @@ app.post('/api/register', async (req, res) => {
   }
 
   try {
-    const result = await auth.register(email, password, inviteCode);
+    const result = await auth.register(email.trim(), password, inviteCode);
 
     if (!result.ok) {
       const statusMap = { invalid_code: 400, email_taken: 409 };
@@ -160,12 +164,12 @@ app.post('/api/register', async (req, res) => {
 app.post('/api/login', async (req, res) => {
   const { email, password } = req.body;
 
-  if (!email || !password) {
+  if (![email, password].every(value => typeof value === 'string' && value.trim())) {
     return res.status(400).json({ error: 'missing_fields' });
   }
 
   try {
-    const result = await auth.login(email, password);
+    const result = await auth.login(email.trim(), password);
 
     if (!result.ok) {
       return res.status(401).json({ error: result.error });
@@ -182,7 +186,8 @@ app.post('/api/logout', requireAuth, async (req, res) => {
   const authHeader = req.headers['authorization'];
   const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   const token = bearerToken || req.cookies[SESSION_COOKIE] || req.headers['x-token'];
-  await auth.logout(token);
+  try { await auth.logout(token); }
+  catch { return res.status(503).json({error: 'session_unavailable'}); }
   res.clearCookie(SESSION_COOKIE);
   res.json({ ok: true });
 });
@@ -272,7 +277,7 @@ app.post('/api/po/manual-ssid', requireAuth, async (req, res) => {
 // Diagnostic: direct HTTP login (bypasses Puppeteer)
 app.post('/api/po/direct-login', (req, res, next) => {
   // Allow admin key OR normal auth
-  if (req.headers['x-admin-key'] === process.env.ADMIN_KEY) return next();
+  if (ADMIN_KEY && req.headers['x-admin-key'] === ADMIN_KEY) return next();
   requireAuth(req, res, next);
 }, async (req, res) => {
   const { email, password } = req.body;
@@ -451,8 +456,10 @@ app.get('/api/signals', async (req, res) => {
 // On-demand signal for a pair and trade duration: /api/signal?pair=EUR/USD%20OTC&expiry=60
 app.get('/api/signal', requireAuth, async (req, res) => {
   const pair = String(req.query.pair || '');
-  const expiry = parseInt(req.query.expiry);
-  const status = signals.getState()[pair];
+  const expiry = Number(req.query.expiry);
+  const state = signals.getState();
+  const status = Object.hasOwn(state, pair) ? state[pair] : undefined;
+  res.set('Cache-Control', 'no-store');
   res.json(analyzer.analyze(pair, expiry, status));
 });
 
@@ -523,7 +530,7 @@ app.post('/api/analysis', requireAuth, async (req, res) => {
     }
   }
 
-  if (!image) {
+  if (typeof image !== 'string' || !image) {
     return res.status(400).json({ error: 'missing_image', message: 'Send base64-encoded chart image in "image" field' });
   }
 
@@ -780,6 +787,8 @@ poProxy.on('connection', async (ws, req) => {
 });
 
 // ── Startup ──────────────────────────────────────────────
+module.exports = { app, server };
+if (require.main === module) {
 (async () => {
   await initDb();
 
@@ -796,7 +805,7 @@ poProxy.on('connection', async (ws, req) => {
   }
 
   // Start partner verification Telegram bot
-  tgBot.start();
+  if (process.env.TELEGRAM_POLLING !== 'false') tgBot.start();
 
   server.listen(PORT, () => {
     console.log(`Society 044 Bot running on http://localhost:${PORT}`);
@@ -822,3 +831,4 @@ process.on('SIGTERM', async () => {
   await trading.closeAll();
   process.exit(0);
 });
+}

@@ -15,7 +15,6 @@ CREATE TABLE IF NOT EXISTS users (
   is_admin BOOLEAN DEFAULT FALSE
 );
 
-ALTER TABLE invite_codes DROP CONSTRAINT IF EXISTS invite_codes_used_by_fkey;
 DO $$ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conname = 'invite_codes_used_by_fkey'
@@ -60,9 +59,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at TIMESTAMPTZ NOT NULL
 );
 
--- Drop old partner_requests (schema changed from earlier reverted deploy)
-DROP TABLE IF EXISTS partner_requests CASCADE;
-
+-- Telegram approvals and attempts must survive every restart.
 CREATE TABLE IF NOT EXISTS partner_requests (
   id SERIAL PRIMARY KEY,
   tg_user_id TEXT UNIQUE NOT NULL,

@@ -1,0 +1,154 @@
+.hybrid-layout {display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:start;gap:clamp(36px,6.6vw,112px);padding-top:clamp(0px,3svh,48px)}
+.tools {min-width:0}
+#quickMessage:not(:empty) {margin:14px 0;color:#e3c2b9;line-height:1.55}
+#marketMeter {gap:clamp(1px,.38vw,4px)}
+#marketMeter i {min-width:0}
+#orderName {text-align:left}
+#orderPay {white-space:nowrap}
+#historyRows .journal-note {line-height:1.6;margin-block:14px 24px}
+#welcomeView #favoritesRail .start-saving {font-size:16px;min-height:64px}
+#favoritesRail .start-saving:hover {color:white}
+#watchRows .watch-instrument span:first-child {text-align:left;overflow-wrap:anywhere}
+#watchRows .watch-instrument {gap:8px;min-width:0}
+#watchRows .watch-instrument span:last-child {white-space:nowrap}
+.journal {margin-top:42px}
+#manage {min-height:44px;font-size:14px;color:var(--muted)}
+#favoritesRail {display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:8px 0}
+#favoritesRail::-webkit-scrollbar {display:none}
+#welcomeView #favoritesRail button {flex:0 0 33.333%;min-height:58px;display:grid;align-content:center;justify-items:center;gap:6px;scroll-snap-align:start}
+#welcomeView #favoritesRail button+button {border-left:1px solid var(--rule)}
+#welcomeView #favoritesRail button.start-saving {flex-basis:100%;background:#151517;border-radius:12px}
+#favoritesRail span:first-child {font-size:clamp(14px,1.32vw,18px);font-weight:600;letter-spacing:-.03em}
+#favoritesRail span:last-child {font-size:15px;color:#b9bbc1}
+#favoritesRail small {color:var(--muted);font-size:10px;font-weight:500;letter-spacing:0}
+#activeReading h2 {font-size:clamp(16px,1.45vw,22px);font-weight:550;letter-spacing:-.04em}
+#activeReading strong {display:block;font-weight:600;letter-spacing:-.05em;font-size:clamp(32px,4vw,60px);margin:14px 0 5px}
+#remaining,#chosenPay {color:var(--muted);font-size:15px}
+#chooser {margin:auto;background:#141416;color:#f5f5f7;border-radius:22px;border:1px solid #2e2e31;width:min(460px,100%);max-width:100%;max-height:80dvh;padding:18px 22px 24px;overscroll-behavior:contain}
+#chooser::backdrop {background:#0009;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body:has(#chooser[open]) {overflow:hidden}
+#chooser header {display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#chooser h2 {font-size:23px;font-weight:600;letter-spacing:-.04em}
+#welcomeView #dismissSheet {width:44px;height:44px;font-size:26px;font-weight:300;color:#c5c5c9;margin-right:-10px}
+#chooser .filters,#chooser .expiries {background:#222225;border-radius:13px;margin:12px 0;display:flex;padding:4px}
+#chooser .expiries {margin:16px 0 22px}
+#welcomeView .expiries button {flex:1;min-height:44px;font-size:14px;color:#c6c7cb;border-radius:10px}
+#welcomeView .expiries button[aria-pressed=true] {background:#444448;color:#fff}
+#requestNow {font-size:16px;min-height:52px}
+@media(hover:hover) {
+  #welcomeView #favoritesRail button:hover {background:#ffffff08}
+  #manage:hover {color:white}
+}
+@media(max-width:860px) {
+  .hybrid-layout {display:block;max-width:510px;margin:auto;padding-top:0}
+  .pulse {grid-template-columns:1.13fr 1fr}
+  .pulse h1 {font-size:clamp(21px,6vw,26px)}
+  #activeReading strong {font-size:clamp(34px,10.5vw,47px)}
+  .tools,.journal {margin-top:clamp(16px,calc(10svh - 48px),42px)}
+  #favoritesRail span:first-child {font-size:clamp(13px,3.8vw,16px)}
+  #favoritesRail span:last-child {font-size:14px}
+  #chooser {margin:auto auto 0;border-radius:24px 24px 0 0;padding:14px 20px max(24px,env(safe-area-inset-bottom));border-width:1px 0 0}
+}
+@media(max-width:365px) {
+  #favoritesRail small {font-size:8px}
+  #remaining,.expiries button {font-size:12px!important}
+  #chooser {padding-inline:13px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #chooser[open],#activeReading:not([hidden]),.pulse-copy:not([hidden]) {animation:lift-in .32s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes lift-in {from {transform:translateY(16px);opacity:0}}
+}
+
+.workspace-bar .mobile-brand,.cinema-nav .brand {font-size:clamp(16px,1.3vw,20px);letter-spacing:-.03em;word-spacing:.04em}
+.brand b {font-weight:550;color:#a6a7af}
+.market-column,.pulse {min-width:0;position:static}
+#marketSearch,.pair-panel .search {min-height:46px;max-width:none;flex:1;min-width:0;padding:0 15px;border:1px solid #34363a;background:#111214;border-radius:13px;font:400 16px var(--font);color:var(--ink)}
+.pair-panel .search svg {flex:none;width:19px;height:19px}
+.pair-panel .search:focus-within,#marketSearch:focus {border-color:#b7bac2;outline:0;box-shadow:inset 0 0 0 .5px #b7bac2}
+.pair-panel .search input::placeholder,#marketSearch::placeholder {color:#a6a7af}
+.pair-panel #filterStars {border-radius:20px;min-height:40px;font-size:14px;font-weight:500;margin:8px 0 14px}
+.signal-stage .reading-title small {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.signal-stage .reading-title small span {border-left:1px solid #494a4d;padding-left:12px;line-height:1.05;white-space:nowrap}
+#activeAsset {word-spacing:.1em;line-height:1.45}
+#welcomeView #favoritesRail button {scroll-margin-inline:2px}
+.pair-panel .panel-head {border:0;padding-block:0 10px}
+#pairSheet .panel-head {flex-wrap:nowrap;padding-block:14px}
+#pairSheet .search {order:1;background:#191a1d}
+#closePairs {flex:none}
+#marketSearch {background:#1c1d20;margin-right:12px}
+#chooser:has(#sheetMarket:not([hidden])) header {position:sticky;top:-18px;z-index:2;background:#141416;padding-block:12px;margin-block:-8px 0}
+#sheetMarket .filters {margin-top:0}
+#member #askExit {display:block;width:fit-content;margin:22px 0 0;padding:0 18px;min-height:42px;border-radius:24px;color:#ff8381;background:#251516;font-size:15px;font-weight:550}
+#member #askExit:hover {background:#351b1c}
+#exitDialog {width:min(calc(100% - 32px),394px);max-width:100%;padding:26px;background:#1a1b1e;border:1px solid #323337;border-radius:22px;color:var(--ink);box-shadow:0 20px 65px #0006}
+#exitDialog::backdrop {background:#0009;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#exitDialog h2 {margin:0;font:600 22px/1.26 var(--font);letter-spacing:-.035em}
+#exitAccount {margin:8px 0 28px;color:#b5b6be;overflow-wrap:anywhere;font-size:15px}
+.exit-actions {display:flex;justify-content:flex-end;align-items:center;gap:12px}
+.exit-actions button {color:var(--ink);background:transparent;border:1px solid #494a50;border-radius:24px;font-weight:550;min-height:44px;min-width:90px;padding:0 18px;transition:background .16s,transform .16s}
+.exit-actions button:hover {background:#313237}
+.exit-actions .logout {background:#cc3938;color:white;border-color:transparent}
+.exit-actions .logout:hover {background:#dc4542}
+.exit-actions button:active {transform:scale(.97)}
+body:has(#exitDialog[open]) {overflow:hidden}
+@media(prefers-reduced-motion:no-preference){#exitDialog[open]{animation:lift-in .24s ease-out}}
+
+#deskOrder {display:none}
+.signal-stage:has([data-empty=false]) {gap:clamp(18px,2vw,34px);padding:10px 0 28px;min-height:252px}
+.signal-stage:has([data-empty=false]) .signal-bear {width:39%}
+.signal-stage .reading-title {gap:12px}
+.signal-stage .reading-direction {font-size:clamp(28px,2.4vw,36px);line-height:1.16;letter-spacing:-.04em}
+.signal-stage .reading-title small {font-size:16px;line-height:1.5;color:#c3c4ca}
+.signal-stage .sx-valid {margin:10px 0 18px;font:500 15px/1.5 var(--font)}
+.signal-stage details {border-top:1px solid var(--line)}
+.signal-stage summary {padding:13px 0 4px;line-height:1.5;font-size:15px}
+.signal-stage .reading-details {gap:14px;line-height:1.52;margin:16px 0}
+.signal-stage .reading-line {gap:16px}
+.signal-stage:has(details[open]) {display:grid;grid-template-columns:1fr;gap:16px;padding-top:0}
+.signal-stage:has(details[open]) .signal-bear {width:134px}
+@media(min-width:861px) {
+  .workspace-content:has(#welcomeView:not([hidden])) {max-width:1320px;padding-inline:clamp(38px,5vw,82px);padding-bottom:36px}
+  .workspace-content:has(#chat-signals:not([hidden])) {max-width:1230px}
+  #chat-signals .pair-panel {max-height:calc(100dvh - var(--topbar) - 9svh);scroll-padding-top:68px}
+  .pulse {grid-template-columns:1fr 1.08fr}
+  .pulse-copy,#activeReading {align-self:start;padding-top:6px}
+  .pulse .open-count {margin-top:clamp(22px,2.4vw,36px);margin-bottom:14px}
+  #activeReading strong {margin:clamp(20px,2.3vw,34px) 0 18px}
+  #marketBear {width:100%;max-width:310px}
+  .pulse h1,.journal-head h2 {font-size:clamp(24px,2.1vw,32px)}
+  .pulse-copy p,.split-count,#manage,#allHistory {font-size:15px}
+  .meter {margin-top:14px}
+  #deskOrder {display:block;margin-top:clamp(24px,5svh,58px)}
+  #welcomeView #orderPair {width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 18px;border:1px solid #323338;border-radius:14px;background:#111214;min-height:56px;gap:10px}
+  #orderName {font-size:17px;font-weight:600;letter-spacing:-.02em}
+  #orderPay {color:#b9bac1;font-size:15px}
+  #deskOrder #chosenPay {display:none}
+  #deskOrder .expiries {display:flex;gap:3px;padding:4px;background:#17181b;margin:14px 0 20px;border-radius:14px}
+  #welcomeView #deskOrder .expiries button {font-size:15px}
+  #welcomeView #deskOrder .expiries button:hover,#welcomeView #orderPair:hover {background:#222327}
+  #welcomeView #deskOrder .expiries button[aria-pressed=true] {background:#36373d}
+  .journal {margin-top:clamp(32px,5svh,62px)}
+  .journal-head {padding-bottom:16px}
+  #welcomeView #historyRows .journal-row {min-height:clamp(64px,8.35svh,84px)}
+  #favoritesRail {padding-block:16px}
+  #favoritesRail span:last-child,.journal-row small,.journal-row time {font-size:15px}
+  #welcomeView #favoritesRail button {gap:10px}
+}
+@media(max-width:860px) {
+  .signal-stage:has([data-empty=false]) {min-height:clamp(225px,35svh,285px);gap:16px;padding:12px 0 26px}
+  .signal-stage:has([data-empty=false]) .signal-bear {width:37%}
+  .signal-stage:has(details[open]) .signal-bear {width:124px}
+  .signal-stage .reading-title {gap:10px}
+  .signal-stage .reading-title small,.signal-stage .sx-valid,.signal-stage summary {font-size:14px}
+  .signal-stage .sx-valid {margin:9px 0 14px}
+  .signal-stage summary {padding:8px 0}
+  .signal-stage:not(:has([data-empty=false])) {padding:3svh 0}
+  .pulse-copy p {font-size:clamp(12px,3.55vw,15px)}
+}
+@media(max-width:365px) {
+  .signal-stage:has([data-empty=false]) {gap:12px}
+  .signal-stage .reading-direction {font-size:24px}
+  .signal-stage .reading-title small {font-size:13px}
+  #exitDialog {padding:21px}
+  #exitDialog h2 {font-size:20px}
+}
