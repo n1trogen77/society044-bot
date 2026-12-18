@@ -29,7 +29,7 @@ body:has(#authView:not([hidden])) .cinema-art .sculpture { left:75%;width:min(42
 .hero-copy em { color:#b1b5bc; }
 .hero-actions { font-size:clamp(16px,1.3vw,23px); gap:32px; }
 .hero-actions .primary,.auth-form .primary {
-  --h:clamp(50px,4vw,62px); font:600 18px var(--font); box-shadow:0 6px 24px #ffffff15;
+  justify-content:center; padding:0 18px; --h:clamp(50px,4vw,62px); font:600 18px var(--font); box-shadow:0 6px 24px #ffffff15;
   background:linear-gradient(#fafafa,#dbdce0);
 }
 .auth-main { width:clamp(350px,32vw,460px); }
@@ -75,8 +75,6 @@ body:has(#authView:not([hidden])) .cinema-art .sculpture { left:75%;width:min(42
 .hub .status { font-size:15px; }
 .hub .row { padding:18px 0; gap:18px; font-size:18px; }
 .hub .row svg { width:26px; height:26px; }
-.hub .row b { transition:transform .28s; }
-.hub .row:hover b { transform:translate(3px,-3px); }
 .hub .row:hover { background:transparent; color:#cfd2da; }
 .hub .pick { padding:16px 0; font-size:14px; }
 .favorites-link { color:var(--ink); }
@@ -111,7 +109,6 @@ body:has(#pairSheet[open]) { overflow:hidden; }
   padding:15px 16px; border-radius:13px; background:var(--surface); font-size:14px;
 }
 .selected-pair strong { margin-left:auto; font:600 16px var(--font); }
-.selected-pair::after { content:""; width:8px; height:8px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg) translateY(-2px); }
 #expiryLabel { font-weight:500; font-size:14px; }
 #sxTf,.preset-segment { background:#16171a; padding:4px; border-radius:12px; gap:2px; }
 #sxTf button,.preset-segment button { background:transparent; border:0; min-height:39px; padding:3px; border-radius:9px; }
@@ -154,7 +151,7 @@ body:has(#pairSheet[open]) { overflow:hidden; }
 #mgForm .stepper button { width:44px; min-height:44px; }
 @media(max-width:1050px) {
   .nav-link { padding-inline:11px; }
-  .workspace-controls .feed-state span { display:none; }
+  .workspace-controls .feed-state { font-size:12px; white-space:normal; text-align:right; }
 }
 @media(max-width:860px) {
   :root { --topbar:58px; --pad:20px; }
@@ -207,7 +204,7 @@ body:has(#pairSheet[open]) { overflow:hidden; }
   .hero-copy { font-size:min(12.85vw,78px); margin:0; }
   .hero-copy h1 { margin:.22em 0 .6em; }
   .hero-actions { font-size:16px; gap:6vw; }
-  .hero-actions .primary { padding-left:6vw; }
+
   .auth-main { width:min(100%,420px); }
   .auth-view { padding-inline:6vw; }
   .auth-form h1 { font-size:32px; }
@@ -251,9 +248,9 @@ body:has(#pairSheet[open]) { overflow:hidden; }
   .hub .row,.hub .pick { grid-column:1/-1; }
   .hub .row { padding:18px 0; }
   .hub .row small { font-size:14px; }
-  .hub .pick { padding:19px 0; }
+  .hub .pick { padding:16px 0; }
   #shortcuts,.quotes { max-width:480px; }
-  .quotes { padding:16px 0; border-top:1px solid var(--line); }
+  .quotes { padding:0; border-top:1px solid var(--line); }
   #member .item { padding:14px 0; }
   #member .card strong { font-size:clamp(15px,4.6vw,19px); }
   #member .card { width:min(92%,335px); }
@@ -274,3 +271,18 @@ body:has(#pairSheet[open]) { overflow:hidden; }
   .signal-stage:has([data-empty=false]) { min-height:150px; }
   .signal-bear.sculpture { width:140px; }
 }
+
+.workspace-controls .feed-state:not([data-state="offline"]) { display:none; }
+.hub .pick,.quotes summary { color:var(--silver); font-size:15px; font-weight:500; }
+#starCount { color:var(--muted); font-variant-numeric:tabular-nums; }
+.quotes summary,.signal-stage summary {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  min-height:44px; list-style:none;
+}
+.quotes summary::-webkit-details-marker,.signal-stage summary::-webkit-details-marker { display:none; }
+.quotes summary::after,.signal-stage summary::after { content:"+"; color:var(--muted); font-size:18px; font-weight:400; }
+.quotes[open] summary::after,.signal-stage details[open] summary::after { content:"−"; }
+.hub .row,.hub .pick,.selected-pair { transition:opacity .15s,background-color .2s; }
+.hub .row:active,.hub .pick:active,.selected-pair:active { opacity:.62; }
+#analysisEmpty p { max-width:32ch; margin-inline:auto; text-wrap:balance; }
+@media(max-width:480px) { .workspace-controls .feed-state { max-width:104px; line-height:1.2; } }

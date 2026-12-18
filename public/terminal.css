@@ -123,9 +123,6 @@ input::placeholder { color: var(--dim); }
 .breadcrumbs { font-size: 13px; }
 .breadcrumbs strong { color: var(--ink); font-weight: 600; }
 .feed-state { gap: 7px; color: var(--silver); font-size: 12px; white-space: nowrap; }
-.feed-state i, .market-state::before { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); flex: none; }
-.feed-state[data-state="live"] i, .market-state.live::before { background: var(--up); }
-.feed-state[data-state="offline"] i { background: var(--down); }
 .mobile-brand, .mobile-logout { display: none; }
 .workspace-content { padding: clamp(24px, 4vw, 52px) var(--pad) 60px; max-width: 1550px; margin-inline: auto; }
 .view { animation: enter 180ms ease both; }
@@ -152,7 +149,7 @@ input::placeholder { color: var(--dim); }
 .market-row { min-height: 48px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; transition: background var(--motion); }
 .market-row > span:first-child { font-weight: 600; overflow-wrap: anywhere; }
 .market-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
-.market-state::before { content: ""; width: 5px; height: 5px; }
+
 .market-state.live { color: var(--up); }
 .market-state.warming { color: var(--silver); }
 .empty-row, .pair-empty, .empty-state { color: var(--muted); font-size: 14px; }
@@ -407,7 +404,7 @@ body:not(.still) .hub .mascot{animation:club-breathe 5s ease-in-out infinite}
 .hub .row:hover,#member .item:hover{background:#161619}
 .hub svg,#member .item svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 .hub small,#member small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:3px}
-.hub .row b,#member .item b{margin-left:auto;font:20px var(--mono);color:#aaa}
+
 .hub .pick{font-size:13px;justify-content:space-between;font-weight:450;color:var(--silver)}
 .quotes{max-width:960px;margin:12px auto}
 .quotes summary{cursor:pointer;color:var(--silver);padding:14px 0}
@@ -469,7 +466,7 @@ body:not(.still) .hub .mascot{animation:club-breathe 5s ease-in-out infinite}
   #sxResult{padding-block:12px}
   .signal-settings .panel-body{padding-block:10px}
   #sxTf{margin-bottom:10px}
-  .workspace-controls .feed-state span{display:none}
+
 }
 
 /* Cinematic Reveal — 1440 × 810 master */
@@ -496,18 +493,13 @@ body:has(#terminal:not([hidden])) .cinema { display:none; }
 .hero-actions a:last-child { padding-block:12px; }
 .hero-actions .primary,.auth-form .primary {
   --h:clamp(48px,4.445vw,82px); height:var(--h); display:flex; justify-content:space-between;
-  align-items:center; padding:0 calc(var(--h)*.11) 0 calc(var(--h)*.64);
+  align-items:center; padding:0 20px; justify-content:center;
   background:#f8f8f8; color:#111; font:bold calc(var(--h)*.39)/1 Arial;
   border:none; border-radius:99px; box-shadow:0 6px 22px #bec3cd30;
   transition:transform .2s,box-shadow .2s;
 }
 .hero-actions .primary { width:calc(var(--h)*3.69); }
-.hero-actions .primary::after,.auth-form .primary::after {
-  content:""; width:calc(var(--h)*.78); aspect-ratio:1; border-radius:50%;
-  background:#101012 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 12h20m-8-8 8 8-8 8' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/46% no-repeat;
-  transition:background-position .24s;
-}
-.hero-actions .primary:hover::after,.auth-form .primary:hover::after { background-position:65% center; }
+
 .hero-actions .primary:active,.auth-form .primary:active { transform:translateY(3px); box-shadow:0 3px 12px #bec3cd26; }
 .auth-main { width:clamp(330px,32.36vw,570px); margin-left:.4vw; font-size:clamp(15px,1.25vw,22px); }
 .auth-form h1 { font:bold clamp(34px,3.47vw,62px)/1.1 Arial; letter-spacing:-.04em; margin: .6em 0 .8em; }
@@ -529,7 +521,7 @@ body:has(#terminal:not([hidden])) .cinema { display:none; }
   .hero-copy p { font-size:max(11px,.22em); }
   .hero-copy h1 { margin:.25em 0 .55em; }
   .hero-actions { justify-content:center; gap:5vw; }
-  .hero-actions .primary { width:min(44vw,185px); padding-left:5vw; }
+  .hero-actions .primary { width:min(44vw,185px); }
   .auth-view { align-items:start; padding-top:29svh; }
   .auth-main { width:min(100%,410px); margin:0; }
   .auth-form h1 { margin:.35em 0 .55em; }
