@@ -452,11 +452,32 @@ function renderMarket() {
   document.dispatchEvent(new Event('terminal-market'));
 }
 
+let marketFilter = (() => { try { return localStorage.getItem('044_market_filter') || 'all'; } catch { return 'all'; } })();
+if (!['all', 'otc', 'regular'].includes(marketFilter)) marketFilter = 'all';
+
+function setMarketFilter(value) {
+  marketFilter = value;
+  try { localStorage.setItem('044_market_filter', value); } catch {}
+  renderPairLists();
+}
+for (const button of document.querySelectorAll('[data-market]')) {
+  button.addEventListener('click', () => setMarketFilter(button.dataset.market));
+}
+
 function renderPairLists() {
   const search = $('pairSearch').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   const saved=favorites();
   const focusedPair = document.activeElement?.dataset.pair;
+  for (const button of document.querySelectorAll('[data-market]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.market === marketFilter));
+  }
+  const live = otc => pairs.filter(pair => pair.otc === otc && pair.status === 'live').length;
+  $('cntOtc').textContent = pairs.length ? live(true) : '';
+  $('cntRegular').textContent = pairs.length ? live(false) : '';
+  $('secOtc').hidden = marketFilter === 'regular';
+  $('secRegular').hidden = marketFilter === 'otc';
   for (const [id, otc] of [['sxPairsMarket', false], ['sxPairsOtc', true]]) {
+    if ((otc && marketFilter === 'regular') || (!otc && marketFilter === 'otc')) continue;
     const matches = pairs.filter(pair => pair.otc === otc && (!starredOnly || saved.has(pair.id)) && pair.id.toUpperCase().replace(/[^A-Z0-9]/g, '').includes(search));
     const list = $(id);
     const buttons = matches.map(pair => {

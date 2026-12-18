@@ -212,8 +212,16 @@
           <div class="split signal-grid">
             <section class="panel pair-panel" id="pairPanel">
               <div class="panel-head"><h2 id="pairsTitle" class="sr-only">Валютные пары</h2><button class="dismiss" id="closePairs" aria-label="Закрыть">×</button><label class="search"><span class="sr-only">Поиск валютной пары</span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg><input id="pairSearch" type="search" placeholder="Поиск валютной пары"></label></div>
-              <button class="only-stars button secondary" id="filterStars" type="button" aria-pressed="false">☆ Избранное</button><div class="pair-section"><h3>Рынок</h3><div class="pair-grid" id="sxPairsMarket"></div></div>
-              <div class="pair-section"><h3>OTC <span>24/7</span></h3><div class="pair-grid" id="sxPairsOtc"></div></div>
+              <div class="pair-filters">
+                <div class="market-seg" role="group" aria-label="Тип рынка">
+                  <button type="button" data-market="all" aria-pressed="true">Все</button>
+                  <button type="button" data-market="otc" aria-pressed="false">OTC <span id="cntOtc"></span></button>
+                  <button type="button" data-market="regular" aria-pressed="false">Рынок <span id="cntRegular"></span></button>
+                </div>
+                <button class="only-stars button secondary" id="filterStars" type="button" aria-pressed="false">☆ Избранное</button>
+              </div>
+              <div class="pair-section" id="secRegular"><h3>Рынок</h3><div class="pair-grid" id="sxPairsMarket"></div></div>
+              <div class="pair-section" id="secOtc"><h3>OTC <span>24/7</span></h3><div class="pair-grid" id="sxPairsOtc"></div></div>
             </section>
             <div class="inspector">
               <section class="panel signal-settings">

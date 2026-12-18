@@ -286,3 +286,19 @@ body:has(#pairSheet[open]) { overflow:hidden; }
 .hub .row:active,.hub .pick:active,.selected-pair:active { opacity:.62; }
 #analysisEmpty p { max-width:32ch; margin-inline:auto; text-wrap:balance; }
 @media(max-width:480px) { .workspace-controls .feed-state { max-width:104px; line-height:1.2; } }
+
+/* Market type filter: Все · OTC · Рынок (+ Избранное) */
+.pair-panel .pair-filters { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0 14px; }
+.pair-panel .pair-filters #filterStars { margin:0; }
+.market-seg { display:inline-flex; padding:3px; gap:2px; border:1px solid #34363a; border-radius:20px; background:#111214; }
+.market-seg button { min-height:32px; padding:0 14px; border:0; border-radius:16px; background:transparent; color:#a6a7af; font:500 14px var(--font); cursor:pointer; transition:background .2s, color .2s; white-space:nowrap; }
+.market-seg button:hover { color:var(--ink); }
+.market-seg button[aria-pressed=true] { background:#e8e8eb; color:#111; }
+.market-seg button span { margin-left:4px; font-size:12px; opacity:.55; font-variant-numeric:tabular-nums; }
+.market-seg button span:empty { display:none; }
+.pair-section[hidden] { display:none; }
+.pair-section[hidden] + .pair-section { border-top:0; }
+@media (max-width:480px){
+  .market-seg button { padding:0 10px; }
+  .pair-panel .pair-filters #filterStars { padding-inline:12px; }
+}
