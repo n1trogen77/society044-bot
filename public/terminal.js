@@ -22,6 +22,7 @@ let nextAfterLogin;
 let sessionRevision = 0;
 
 function renderRoute() {
+  if ($('pairSheet').open) $('pairSheet').close();
   const hash = location.hash;
   const route = aliases[hash] || hash;
   const authPage = route === '#/login' || route === '#/register';
@@ -42,6 +43,12 @@ function renderRoute() {
   for (const section of document.querySelectorAll('.view, .auth-form')) section.hidden = section !== visible;
 
   activeView = page?.[0];
+  if (activeView === 'signals' && starredOnly && mobilePairs.matches) requestAnimationFrame(() => {
+    if(activeView === 'signals' && !pairSheet.open) openPairs();
+  });
+  if (page && lastRoute !== route && !['#/login','#/register'].includes(lastRoute) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    visible.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+  }
   document.title = (page?.[2] || (authPage ? (route === '#/login' ? 'Вход' : 'Регистрация') : 'AI Trading Terminal')) + ' — SOCIETY 044';
 
   if (page) {
@@ -72,7 +79,7 @@ function renderRoute() {
   if (route === '#faq') {
     $('faq').scrollIntoView();
   } else if (route !== lastRoute && (page || authPage || lastRoute?.startsWith('#/'))) {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     const heading = visible.querySelector('h1');
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -223,7 +230,7 @@ function emptyText(text, className = 'empty-state') {
 
 function renderMarket() {
   const live = pairs.filter(pair => pair.status === 'live');
-  $('availability').textContent=live.length?'Доступно '+live.length+' из '+pairs.length+' пар':'Нет доступных пар';
+  $('availability').textContent = live.length ? 'Доступно ' + live.length + ' из ' + pairs.length + ' пар' : feed === 'offline' ? 'Котировки недоступны' : 'Нет открытых пар';
   const state = $('feedState');
   state.dataset.state = live.length ? 'live' : feed;
   const message = feed === 'loading' ? 'Проверяем котировки…' : feed === 'offline' ? 'Котировки недоступны' : 'Нет открытых пар';
@@ -231,6 +238,16 @@ function renderMarket() {
   $('openTotal').textContent = feed === 'ready' ? live.length : '—';
   $('otcTotal').textContent = feed === 'ready' ? live.filter(pair => pair.otc).length : '—';
   $('pairTotal').textContent = feed === 'ready' ? pairs.length : '—';
+  const saved = favorites();
+  const quickPairs = live.filter(pair => saved.has(pair.id)).slice(0,4);
+  const links = quickPairs.map(pair => {
+    const link = document.createElement('a');
+    link.href = '#/signals';
+    link.textContent = pair.id;
+    link.onclick = () => { showStars(false); selectPair(pair.id, false); };
+    return link;
+  });
+  $('shortcuts').replaceChildren(...links);
   const rows = pairs.slice(0, 8).map(pair => {
     const open = pair.status === 'live';
     const row = document.createElement(open ? 'a' : 'div');
@@ -254,11 +271,11 @@ function renderMarket() {
 }
 
 function renderPairLists() {
-  const search = $('pairSearch').value.trim().toUpperCase();
+  const search = $('pairSearch').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   const saved=favorites();
   const focusedPair = document.activeElement?.dataset.pair;
   for (const [id, otc] of [['sxPairsMarket', false], ['sxPairsOtc', true]]) {
-    const matches = pairs.filter(pair => pair.otc === otc && (!starredOnly || saved.has(pair.id)) && pair.id.toUpperCase().includes(search));
+    const matches = pairs.filter(pair => pair.otc === otc && (!starredOnly || saved.has(pair.id)) && pair.id.toUpperCase().replace(/[^A-Z0-9]/g, '').includes(search));
     const list = $(id);
     const buttons = matches.map(pair => {
       const button = document.createElement('button');
@@ -300,14 +317,14 @@ function selectPair(pair, fromList = true) {
   selectedPair = pair;
   renderPairLists();
   renderSignalControls();
-  if (fromList && matchMedia('(max-width: 780px)').matches) {
-    $('expiryLabel').scrollIntoView({ block: 'center' });
+  if (fromList && $('pairSheet').open) {
+    $('pairSheet').close();
     ($('sxTf').querySelector('[aria-pressed="true"]') || $('sxTf').firstElementChild)?.focus({ preventScroll: true });
   }
 }
 
 function renderSignalControls() {
-  $('selectedPair').textContent = selectedPair || '—';
+  $('selectedPair').textContent = selectedPair || 'Выбрать пару';
   for (const button of $('sxTf').children) button.setAttribute('aria-pressed', String(Number(button.dataset.expiry) === selectedExpiry));
   const ready = selectedPair && selectedExpiry;
   $('sxGo').disabled = Boolean(!ready || signalBusy);
@@ -363,6 +380,7 @@ setInterval(() => {
 function clearSignal() {
   colorBear($('signalBear'),0);
   clearInterval(signalTimer);
+  $('sxResult').dataset.empty = 'true';
   $('sxResult').replaceChildren(emptyText('Выберите открытую пару и время сделки, чтобы запросить сигнал.'));
 }
 
@@ -443,7 +461,11 @@ function renderSignal(signal) {
   }));
   const time = clock.format(new Date(signal.generatedAt || Date.now()));
   const stamp = emptyText('Получен в ' + time, 'sx-valid');
-  card.append(stamp);
+  const info = document.createElement('details');
+  const label = document.createElement('summary');
+  label.textContent = 'Показатели сигнала';
+  info.append(label,card.querySelector('.reading-details'),card.querySelector('.reading-note'));
+  card.append(stamp,info);
   $('sxResult').replaceChildren(card);
   clearInterval(signalTimer);
   if (weak) return;
@@ -453,11 +475,13 @@ function renderSignal(signal) {
   function updateCountdown() {
     const left = Math.ceil((deadline - Date.now()) / 1000);
     if (left > 0) {
-      stamp.textContent = 'Получен в ' + time + ' · Актуален ещё ' + left + ' сек';
+      stamp.textContent = 'Актуален ещё ' + left + ' сек';
+      stamp.title = 'Получен в ' + time;
       return;
     }
     clearInterval(signalTimer);
     card.classList.add('stale');
+    colorBear(mascot,0);
     stamp.setAttribute('aria-live', 'polite');
     stamp.textContent = 'Сигнал устарел — запросите новый';
   }
@@ -471,7 +495,10 @@ $('sxGo').addEventListener('click', async () => {
   const expiry = selectedExpiry;
   const revision = sessionRevision;
   signalBusy = true;
+  document.querySelector('.signal-stage').scrollIntoView({block:'nearest'});
   clearInterval(signalTimer);
+  $('sxResult').dataset.empty = 'false';
+  colorBear($('signalBear'),0);
   $('sxResult').replaceChildren(emptyText('Анализируем котировки…'));
   renderSignalControls();
   try {
@@ -489,10 +516,7 @@ $('sxGo').addEventListener('click', async () => {
   } finally {
     signalBusy = false;
     renderSignalControls();
-    if (activeView === 'signals' && revision === sessionRevision && pair === selectedPair && expiry === selectedExpiry) {
-      const target = $('signalBear').querySelector('canvas') || $('sxResult').querySelector('.sx-card') ? $('signalBear') : $('sxResult').parentElement;
-      target.scrollIntoView({ block: 'start' });
-    }
+
   }
 });
 
@@ -512,8 +536,9 @@ function renderAttachment() {
     $('chartPreviewImg').removeAttribute('src');
     $('chartPreviewName').textContent = '';
   }
+  $('chatAnalysisSend').hidden = !attachment;
   $('chatAnalysisSend').disabled = !attachment || analyzing;
-  $('chatAnalysisSend').textContent = analyzing ? 'Анализируем…' : 'Проанализировать ↗';
+  $('chatAnalysisSend').textContent = analyzing ? 'Анализируем…' : 'Разобрать';
 }
 
 function resetAnalysis() {
@@ -570,6 +595,7 @@ function addAnalysisMessage(type, contents) {
   avatar.className = 'cm-ava';
   if (type === 'ai') {
     avatar.className = 'fur';
+    if (!contents.classList.contains('analysis-answer')) colorBear(avatar,0);
     avatar.setAttribute('aria-hidden', 'true');
   } else avatar.hidden = true;
   const wrap = document.createElement('div');
@@ -747,72 +773,7 @@ $('mgForm').addEventListener('submit', event => {
 calcMartingale();
 
 
-const colorBear=(()=>{
-  const size=300,duration=15;
-  let base;
-  const radius=new Uint8Array(size*size);
-const silk=new Uint8Array(size*size);
-function prepare(){
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const u=x/size-.5,v=y/size-.43;
-   radius[y*size+x]=Math.min(255,Math.round(355*Math.hypot(u,v)));
-   silk[y*size+x]=Math.round(127+95*v+39*Math.sin(6*u+3*v)+18*Math.cos(8*v-5*u));
- }
-}
-function smooth(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
-const fronts=new Float32Array(256),waves=new Float32Array(256);
-function paint(data,t,n){
- const fade=n?1-smooth((t-duration)/.83):0;
- const time=(t-1)*2.65*(n===1?1:-1);
- for(let i=0;i<256;i++){
-   const d=t*.96-i/255;
-   fronts[i]=fade*smooth(d*4.5)*(.68+.69*Math.exp(-86*(d-.18)**2));
-   const phase=i/255*14+time;
-   waves[i]=1+smooth((t-.72)/.8)*(.36*Math.sin(phase)+.12*Math.cos(phase*1.7-time*.46));
- }
- for(let j=0;j<data.length;j+=4){
-   const v=base[j];
-   if(v<4||v>157)continue;
-   const k=fronts[radius[j/4]]*waves[silk[j/4]]*Math.min(1,(157-v)/64);
-   data[j]=v*(1.34+(n===1?-.96:2.55)*k);
-   data[j+1]=v*(1.34+(n===1?2.45:-.88)*k);
-   data[j+2]=v*(1.34+(n===1?1.12:-.62)*k);
- }
-}
-
-
-  const cache=document.createElement('canvas');
-  cache.width=cache.height=size;
-  const ctx=cache.getContext('2d');
-  const source=new Image();
-  source.src='/avatar.png';
-  prepare();
-  return async (element,tone,delay=0)=>{
-    const stamp=Symbol();
-    element.frameKey=stamp;
-    element.replaceChildren();
-    if(!tone)return;
-    try{await source.decode()}catch{return}
-    if(element.frameKey!==stamp)return;
-    if(!base){
-      ctx.drawImage(source,0,0,size,size);
-      base=ctx.getImageData(0,0,size,size).data;
-    }
-    const canvas=cache.cloneNode();
-    const out=canvas.getContext('2d'),frame=out.createImageData(size,size);
-    frame.data.set(base);
-    element.append(canvas);
-    const start=performance.now()+delay;
-    function tick(now){
-      if(element.frameKey!==stamp||!element.isConnected)return;
-      const t=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('still')?4:Math.max(0,(now-start)/1000);
-      paint(frame.data,t,tone);
-      out.putImageData(frame,0,0);
-      if(t<4)requestAnimationFrame(tick);
-    }
-    tick(start);
-  };
-})();
+const colorBear = StudioBear.mount;
 const motionSwitch=document.querySelector('#member .toggle');
 function setMotion(on){
   document.body.classList.toggle('still',!on);
@@ -872,6 +833,28 @@ copyId.onclick=async()=>{
     setTimeout(()=>copyId.firstElementChild.textContent='ID АККАУНТА',1500);
   }catch{window.prompt('ID аккаунта',$('userNumber').textContent)}
 };
+const mobilePairs = matchMedia('(max-width: 860px)');
+const pairPanel = $('pairPanel');
+const pairSheet = $('pairSheet');
+const signalGrid = document.querySelector('.signal-grid');
+function placePairs() {
+  pairSheet.close();
+  (mobilePairs.matches ? pairSheet : signalGrid).prepend(pairPanel);
+}
+function openPairs() {
+  if (mobilePairs.matches) {
+    pairSheet.showModal();
+    $('closePairs').focus({ preventScroll:true });
+  } else $('pairSearch').focus();
+}
+mobilePairs.addEventListener('change', placePairs);
+placePairs();
+$('openPairs').onclick = openPairs;
+$('closePairs').onclick = () => pairSheet.close();
+pairSheet.onclick = event => {
+  if (event.target === pairSheet) pairSheet.close();
+};
+renderAttachment();
 let starredOnly=false;
 function starKey(){return '044_favorites_'+localStorage.getItem(userKey)}
 function favorites(){try{return new Set(JSON.parse(localStorage.getItem(starKey())||'[]'))}catch{return new Set()}}
@@ -887,7 +870,20 @@ document.querySelectorAll('.favorites-link').forEach(el=>el.onclick=()=>showStar
 document.querySelectorAll('a[href="#/signals"]:not(.favorites-link)').forEach(el=>el.addEventListener('click',()=>showStars(false)));
 renderPairLists();
 renderSignalControls();
-window.addEventListener('hashchange', renderRoute);
+function changeRoute() {
+  const isPublic = hash => ['', '#/', '#/login', '#/register'].includes(hash);
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !isPublic(lastRoute) || !isPublic(location.hash)) {
+    renderRoute();
+    return;
+  }
+  document.startViewTransition(() => {
+    document.documentElement.classList.add('has-navigated');
+    renderRoute();
+  });
+}
+
+window.addEventListener('hashchange', changeRoute);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('authView').hidden) location.hash = '#/';
 });
