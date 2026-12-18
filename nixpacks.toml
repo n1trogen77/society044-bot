@@ -1,11 +1,5 @@
-[phases.setup]
-nixPkgs = ["chromium"]
-
 [phases.install]
-cmds = ["npm ci"]
+cmds = ["npm ci --omit=dev"]
 
 [start]
 cmd = "node server.js"
-
-[variables]
-PUPPETEER_SKIP_CHROMIUM_DOWNLOAD = "true"

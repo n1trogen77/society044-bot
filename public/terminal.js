@@ -137,7 +137,10 @@ const authErrors = {
   invalid_code: 'Неверный инвайт-код',
   email_taken: 'Этот email уже зарегистрирован',
   missing_fields: 'Заполните все поля',
-  password_too_short: 'Пароль — минимум 6 символов',
+  password_too_short: 'Пароль — минимум 8 символов',
+  password_too_long: 'Пароль — максимум 128 символов',
+  invalid_email: 'Проверьте email',
+  rate_limited: 'Слишком много попыток. Подождите несколько минут.',
   server_error: 'Ошибка сервера — попробуйте позже',
 };
 
@@ -156,7 +159,7 @@ async function submitAuth(event) {
     error.textContent = authErrors.missing_fields;
     return;
   }
-  if (register && password.length < 6) {
+  if (register && password.length < 8) {
     error.textContent = authErrors.password_too_short;
     return;
   }
@@ -322,7 +325,8 @@ async function refreshMarket() {
 
   marketRequest = (async () => {
     try {
-      const response = await fetch(apiBase + '/api/signals', { cache:'no-store',signal: AbortSignal.timeout(10000) });
+      const token = localStorage.getItem(tokenKey);
+      const response = await fetch(apiBase + '/api/signals', { cache:'no-store', headers: token ? { Authorization: 'Bearer ' + token } : {}, signal: AbortSignal.timeout(10000) });
       if (!response.ok) throw new Error('market_unavailable');
       const { signals } = await response.json();
       if (!signals || typeof signals !== 'object' || Array.isArray(signals)) throw new Error('market_unavailable');
@@ -677,7 +681,7 @@ $('chatAnalysisSend').addEventListener('click', async () => {
       if (attachment === submitted) attachment = null;
       addAnalysisMessage('ai', renderAnalysis(data.analysis));
     } else {
-      const error = { ai_not_configured: 'AI-анализ сейчас недоступен.', image_too_large: 'Сервер отклонил размер изображения.' }[data.error];
+      const error = { ai_not_configured: 'AI-анализ сейчас недоступен.', image_too_large: 'Сервер отклонил размер изображения.', quota_exceeded: 'Дневной лимит AI-анализов исчерпан. Попробуйте завтра.', rate_limited: 'Слишком часто. Подождите минуту.', ai_busy: 'AI-анализ временно перегружен. Попробуйте позже.', unsupported_image: 'Поддерживаются PNG, JPG, WEBP и GIF.' }[data.error];
       addAnalysisMessage('ai', emptyText(error || 'Не удалось проанализировать график. Попробуйте ещё раз.', 'reading-note'));
     }
   } catch {

@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test test/integration.test.cjs"
+    "test": "node --test test/integration.test.cjs test/security.test.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3"
@@ -13,11 +13,8 @@
   "dependencies": {
     "express": "^4.21.0",
     "pg": "^8.13.0",
-    "puppeteer": "^23.7.0",
     "ws": "^8.18.0",
     "bcryptjs": "^2.4.3",
-    "uuid": "^10.0.0",
-    "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.5",
     "https-proxy-agent": "^7.0.4"
   }

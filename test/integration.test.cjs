@@ -12,7 +12,7 @@ test('Telegram → registration → terminal → logout',async t=>{
   };
   const signal='signal?pair='+encodeURIComponent(f.pair)+'&expiry=';
   await t.test('protected routes reject anonymous requests',async()=>{
-    for(const route of ['me',signal+60,'analysis','analysis/history','logout']){
+    for(const route of ['me','signals',signal+60,'analysis','analysis/history','logout']){
       assert.equal((await api(route,null,['analysis','logout'].includes(route)?{}:null)).status,401);
     }
   });
@@ -177,9 +177,9 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.ok((await api('logout',login.token,{})).ok);
     assert.equal((await api('me',login.token)).status,401);
   });
-  await t.test('public payout excludes account data, invalid and stale quotes',async()=>{
+  await t.test('member payout excludes account data, invalid and stale quotes',async()=>{
     const asset='EURUSD_otc';
-    const payout=async()=>(await api('signals')).signals[f.pair].payout;
+    const payout=async()=>(await api('signals',token)).signals[f.pair].payout;
     f.feed._dispatch('updateClosedDeals',[{asset,profit:1146,percentProfit:84}]);
     assert.equal(await payout(),null);
     f.feed._dispatch('assets',[{asset,payout:84}]);
@@ -198,7 +198,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.deepEqual(f.feed.getAllPayouts(),{});
   });
   await t.test('signal engine, Telegram notification and five durations',async()=>{
-    assert.ok((await api('signals')).signals[f.pair].live);
+    assert.ok((await api('signals',token)).signals[f.pair].live);
     const notice=f.sent.find(m=>m.chat_id==='test-channel'&&m.text.includes(f.pair));
     assert.match(notice.text,/ВВЕРХ|ВНИЗ/);
     assert.doesNotMatch(notice.text,/%|LONG|SHORT/);

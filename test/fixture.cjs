@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 module.exports = async function fixture() {
   Object.assign(process.env,{
     TELEGRAM_BOT_TOKEN:'test-only', TELEGRAM_CHAT_ID:'test-channel', TG_ADMIN_IDS:'91',
-    ADMIN_KEY:'test-admin', TERMINAL_URL:'https://terminal.example.test',
+    ADMIN_KEY:'test-admin-key-0123456789abcdef', TERMINAL_URL:'https://terminal.example.test',
     ANTHROPIC_API_KEY:'test-only', PO_FEED_SSID:'fixture', SIGNAL_NOTIFY_THRESHOLD:'50',
     SIGNAL_INTERVAL_MS:'500', DATABASE_URL:'postgres://localhost:1/test'
   });
@@ -92,6 +92,6 @@ module.exports = async function fixture() {
     await message(91,'/approve '+uid);
     const msg=sent.findLast(x=>x.chat_id==id && (x.caption||x.text||'').includes('S044-'));
     assert.equal(msg.reply_markup.inline_keyboard[0][0].url,'https://terminal.example.test/#/register');
-    return (msg.caption||msg.text).match(/S044-[A-F0-9]{4}-[A-F0-9]{4}/)[0];
+    return (msg.caption||msg.text).match(/S044-[A-Z2-9]{4}-[A-Z2-9]{4}/)[0];
   }};
 };

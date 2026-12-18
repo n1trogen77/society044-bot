@@ -96,3 +96,9 @@ CREATE TABLE IF NOT EXISTS analyses (
   tokens_used INTEGER,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Security: session tokens are stored as SHA-256 hex hashes.
+-- Migrate legacy plaintext UUID tokens (36 chars) in place; idempotent (hashes are 64 chars).
+UPDATE sessions SET token = encode(sha256(convert_to(token, 'UTF8')), 'hex') WHERE length(token) = 36;
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_users_email_lower ON users(lower(email));

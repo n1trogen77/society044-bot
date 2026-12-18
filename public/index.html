@@ -70,7 +70,7 @@
         <h1>Регистрация</h1>
         <p>Создайте аккаунт по инвайт-коду.</p>
         <label class="field">Email<input id="reg-email" type="email" placeholder="name@example.com" autocomplete="email"></label>
-        <label class="field">Пароль<input id="reg-pass" type="password" placeholder="Минимум 6 символов" autocomplete="new-password"></label>
+        <label class="field">Пароль<input id="reg-pass" type="password" placeholder="Минимум 8 символов" minlength="8" maxlength="128" autocomplete="new-password"></label>
         <label class="field">Инвайт-код<input id="reg-code" type="text" placeholder="S044-XXXX-XXXX" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
         <p class="invite-link"><a href="https://t.me/Society044_bot" target="_blank" rel="noopener noreferrer">Получить код в Telegram</a></p>
         <p class="form-error" id="reg-error" role="alert"></p>
