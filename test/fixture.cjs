@@ -33,7 +33,7 @@ module.exports = async function fixture() {
     try{return await client.query(q,p);}finally{client.release();}
   };
   const sent=[],requests=[];
-  const telegram={failPhotos:false};
+  const telegram={failPhotos:false,methods:[]};
   const request=https.request;
   https.request=(opts,respond)=>{
     const req=new EventEmitter();
@@ -48,6 +48,7 @@ module.exports = async function fixture() {
       let result;
       if(opts.hostname==='api.telegram.org'){
         sent.push(body);
+        telegram.methods.push(opts.path.split('/').pop());
         result=body.photo && telegram.failPhotos ? {ok:false,description:'Test photo failure'} : {ok:true};
       }else{
         assert.equal(opts.hostname,'api.anthropic.com');

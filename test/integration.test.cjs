@@ -18,6 +18,71 @@ test('Telegram → registration → terminal → logout',async t=>{
   });
   const email='local@example.test',password='unit-test-password';
   const bot=require('../lib/tg-bot');
+  const previewClick=(page,data,id=91,photo=true)=>bot.processUpdate({callback_query:{
+    id:'preview-click',data,from:{id},message:{chat:{id,type:'private'},message_id:520,
+      reply_markup:page.reply_markup,photo:photo?[{file_id:'test'}]:undefined}
+  }});
+  await t.test('preview requires an admin in a private chat, including direct links and callbacks',async()=>{
+    for (const command of ['/preview','/start preview','/preview@Society044_bot']) {
+      await f.message(45,command);
+      assert.match(f.sent.at(-1).text,/только администратору/);
+    }
+    await f.message(45,'/help');
+    assert.doesNotMatch(f.sent.at(-1).text,/preview/);
+    await f.message(91,'/help');
+    assert.match(f.sent.at(-1).text,/\/preview/);
+    const before=f.sent.length;
+    await bot.processUpdate({message:{chat:{type:'group',id:-99},from:{id:91},text:'/preview'}});
+    assert.equal(f.sent.length,before);
+    await f.message(91,'/start preview');
+    const page=f.sent.at(-1);
+    assert.match(page.caption,/1 из 6/);
+    await previewClick(page,'preview:1',45);
+    assert.equal(f.telegram.methods.at(-1),'answerCallbackQuery');
+    assert.match(f.sent.at(-1).text,/Только для администраторов/);
+    await previewClick(page,'preview:5');
+    assert.match(f.sent.at(-1).text,/заново/);
+  });
+  await t.test('six preview pages reuse one message and never issue a real invite or open links',async()=>{
+    await f.message(91,'/preview');
+    let page=f.sent.at(-1);
+    const expected=[/Привет/,/Как получить/,/Заявка на проверке/,/не прошла проверку/,/S044-XXXX-XXXX/,/С возвращением/];
+    for(let i=0;i<6;i++){
+      const caption=page.media?.caption||page.caption;
+      assert.ok(caption.includes((i+1)+' из 6'));
+      assert.match(caption,expected[i]);
+      assert.ok(caption.length<=1024);
+      const buttons=page.reply_markup.inline_keyboard.flat();
+      assert.ok(buttons.every(b=>!b.url && b.callback_data.startsWith('preview:')));
+      assert.equal(buttons.some(b=>b.text==='Назад'),i>0);
+      assert.equal(buttons.some(b=>b.text==='Далее'),i<5);
+      if(i===5) break;
+      await previewClick(page,buttons.find(b=>b.text==='Далее').callback_data);
+      page=f.sent.at(-1);
+      assert.equal(f.telegram.methods.at(-1),'editMessageMedia');
+      assert.equal(page.message_id,520);
+      assert.equal(page.chat_id,91);
+    }
+    await previewClick(page,'preview:sample');
+    assert.equal(f.telegram.methods.at(-1),'answerCallbackQuery');
+    await previewClick(page,'preview:4');
+    assert.match(f.sent.at(-1).media.caption,/5 из 6/);
+    await previewClick(f.sent.at(-1),'preview:close');
+    assert.equal(f.telegram.methods.at(-1),'editMessageCaption');
+    assert.deepEqual(f.sent.at(-1).reply_markup.inline_keyboard,[]);
+    for(const table of ['partner_requests','invite_codes','users','sessions']){
+      assert.equal((await f.sql.query('SELECT * FROM '+table)).rows.length,0);
+    }
+  });
+  await t.test('preview navigation works when Telegram falls back to text',async()=>{
+    f.telegram.failPhotos=true;
+    try { await f.message(91,'/preview'); } finally { f.telegram.failPhotos=false; }
+    await previewClick(f.sent.at(-1),'preview:1',91,false);
+    assert.equal(f.telegram.methods.at(-1),'editMessageText');
+    assert.match(f.sent.at(-1).text,/2 из 6/);
+    await previewClick(f.sent.at(-1),'preview:close',91,false);
+    assert.deepEqual(f.sent.at(-1).reply_markup.inline_keyboard,[]);
+  });
   const join=()=>bot.processUpdate({callback_query:{
     id:'test-callback',data:'join_team',from:{id:45},message:{chat:{id:45,type:'private'}}
   }});
