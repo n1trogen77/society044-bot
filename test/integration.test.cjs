@@ -197,6 +197,25 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.equal(await payout(),null);
     assert.deepEqual(f.feed.getAllPayouts(),{});
   });
+  await t.test('binary asset metadata, explicit closure and reopening',async()=>{
+    const row=[10,'#EURUSD_otc','EUR/USD OTC','currency',1,87,null,null,null,true,0,null,null,null,true,[]];
+    const read=async()=> (await api('signals')).signals[f.pair];
+    f.feed._handleText('451-["updateAssets",{"_placeholder":true,"num":0}]');
+    f.feed._handleBinary(Buffer.from(JSON.stringify([row])));
+    assert.equal((await read()).payout,87);
+    for (const bad of [row.slice(0,6),row.with(5,1146),row.with(14,'unknown')]) {
+      f.feed._dispatch('updateAssets',[bad]);
+      assert.equal((await read()).payout,null);
+    }
+    f.feed._dispatch('updateAssets',[row.with(14,false)]);
+    const closed=await read();
+    assert.equal(closed.live,false);
+    assert.equal(closed.payout,null);
+    assert.equal((await api(signal+60,token)).reason,'market_closed');
+    f.feed._dispatch('assetsUpdated',[row.with(5,88)]);
+    for(let i=0;i<15 && !(await read()).live;i++) await new Promise(resolve=>setTimeout(resolve,100));
+    assert.equal((await read()).payout,88);
+  });
   await t.test('signal engine, Telegram notification and five durations',async()=>{
     assert.ok((await api('signals')).signals[f.pair].live);
     const notice=f.sent.find(m=>m.chat_id==='test-channel'&&m.text.includes(f.pair));

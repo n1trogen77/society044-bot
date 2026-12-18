@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test test/integration.test.cjs"
+    "test": "node --test test/integration.test.cjs test/feed.test.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3"

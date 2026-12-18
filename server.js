@@ -450,6 +450,7 @@ wss.on('connection', async (ws, req) => {
 
 // Get current signal state for all pairs
 app.get('/api/signals', async (req, res) => {
+  res.set('Cache-Control','no-store');
   res.json({ signals: signals.getState() });
 });
 
@@ -488,13 +489,15 @@ app.get('/api/signals/status', requireAdmin, async (req, res) => {
   const pairs = Object.entries(state).map(([pair, s]) => ({
     pair,
     direction: s.direction,
-    pct: s.pct,
+    pct: s.confidence,
+    payout: s.payout, live:s.live, status:s.status,
     rsi: s.rsi,
     adx: s.adx,
     lastUpdate: s.lastUpdate,
   }));
   res.json({
     running: true,
+    feed: require('./lib/po-feed').diagnostics(),
     threshold: parseInt(process.env.SIGNAL_NOTIFY_THRESHOLD) || 80,
     cooldownSec: (parseInt(process.env.SIGNAL_COOLDOWN_MS) || 300000) / 1000,
     telegramConfigured: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),

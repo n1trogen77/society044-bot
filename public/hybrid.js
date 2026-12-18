@@ -52,7 +52,7 @@
     const key=value=>value.toUpperCase().replace(/[^A-Z0-9]/g,'');
     const query=key($('marketSearch').value);
     const filtered=pairs.filter(p=>key(p.id).includes(query)&&(filter==='all'||(filter==='regular'&&!p.otc)||(filter==='otc'&&p.otc)||(filter==='saved'&&stars.has(p.id))));
-    filtered.sort((a,b)=>Number(live(b))-Number(live(a))||(ascending?1:-1)*(sort==='pay'?a.payout-b.payout:a.id.localeCompare(b.id)));
+    filtered.sort((a,b)=>Number(live(b))-Number(live(a))||(sort==='pay'?Number(a.payout==null)-Number(b.payout==null):0)||(ascending?1:-1)*(sort==='pay'?a.payout-b.payout:a.id.localeCompare(b.id)));
     $('sortPay').classList.toggle('sorted',sort==='pay');
     $('sortName').classList.toggle('sorted',sort==='name');
     const rows=filtered.map(p=>{
