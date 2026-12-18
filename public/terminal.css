@@ -362,3 +362,44 @@ input::placeholder { color: var(--dim); }
  .analysis-grid .button{flex:1.35}
  #chat-analysis .view-heading p{display:none}
 }
+
+/* Live stake calculator */
+#chat-martingale {max-width:860px;margin-inline:auto}
+#chat-martingale h1 {font-size:clamp(23px,3vw,34px);letter-spacing:-.045em}
+.calculator-grid {display:block}
+.calculator-grid .panel {background:none;border:none}
+.calculator-form .panel-body {padding:0}
+#mgPresets {display:flex;flex-wrap:nowrap;gap:2px;background:#141417;padding:3px;border-radius:8px;width:fit-content;margin:0 0 24px}
+#mgPresets button {border:none;background:none;padding:6px 16px;color:#b5b5bc;transition:background .18s,color .18s}
+#mgPresets button:hover {background:#232326}
+#mgPresets [aria-pressed=true] {background:#e5e5e8;color:#101013;font-weight:600}
+.mg-fields {grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:23px}
+.stepper {display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;background:#131316;border:1px solid #333337;border-radius:7px;transition:border-color .2s}
+.stepper:focus-within {border-color:#bfbfc5}
+.stepper input {appearance:textfield;text-align:center;padding:0;border:none;background:none;font:600 17px 'Instrument Sans',sans-serif}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button {appearance:none}
+.stepper button {border:none;background:none;font:19px Arial;color:#bcbcc2;min-height:42px;border-radius:6px;transition:background .15s,transform .15s}
+.stepper button:hover {background:#262629;color:white}
+.stepper button:active {transform:scale(.88)}
+#mgError:not(:empty) {color:var(--down);margin-bottom:16px}
+.mg-summary {border-block:1px solid var(--line);padding-block:20px}
+.mg-stat {padding:0 0 0 24px}
+.mg-stat:first-child {padding-left:0}
+.mg-stat-val {font:550 clamp(21px,3vw,32px)/1.2 'Instrument Sans',sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.mg-table th,.mg-table td {min-width:0;padding:12px 8px;font-variant-numeric:tabular-nums;background:none}
+.mg-table :is(th,td):first-child {padding-left:0;min-width:0}
+.mg-table :is(th,td):last-child {padding-right:0}
+.mg-table tr {transition:background .18s}
+.mg-table tbody tr:hover {background:#151517}
+.mg-warn {padding:14px 0;line-height:1.55}
+@media(max-width:850px){
+ .mg-fields {grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+ #mgPresets {width:100%;margin-bottom:15px}
+ #mgPresets button {padding:5px 2px;font-size:clamp(11px,3vw,13px)}
+ #chat-martingale .view-heading {margin-bottom:16px}
+ .mg-summary {padding-block:14px}
+ .mg-stat {padding-left:14px}
+ .mg-stat-label,.mg-warn {font-size:12px}
+ .mg-table th,.mg-table td {font-size:12px;padding:10px 3px}
+}
+@media(max-width:365px){#mgPresets{display:grid}.stepper{grid-template-columns:32px minmax(0,1fr) 32px}}

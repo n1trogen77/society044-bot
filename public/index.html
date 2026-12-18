@@ -208,29 +208,29 @@
         </section>
 
         <section class="view" id="chat-martingale" hidden>
-          <div class="view-heading"><div><h1>Калькулятор Мартингейла</h1><p>Размер ставки, возврат и чистая P&amp;L для каждого шага.</p></div></div>
+          <div class="view-heading"><div><h1>Калькулятор Мартингейла</h1></div></div>
           <div class="split calculator-grid">
             <form class="panel calculator-form" id="mgForm" novalidate>
-              <div class="panel-head"><h2>Параметры расчёта</h2></div>
+              
               <div class="panel-body">
-                <h3 id="presetLabel">Пресет</h3>
-                <div class="segment preset-segment" id="mgPresets" role="group" aria-labelledby="presetLabel">
+                
+                <div class="segment preset-segment" id="mgPresets" role="group" aria-label="Набор параметров">
                   <button type="button" class="mg-preset" data-preset="safe" aria-pressed="false">Осторожный</button>
                   <button type="button" class="mg-preset" data-preset="standard" aria-pressed="false">Стандарт</button>
                   <button type="button" class="mg-preset" data-preset="aggressive" aria-pressed="false">Агрессивный</button>
                   <button type="button" class="mg-preset active" data-preset="custom" aria-pressed="true">Свой</button>
                 </div>
                 <div class="mg-fields">
-                  <label class="field">Ставка ($)<input type="number" id="mgBet" value="1" min="0.1" step="0.1"></label>
-                  <label class="field">Выплата (%)<input type="number" id="mgPayout" value="92" min="1" max="500" step="1"></label>
-                  <label class="field">Множитель (×)<input type="number" id="mgMulti" value="2.1" min="1.1" max="5" step="0.1"></label>
-                  <label class="field">Количество шагов<input type="number" id="mgSteps" value="5" min="1" max="15" step="1"></label>
+                  <div class="field"><label for="mgBet">Ставка ($)</label><div class="stepper"><button type="button" aria-label="Уменьшить — Ставка ($)" data-step="-1">−</button><input type="number" id="mgBet" value="1" min="0.1" step="0.1" required><button type="button" aria-label="Увеличить — Ставка ($)" data-step="1">+</button></div></div>
+                  <div class="field"><label for="mgPayout">Выплата (%)</label><div class="stepper"><button type="button" aria-label="Уменьшить — Выплата (%)" data-step="-1">−</button><input type="number" id="mgPayout" value="92" min="1" max="500" step="1" required><button type="button" aria-label="Увеличить — Выплата (%)" data-step="1">+</button></div></div>
+                  <div class="field"><label for="mgMulti">Множитель (×)</label><div class="stepper"><button type="button" aria-label="Уменьшить — Множитель (×)" data-step="-1">−</button><input type="number" id="mgMulti" value="2.1" min="1.1" max="5" step="0.1" required><button type="button" aria-label="Увеличить — Множитель (×)" data-step="1">+</button></div></div>
+                  <div class="field"><label for="mgSteps">Количество шагов</label><div class="stepper"><button type="button" aria-label="Уменьшить — Количество шагов" data-step="-1">−</button><input type="number" id="mgSteps" value="5" min="1" max="15" step="1" required><button type="button" aria-label="Увеличить — Количество шагов" data-step="1">+</button></div></div>
                 </div>
-                <button class="button primary wide" type="submit">Рассчитать</button>
+                <p id="mgError" role="alert"></p>
               </div>
             </form>
             <section class="panel calculator-output">
-              <div class="panel-head"><h2>Сценарий ставок</h2></div>
+              
               <div id="mgResult" aria-live="polite"></div>
             </section>
           </div>

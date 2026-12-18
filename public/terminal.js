@@ -649,6 +649,12 @@ function highlightPreset(preset) {
 }
 
 function calcMartingale() {
+  const invalid = calculatorInputs.map($).find(field => !field.validity.valid);
+  $('mgError').textContent = invalid ? invalid.labels[0].textContent + ' — ' + invalid.validationMessage : '';
+  if (invalid) {
+    $('mgResult').replaceChildren();
+    return;
+  }
   const bet = parseFloat($('mgBet').value) || 1;
   const payout = Math.max(1, parseFloat($('mgPayout').value) || 92);
   const multi = Math.max(1.1, parseFloat($('mgMulti').value) || 2.1);
@@ -667,10 +673,10 @@ function calcMartingale() {
   }
   $('mgResult').innerHTML = '<div class="mg-summary"><div class="mg-stat"><span class="mg-stat-label">Макс. ставка · шаг ' + steps
     + '</span><strong class="mg-stat-val">$' + currentBet.toFixed(2) + '</strong></div>'
-    + '<div class="mg-stat"><span class="mg-stat-label">Всего вложено</span><strong class="mg-stat-val">$' + totalInvested.toFixed(2)
+    + '<div class="mg-stat"><span class="mg-stat-label">Сумма ставок</span><strong class="mg-stat-val">$' + totalInvested.toFixed(2)
     + '</strong></div></div><div class="mg-table-wrap" tabindex="0" role="region" aria-label="Таблица ставок"><table class="mg-table">'
-    + '<thead><tr><th scope="col">Шаг</th><th scope="col">Ставка</th><th scope="col">Всего</th><th scope="col">Возврат</th><th scope="col">Чистая P&amp;L</th></tr></thead>'
-    + '<tbody>' + rows + '</tbody></table></div><p class="mg-warn">После каждого проигрыша ставка растёт. При серии проигрышей можно потерять всю выделенную сумму.</p>';
+    + '<thead><tr><th scope="col">Шаг</th><th scope="col">Ставка</th><th scope="col">Всего</th><th scope="col">Возврат</th><th scope="col">Итог</th></tr></thead>'
+    + '<tbody>' + rows + '</tbody></table></div><p class="mg-warn">Итог учитывает предыдущие потери. Если проиграть все шаги, потеряете всю сумму ставок.</p>';
 }
 
 $('mgPresets').addEventListener('click', event => {
@@ -680,7 +686,18 @@ $('mgPresets').addEventListener('click', event => {
   highlightPreset(preset);
   calcMartingale();
 });
-$('mgForm').addEventListener('input', () => highlightPreset('custom'));
+$('mgForm').addEventListener('input', () => {
+  highlightPreset('custom');
+  calcMartingale();
+});
+$('mgForm').addEventListener('click', event => {
+  const step = event.target.dataset.step;
+  if (!step) return;
+  const input = event.target.parentElement.querySelector('input');
+  if (step === '1') input.stepUp();
+  else input.stepDown();
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+});
 $('mgForm').addEventListener('submit', event => {
   event.preventDefault();
   calcMartingale();
