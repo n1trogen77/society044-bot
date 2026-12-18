@@ -220,6 +220,7 @@ app.get('/api/codes', requireAdmin, async (req, res) => {
 // ── Signal Engine Routes (verified members only) ─────────
 
 app.get('/api/signals', requireAuth, byUser('signals', 120, MIN), (req, res) => {
+  res.set('Cache-Control','no-store');
   res.json({ signals: signals.getState() });
 });
 
@@ -252,10 +253,12 @@ app.post('/api/signals/test-notify', requireAdmin, async (req, res) => {
 app.get('/api/signals/status', requireAdmin, (req, res) => {
   const state = signals.getState();
   const pairs = Object.entries(state).map(([pair, s]) => ({
-    pair, direction: s.direction, pct: s.pct, rsi: s.rsi, adx: s.adx, lastUpdate: s.lastUpdate,
+    pair, direction: s.direction, pct: s.confidence, rsi: s.rsi, adx: s.adx, lastUpdate: s.lastUpdate,
+    payout:s.payout, payoutAgeSec:s.payoutAgeSec, live:s.live, status:s.status,
   }));
   res.json({
     running: true,
+    feed: require('./lib/po-feed').diagnostics(),
     threshold: parseInt(process.env.SIGNAL_NOTIFY_THRESHOLD, 10) || 80,
     cooldownSec: (parseInt(process.env.SIGNAL_COOLDOWN_MS, 10) || 300000) / 1000,
     telegramConfigured: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),

@@ -9,7 +9,7 @@
   let records=[];
   const storeKey=()=> '044_signal_history_'+sessionUser.id;
   const live = p => p.status === 'live';
-  const payout = p => live(p) ? (Number.isFinite(p.payout)&&p.payout>0?p.payout+'%':'—') : statusLabels[p.status];
+  const payout = p => live(p) ? (Number.isFinite(p.payout)&&p.payout>0?p.payout+'%'+(p.payoutAgeSec>=60?' · '+Math.floor(p.payoutAgeSec/60)+' мин назад':''):'—') : statusLabels[p.status];
   const time = new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'});
   const dir = d => d==='long'?'Вверх':d==='short'?'Вниз':'Ждите';
   function record(signal) {
@@ -52,7 +52,7 @@
     const key=value=>value.toUpperCase().replace(/[^A-Z0-9]/g,'');
     const query=key($('marketSearch').value);
     const filtered=pairs.filter(p=>key(p.id).includes(query)&&(filter==='all'||(filter==='regular'&&!p.otc)||(filter==='otc'&&p.otc)||(filter==='saved'&&stars.has(p.id))));
-    filtered.sort((a,b)=>Number(live(b))-Number(live(a))||(ascending?1:-1)*(sort==='pay'?a.payout-b.payout:a.id.localeCompare(b.id)));
+    filtered.sort((a,b)=>Number(live(b))-Number(live(a))||(sort==='pay'?Number(a.payout==null)-Number(b.payout==null):0)||(ascending?1:-1)*(sort==='pay'?a.payout-b.payout:a.id.localeCompare(b.id)));
     $('sortPay').classList.toggle('sorted',sort==='pay');
     $('sortName').classList.toggle('sorted',sort==='name');
     const rows=filtered.map(p=>{

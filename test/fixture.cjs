@@ -67,13 +67,16 @@ module.exports = async function fixture() {
   const bot=require('../lib/tg-bot');
   const message=(id,text)=>bot.processUpdate({message:{chat:{id,type:'private'},from:{id,username:'test'+id},text}});
   const pair='EUR/USD OTC';
-  const base=Math.floor(Date.now()/60000)*60000;
+  const base=Date.now();
+  let pulse;
   feed.start=()=>{
     feed.connected=true;
     const points=Array.from({length:1000},(_,i)=>[base-(1000-i)*5000,1.08+i*0.00005+Math.sin(i)*0.0006,0]);
     feed._emit('history',{pair,closes:points.filter((_,i)=>i%12===11).map(p=>p[1]),lastBucket:base/60000-1,source:'test'});
     feed._emit('historyPoints',{pair,points});
-    feed._emit('price',{pair,price:1.13,time:base});
+    const refresh=()=>feed._dispatch('updateStream',[['EURUSD_otc',Date.now(),1.13]]);
+    refresh();
+    pulse=setInterval(refresh,500);
   };
   require('../lib/analyzer').init();
   signals.start();
@@ -81,6 +84,7 @@ module.exports = async function fixture() {
   await once(server,'listening');
   const url='http://127.0.0.1:'+server.address().port;
   const close=async()=>{
+    clearInterval(pulse);
     signals.stop();
     https.request=request;
     server.closeAllConnections();
