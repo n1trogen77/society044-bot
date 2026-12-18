@@ -88,8 +88,8 @@ module.exports = async function fixture() {
   return {url,close,feed,pair,requests,sent,sql,schema,message,async approve(uid='777777',id=45){
     await message(id,uid);
     await message(91,'/approve '+uid);
-    const msg=sent.findLast(x=>x.chat_id==id && x.text.includes('S044-'));
-    assert.match(msg.text,/https:\/\/terminal\.example\.test\/#\/register/);
-    return msg.text.match(/S044-[A-F0-9]{4}-[A-F0-9]{4}/)[0];
+    const msg=sent.findLast(x=>x.chat_id==id && (x.caption||x.text||'').includes('S044-'));
+    assert.equal(msg.reply_markup.inline_keyboard[0][0].url,'https://terminal.example.test/#/register');
+    return (msg.caption||msg.text).match(/S044-[A-F0-9]{4}-[A-F0-9]{4}/)[0];
   }};
 };

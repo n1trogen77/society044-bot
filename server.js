@@ -277,7 +277,7 @@ app.post('/api/po/manual-ssid', requireAuth, async (req, res) => {
 // Diagnostic: direct HTTP login (bypasses Puppeteer)
 app.post('/api/po/direct-login', (req, res, next) => {
   // Allow admin key OR normal auth
-  if (req.headers['x-admin-key'] === process.env.ADMIN_KEY) return next();
+  if (ADMIN_KEY && req.headers['x-admin-key'] === ADMIN_KEY) return next();
   requireAuth(req, res, next);
 }, async (req, res) => {
   const { email, password } = req.body;

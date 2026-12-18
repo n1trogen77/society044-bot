@@ -22,6 +22,16 @@ test('Telegram → registration → terminal → logout',async t=>{
   await f.message(47,'/approve 777777');
   assert.equal((await f.sql.query('SELECT * FROM invite_codes')).rows.length,0);
   const inviteCode=await f.approve();
+  await t.test('approved banner and private recovery open the registration page',async()=>{
+    const banner=f.sent.find(x=>x.chat_id==45 && x.caption?.includes(inviteCode));
+    assert.match(banner.photo,/\/tg-approved\.png\?v=[0-9a-f]{10}$/);
+    await f.message(45,'/start');
+    assert.ok(f.sent.at(-1).text.includes(inviteCode));
+    assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].url,'https://terminal.example.test/#/register');
+    const before=f.sent.length;
+    await require('../lib/tg-bot').processUpdate({message:{chat:{id:-100,type:'group'},from:{id:45},text:'777777'}});
+    assert.equal(f.sent.length,before);
+  });
   await t.test('Telegram approval persists through init and retries',async()=>{
     await f.sql.exec(f.schema);
     await f.message(91,'/approve 777777');
@@ -33,6 +43,12 @@ test('Telegram → registration → terminal → logout',async t=>{
   const user=await api('register',null,{email,password,inviteCode:inviteCode.toLowerCase()});
   assert.equal(user.ok,true);
   const token=user.token;
+  await t.test('used code leads to sign in without exposing it again',async()=>{
+    await f.message(45,'/start');
+    assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].url,'https://terminal.example.test/#/login');
+    assert.ok(!JSON.stringify(f.sent.at(-1)).includes(inviteCode));
+    assert.equal((await api('me',token)).email,email);
+  });
   await t.test('one-use invite, rollback and competing requests',async()=>{
     assert.equal((await api('register',null,{email:'new@example.test',password,inviteCode})).error,'invalid_code');
     const code=await f.approve('888888',46);
