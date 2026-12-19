@@ -90,6 +90,23 @@ async function run() {
     const {token} = await api('login',{email,password});
     assert.ok(token);
     assert.equal((await api('me',null,token)).email,email);
+    console.log('STEP старая регистрация без метки');
+    const old='00123456';
+    await f.sql.query('INSERT INTO partner_legacy_referrals (po_uid) VALUES ($1)',[old]);
+    await f.message(77,old);
+    await f.message(91,'/pending');
+    assert.match(f.sent.at(-1).text,/00123456.*77.*Проверь владельца/);
+    await f.message(91,'/bindlegacy '+old+' 77');
+    const untagged=async usd=>{
+      const q=new URLSearchParams({uid:old,key,usd,event:'first',tag:''});
+      assert.equal((await fetch(f.url+'/api/partner/credit?'+q)).status,200);
+    };
+    await untagged('5');
+    assert.equal((await f.sql.query('SELECT code FROM invite_codes')).rows.length,1);
+    await untagged('10');
+    await untagged('10');
+    assert.equal((await f.sql.query('SELECT code FROM invite_codes')).rows.length,2);
+    assert.equal(f.sent.filter(m=>m.chat_id==77 && /S044-/.test(m.caption||m.text)).length,1);
   } finally { await f.close(); }
   console.log('S044_FLOW_OK');
 }

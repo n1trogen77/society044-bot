@@ -140,3 +140,28 @@ CREATE TABLE IF NOT EXISTS partner_credits (
   largest_usd_cents BIGINT NOT NULL CHECK (largest_usd_cents > 0),
   credited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- A report row alone never proves who controls a Telegram chat. Keep untagged
+-- deposits separate and invisible until the owner has been independently checked.
+ALTER TABLE partner_legacy_referrals ADD COLUMN IF NOT EXISTS verified_tg_id TEXT UNIQUE REFERENCES partner_link_tags(tg_user_id);
+ALTER TABLE partner_legacy_referrals ADD COLUMN IF NOT EXISTS verified_by TEXT;
+ALTER TABLE partner_legacy_referrals ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
+ALTER TABLE partner_legacy_referrals ADD COLUMN IF NOT EXISTS untagged_cents BIGINT CHECK (untagged_cents > 0);
+
+CREATE OR REPLACE VIEW partner_access_credits AS
+SELECT candidate.po_uid, candidate.tag, MAX(candidate.amount) AS largest_usd_cents
+FROM (
+  SELECT po_uid, tag, largest_usd_cents AS amount FROM partner_credits
+  UNION ALL
+  SELECT h.po_uid, t.tag, h.untagged_cents
+  FROM partner_legacy_referrals h JOIN partner_link_tags t ON t.tg_user_id=h.verified_tg_id
+  WHERE h.untagged_cents IS NOT NULL AND h.verified_at IS NOT NULL AND h.verified_by IS NOT NULL
+) candidate
+LEFT JOIN partner_registrations p ON p.po_uid=candidate.po_uid
+LEFT JOIN partner_credits c ON c.po_uid=candidate.po_uid
+LEFT JOIN partner_legacy_referrals l ON l.po_uid=candidate.po_uid
+LEFT JOIN partner_link_tags owner_tag ON owner_tag.tg_user_id=l.verified_tg_id
+WHERE (p.tag IS NULL OR p.tag=candidate.tag)
+  AND (c.tag IS NULL OR c.tag=candidate.tag)
+  AND (l.verified_tg_id IS NULL OR owner_tag.tag=candidate.tag)
+GROUP BY candidate.po_uid,candidate.tag;
