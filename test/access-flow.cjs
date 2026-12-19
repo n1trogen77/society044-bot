@@ -14,6 +14,9 @@ async function run() {
   const f = await fixture({market:false});
   try {
     const bot = require('../lib/tg-bot');
+    await f.message(91,'/diagnostics');
+    assert.match(f.sent.at(-1).text,/База и таблицы — доступны/);
+    assert.match(f.sent.at(-1).text,/Ключ постбэков — настроен/);
     const uid = '01234567', id = 61;
     console.log('STEP ссылка');
     await f.message(id,'/start');
