@@ -5,12 +5,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test test/integration.test.cjs test/security.test.cjs test/feed.test.cjs test/uid.test.cjs test/email.test.cjs"
-  },
-  "devDependencies": {
-    "@electric-sql/pglite": "0.6.3"
+    "test": "node --test test/integration.test.cjs test/security.test.cjs test/feed.test.cjs test/uid.test.cjs test/email.test.cjs test/admin-flow.test.cjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "express": "^4.21.0",
     "pg": "^8.13.0",
     "ws": "^8.18.0",

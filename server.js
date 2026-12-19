@@ -449,7 +449,13 @@ app.use((err, req, res, next) => {
 
 // ── Startup ──────────────────────────────────────────────
 module.exports = { app, server };
-if (require.main === module) {
+if (require.main === module && process.env.RAILWAY_SERVICE_NAME === 'society044-testflow') {
+  // One-shot staging job. Never start the public API, live feed or Telegram polling.
+  const result = require('node:child_process').spawnSync(process.execPath,
+    ['--test', 'test/admin-flow.test.cjs', 'test/uid.test.cjs'],
+    {stdio:'inherit', env:{PATH:process.env.PATH}, timeout:120000});
+  process.exitCode = result.status ?? 1;
+} else if (require.main === module) {
   (async () => {
     await initDb();
 

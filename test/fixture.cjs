@@ -7,7 +7,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 // Only run in a separate test process. No polling, production DB, feed or network services.
-module.exports = async function fixture() {
+module.exports = async function fixture({market = true} = {}) {
   Object.assign(process.env,{
     TELEGRAM_BOT_TOKEN:'test-only', TELEGRAM_CHAT_ID:'test-channel', TG_ADMIN_IDS:'91',
     ADMIN_KEY:'test-admin-key-0123456789abcdef', TERMINAL_URL:'https://terminal.example.test',
@@ -83,14 +83,16 @@ module.exports = async function fixture() {
     refresh();
     pulse=setInterval(refresh,500);
   };
-  require('../lib/analyzer').init();
-  signals.start();
+  if (market) {
+    require('../lib/analyzer').init();
+    signals.start();
+  }
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   const url='http://127.0.0.1:'+server.address().port;
   const close=async()=>{
     clearInterval(pulse);
-    signals.stop();
+    if (market) signals.stop();
     https.request=request;
     server.closeAllConnections();
     server.close();
