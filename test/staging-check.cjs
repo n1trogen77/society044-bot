@@ -37,6 +37,6 @@ async function check() {
   console.log('S044_DIAGNOSTICS_OK private admin only, disconnected parent detected');
   await send(91,'/testflow');
   assert.match(sent.at(-1).text,/Симуляция пройдена/);
-  console.log('S044_ADMIN_FLOW_OK simulated Telegram, UID, registration, $5 pending, $10 approved, single invite, email, login, me, isolated DB');
+  console.log('S044_ADMIN_FLOW_OK simulated Telegram, historical UID, registration, $5 pending, $10 approved, single invite, email, login, me, isolated DB');
 }
 check().catch(err=>{console.error(err.message); process.exitCode=1;});

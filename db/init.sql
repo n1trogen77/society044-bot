@@ -130,6 +130,10 @@ CREATE TABLE IF NOT EXISTS partner_registrations (
   tag TEXT NOT NULL REFERENCES partner_link_tags(tag),
   received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- The client report proves referral membership only, never Telegram ownership or payment.
+CREATE TABLE IF NOT EXISTS partner_legacy_referrals (
+  po_uid TEXT PRIMARY KEY CHECK (po_uid ~ '^[0-9]{8,9}$')
+);
 CREATE TABLE IF NOT EXISTS partner_credits (
   po_uid TEXT PRIMARY KEY,
   tag TEXT NOT NULL REFERENCES partner_link_tags(tag),

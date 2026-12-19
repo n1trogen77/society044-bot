@@ -121,12 +121,12 @@ test('Registration attribution, UID correction, delayed events and private statu
   assert.equal(await post({tag:other}),200);
   assert.equal((await f.sql.query('SELECT * FROM partner_registrations')).rows.length,1);
   await f.message(72,uid);
-  assert.match(last().text,/пока не подтверждена/);
+  assert.match(last().text,/UID пока не найден/);
   const change=last().reply_markup.inline_keyboard[0][1].callback_data;
   await click(72,change,71);
   assert.equal((await row(72)).po_uid,uid);
   await f.message(71,'ID'+uid);
-  assert.match(last().text,/Регистрация подтверждена/);
+  assert.match(last().text,/UID найден/);
   assert.equal(last().reply_markup.inline_keyboard[0][0].text,'Проверить депозит');
   assert.equal((await row(71)).status,'pending');
   const old=last().reply_markup.inline_keyboard[0][1].callback_data;
@@ -138,7 +138,7 @@ test('Registration attribution, UID correction, delayed events and private statu
   assert.equal((await row(72)).uid_failures,0);
   assert.equal(await post({event:'first',usd:'5'}),200);
   await click(71,'access_status');
-  assert.match(last().text,/ниже порога/);
+  assert.match(last().text,/ниже минимума/);
   assert.equal(await post({event:'repeat',usd:'10'}),200);
   assert.equal((await row(71)).status,'approved');
   await click(71,old);
@@ -146,4 +146,34 @@ test('Registration attribution, UID correction, delayed events and private statu
   await f.message(73,uid);
   assert.match(last().text,/UID уже привязан/);
   assert.equal((await row(73)).uid_failures,1);
+});
+
+test('Historical UID lookup does not bind accounts or reveal another chat’s deposit',async t=>{
+  const f=await fixture({market:false}); t.after(f.close);
+  const key=process.env.PO_POSTBACK_SECRET=require('crypto').randomBytes(32).toString('hex');
+  const uid='001122334';
+  const bot=require('../lib/tg-bot');
+  const last=()=>f.sent.at(-1).text;
+  await f.message(42,uid);
+  await f.sql.query('INSERT INTO partner_legacy_referrals (po_uid) VALUES ($1) ON CONFLICT DO NOTHING',[uid]);
+  await f.sql.exec(f.schema);
+  await f.message(42,'/start');
+  assert.match(last(),/UID найден/);
+  assert.match(last(),/поддержку/);
+  const join=async id=>bot.processUpdate({callback_query:{id:'tap',data:'join_team',from:{id},message:{chat:{id,type:'private'}}}});
+  await join(43);
+  const tag=new URL(f.sent.at(-1).reply_markup.inline_keyboard[0][0].url).searchParams.get('sub_id1');
+  await f.message(43,uid);
+  assert.match(last(),/UID найден/);
+  await join(42);
+  const credit=async usd=>fetch(f.url+'/api/partner/credit?'+new URLSearchParams({uid,key,tag,event:'first',usd}));
+  assert.equal((await credit('5')).status,200);
+  await f.message(42,'/start');
+  assert.doesNotMatch(last(),/ниже минимума|Pocket Partners|S044-/);
+  await f.message(43,'/start');
+  assert.match(last(),/ниже минимума/);
+  assert.equal((await f.sql.query('SELECT * FROM invite_codes')).rows.length,0);
+  assert.equal((await credit('10')).status,200);
+  const rows=(await f.sql.query("SELECT tg_user_id FROM partner_requests WHERE status='approved'")).rows;
+  assert.deepEqual(rows,[{tg_user_id:'43'}]);
 });

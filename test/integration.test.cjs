@@ -46,11 +46,12 @@ test('Telegram → registration → terminal → logout',async t=>{
   await t.test('six preview pages reuse one message and never issue a real invite or open links',async()=>{
     await f.message(91,'/preview');
     let page=f.sent.at(-1);
-    const expected=[/Привет/,/Как получить/,/пока не подтверждена/,/Регистрация подтверждена/,/S044-XXXX-XXXX/,/С возвращением/];
+    const expected=[/Привет/,/Как получить/,/UID пока не найден/,/UID найден/,/S044-XXXX-XXXX/,/С возвращением/];
     for(let i=0;i<6;i++){
       const caption=page.media?.caption||page.caption;
       assert.ok(caption.includes((i+1)+' из 6'));
       assert.match(caption,expected[i]);
+      assert.doesNotMatch(caption,/Pocket Partners|подтвердил регистрацию|персональн|постбэк/i);
       assert.ok(caption.length<=1024);
       const buttons=page.reply_markup.inline_keyboard.flat();
       assert.ok(buttons.every(b=>!b.url && b.callback_data.startsWith('preview:')));
