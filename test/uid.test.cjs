@@ -8,13 +8,13 @@ test('Telegram UID limits and eligibility',async t=>{
   const send=async (id,input)=>{await f.message(id,input);return f.sent.at(-1).text||f.sent.at(-1).caption};
   delete process.env.MIN_DEPOSIT;
   assert.match(await send(80,'/start'),/10 \$/);
-  assert.match(await send(80,'привет'),/12345678/);
+  assert.match(await send(80,'привет'),/8 или 9 цифр.*123456789/s);
   assert.equal(await state(80),undefined);
   assert.match(await send(80,'1234567'),/3 попытки/);
   await f.sql.exec(f.schema);
   assert.match(await send(80,'ID12345678'),/2 попытки/);
   assert.match(await send(80,'123 45678'),/1 попытка/);
-  assert.match(await send(80,'123456789'),/заблокирован на 24 часа/);
+  assert.match(await send(80,'1234567890'),/заблокирован на 24 часа/);
   const row=await state(80);
   assert.equal(row.status,'banned');
   assert.ok(Math.abs(+row.ban_until-Date.now()-86400000)<15000);
@@ -62,6 +62,9 @@ test('Pocket Partners credits are authenticated, linked to a Telegram user and i
   assert.equal(await tagFor(63),tag);assert.notEqual(other,tag);
   const count=async()=> (await f.sql.query('SELECT * FROM invite_codes')).rows.length;
   const uid='01234567';
+  assert.equal(await credit('0123456',tag),400);
+  assert.equal(await credit('0123456789',tag),400);
+  assert.equal(await credit('01234567A',tag),400);
   await f.message(63,uid);
   assert.equal(await credit(uid,tag,'10','first','bad'),403);
   assert.equal(await credit(uid,tag,'10','attempt'),400);
@@ -83,4 +86,11 @@ test('Pocket Partners credits are authenticated, linked to a Telegram user and i
   assert.equal(await count(),2);
   assert.equal(await credit('11111111',''),204);
   assert.equal(await count(),2);
+  const third=await tagFor(66);
+  assert.equal(await credit('012345678',third),200);
+  await f.message(66,'012345678');
+  assert.equal(await count(),3);
+  assert.equal((await f.sql.query("SELECT po_uid FROM partner_requests WHERE tg_user_id='66'")).rows[0].po_uid,'012345678');
+  assert.equal(await credit('012345678',third),200);
+  assert.equal(await count(),3);
 });

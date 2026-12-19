@@ -17,9 +17,10 @@ async function run() {
     await f.message(91,'/diagnostics');
     assert.match(f.sent.at(-1).text,/База и таблицы — доступны/);
     assert.match(f.sent.at(-1).text,/Ключ постбэков — настроен/);
-    const uid = '01234567', id = 61;
+    const uid = '123456789', id = 61;
     console.log('STEP ссылка');
     await f.message(id,'/start');
+    assert.match(f.sent.at(-1).caption,/8 или 9 цифр/);
     assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].text,'Получить доступ');
     const data = f.sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data;
     assert.equal(data,'join_team');
