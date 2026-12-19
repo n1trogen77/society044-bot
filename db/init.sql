@@ -125,6 +125,11 @@ CREATE TABLE IF NOT EXISTS partner_link_tags (
   tg_user_id TEXT PRIMARY KEY,
   tag TEXT NOT NULL UNIQUE
 );
+CREATE TABLE IF NOT EXISTS partner_registrations (
+  po_uid TEXT PRIMARY KEY,
+  tag TEXT NOT NULL REFERENCES partner_link_tags(tag),
+  received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 CREATE TABLE IF NOT EXISTS partner_credits (
   po_uid TEXT PRIMARY KEY,
   tag TEXT NOT NULL REFERENCES partner_link_tags(tag),

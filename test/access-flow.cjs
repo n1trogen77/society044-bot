@@ -36,8 +36,13 @@ async function run() {
     assert.match(f.sent.at(-1).text,/автоматически/);
     const refresh = f.sent.at(-1).reply_markup.inline_keyboard[0][0];
     assert.equal(refresh.text,'Обновить статус');
+    assert.match(f.sent.at(-1).text,/пока не подтверждена/);
+    console.log('STEP партнёрская регистрация');
+    const registration=new URLSearchParams({event:'registration',uid,tag,key});
+    assert.equal((await fetch(f.url+'/api/partner/credit?'+registration)).status,200);
     await bot.processUpdate({callback_query:{id:'refresh',data:refresh.callback_data,from:{id},message:{chat:{id,type:'private'}}}});
-    assert.match(f.sent.at(-1).text,/Ожидаем подтверждение/);
+    assert.match(f.sent.at(-1).text,/Регистрация подтверждена/);
+    assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].text,'Проверить депозит');
     await f.message(91,'/approve '+uid);
     await f.message(91,'/reject '+uid);
     const status = async () => (await f.sql.query('SELECT status FROM partner_requests WHERE po_uid=$1',[uid])).rows[0].status;
