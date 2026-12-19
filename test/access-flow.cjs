@@ -20,6 +20,7 @@ async function run() {
     const uid = '01234567', id = 61;
     console.log('STEP ссылка');
     await f.message(id,'/start');
+    assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].text,'Получить доступ');
     const data = f.sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data;
     assert.equal(data,'join_team');
     await bot.processUpdate({callback_query:{id:'test',data,from:{id},message:{chat:{id,type:'private'}}}});
@@ -27,7 +28,17 @@ async function run() {
     const tag = url.searchParams.get('sub_id1');
     assert.match(tag,/^[a-f0-9]{32}$/);
     console.log('STEP заявка');
+    const before = f.sent.length;
     await f.message(id,uid);
+    assert.equal(f.sent.length,before+1);
+    assert.equal(f.sent.at(-1).chat_id,id);
+    assert.match(f.sent.at(-1).text,/автоматически/);
+    const refresh = f.sent.at(-1).reply_markup.inline_keyboard[0][0];
+    assert.equal(refresh.text,'Обновить статус');
+    await bot.processUpdate({callback_query:{id:'refresh',data:refresh.callback_data,from:{id},message:{chat:{id,type:'private'}}}});
+    assert.match(f.sent.at(-1).text,/Ожидаем подтверждение/);
+    await f.message(91,'/approve '+uid);
+    await f.message(91,'/reject '+uid);
     const status = async () => (await f.sql.query('SELECT status FROM partner_requests WHERE po_uid=$1',[uid])).rows[0].status;
     assert.equal(await status(),'pending');
     const credit = async (usd,event,marker=tag) => {

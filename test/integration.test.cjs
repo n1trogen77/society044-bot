@@ -46,7 +46,7 @@ test('Telegram → registration → terminal → logout',async t=>{
   await t.test('six preview pages reuse one message and never issue a real invite or open links',async()=>{
     await f.message(91,'/preview');
     let page=f.sent.at(-1);
-    const expected=[/Привет/,/Как получить/,/Заявка на проверке/,/не прошла проверку/,/S044-XXXX-XXXX/,/С возвращением/];
+    const expected=[/Привет/,/Как получить/,/Ожидаем подтверждение депозита/,/Не удалось подтвердить доступ/,/S044-XXXX-XXXX/,/С возвращением/];
     for(let i=0;i<6;i++){
       const caption=page.media?.caption||page.caption;
       assert.ok(caption.includes((i+1)+' из 6'));
@@ -120,7 +120,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     const before=f.sent.length;
     await f.message(45,'/start');
     assert.equal(f.sent.length,before+1);
-    assert.match(f.sent.at(-1).text,/на проверке/);
+    assert.match(f.sent.at(-1).text,/Автоматическая выдача временно недоступна/);
     assert.equal((await f.sql.query('SELECT attempts_today FROM partner_requests')).rows[0].attempts_today,1);
   });
   await f.message(47,'/approve 77777700');
