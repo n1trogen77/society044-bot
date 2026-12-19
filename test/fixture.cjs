@@ -96,7 +96,7 @@ module.exports = async function fixture() {
     server.close();
     await sql.close();
   };
-  return {url,close,feed,pair,requests,sent,sql,schema,message,telegram,mails,mail,async approve(uid='777777',id=45){
+  return {url,close,feed,pair,requests,sent,sql,schema,message,telegram,mails,mail,async approve(uid='77777700',id=45){
     await message(id,uid);
     await message(91,'/approve '+uid);
     const msg=sent.findLast(x=>x.chat_id==id && (x.caption||x.text||'').includes('S044-'));

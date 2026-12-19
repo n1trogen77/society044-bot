@@ -86,6 +86,8 @@ app.use(express.json({ limit: '100kb' }));
 // ── Global API throttle per IP ───────────────────────────
 app.use('/api/', rl.limiter({ name: 'api', limit: 300, windowMs: MIN, keyFn: req => req.ip }));
 
+app.get('/api/partner/credit', tgBot.partnerPostback);
+
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
 // ── Auth helpers ─────────────────────────────────────────

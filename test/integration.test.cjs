@@ -115,7 +115,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.equal(f.sent.at(-1).text,f.sent.at(-2).caption);
     assert.deepEqual(f.sent.at(-1).reply_markup.inline_keyboard.flat().map(b=>b.url),[process.env.PARTNER_LINK]);
   });
-  await f.message(45,'777777');
+  await f.message(45,'77777700');
   await t.test('checking the status does not resubmit a pending request',async()=>{
     const before=f.sent.length;
     await f.message(45,'/start');
@@ -123,7 +123,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.match(f.sent.at(-1).text,/на проверке/);
     assert.equal((await f.sql.query('SELECT attempts_today FROM partner_requests')).rows[0].attempts_today,1);
   });
-  await f.message(47,'/approve 777777');
+  await f.message(47,'/approve 77777700');
   assert.equal((await f.sql.query('SELECT * FROM invite_codes')).rows.length,0);
   const inviteCode=await f.approve();
   await t.test('approved banner and private recovery open the registration page',async()=>{
@@ -133,13 +133,13 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.ok(f.sent.at(-1).caption.includes(inviteCode));
     assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].url,'https://terminal.example.test/#/register');
     const before=f.sent.length;
-    await require('../lib/tg-bot').processUpdate({message:{chat:{id:-100,type:'group'},from:{id:45},text:'777777'}});
+    await require('../lib/tg-bot').processUpdate({message:{chat:{id:-100,type:'group'},from:{id:45},text:'77777700'}});
     assert.equal(f.sent.length,before);
   });
   await t.test('Telegram approval persists through init and retries',async()=>{
     await f.sql.exec(f.schema);
-    await f.message(91,'/approve 777777');
-    await f.message(91,'/reject 777777');
+    await f.message(91,'/approve 77777700');
+    await f.message(91,'/reject 77777700');
     assert.equal((await f.sql.query('SELECT * FROM invite_codes')).rows.length,1);
     assert.equal((await f.sql.query('SELECT status FROM partner_requests')).rows[0].status,'approved');
     assert.equal((await f.sql.query('SELECT invite_code FROM partner_requests')).rows[0].invite_code,inviteCode);
@@ -154,18 +154,18 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.equal((await api('me',token)).email,email);
   });
   await t.test('rejection reason is safe in Telegram HTML and resubmission still works',async()=>{
-    await f.message(48,'ID123456');
-    await f.message(91,'/reject 123456 A < B & C');
+    await f.message(48,'12345600');
+    await f.message(91,'/reject 12345600 A < B & C');
     assert.equal(f.sent.at(-1).chat_id,'48');
     assert.match(f.sent.at(-1).text,/A &lt; B &amp; C/);
     assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data,'join_team');
-    await f.message(48,'123456');
+    await f.message(48,'12345600');
     assert.equal((await f.sql.query("SELECT status FROM partner_requests WHERE tg_user_id='48'")).rows[0].status,'pending');
     for (const msg of f.sent.filter(x=>x.photo)) assert.ok(msg.caption.length<=1024);
   });
   await t.test('one-use invite, rollback and competing requests',async()=>{
     assert.equal((await api('register',null,{email:'new@example.test',password,inviteCode})).error,'invalid_code');
-    const code=await f.approve('888888',46);
+    const code=await f.approve('88888800',46);
     assert.equal((await api('register',null,{email,password,inviteCode:code})).error,'email_taken');
     const attempts=await Promise.all([1,2].map(n=>api('register',null,{email:n+email,password,inviteCode:code})));
     assert.deepEqual(attempts.map(r=>r.status).sort(),[200,400]);
@@ -238,7 +238,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.equal(result.analysis.direction,'CALL');
     assert.equal(f.requests[0].messages[0].content[0].source.data,image);
     assert.equal((await api('analysis/history',token)).analyses[0].id,result.id);
-    const second=await api('register',null,{email:'second@example.test',password,inviteCode:await f.approve('999999',49)});
+    const second=await api('register',null,{email:'second@example.test',password,inviteCode:await f.approve('99999900',49)});
     assert.equal((await api('analysis/history',second.token)).analyses.length,0);
     delete process.env.ANTHROPIC_API_KEY;
     assert.equal((await api('analysis',token,{image})).status,503);

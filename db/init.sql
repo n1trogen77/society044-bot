@@ -116,3 +116,18 @@ CREATE TABLE IF NOT EXISTS email_codes (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_email_codes_lookup ON email_codes(email, purpose);
+
+-- Keep failed UID checks separate from submitted applications.
+ALTER TABLE partner_requests ADD COLUMN IF NOT EXISTS uid_failures INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE partner_requests ADD COLUMN IF NOT EXISTS last_failure_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS partner_link_tags (
+  tg_user_id TEXT PRIMARY KEY,
+  tag TEXT NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS partner_credits (
+  po_uid TEXT PRIMARY KEY,
+  tag TEXT NOT NULL REFERENCES partner_link_tags(tag),
+  largest_usd_cents BIGINT NOT NULL CHECK (largest_usd_cents > 0),
+  credited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

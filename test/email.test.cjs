@@ -28,7 +28,7 @@ test('email verification and password reset', async t => {
   const ageCodes = () => f.sql.query("UPDATE email_codes SET created_at = NOW() - INTERVAL '2 minutes'");
 
   const email = 'Member@Example.test', norm = 'member@example.test', password = 'first-password-1';
-  const invite = await f.approve('556001', 71);
+  const invite = await f.approve('55600100', 71);
 
   await t.test('UI config advertises email features', async () => {
     assert.deepEqual(await api('auth/config'), { status: 200, emailVerification: true, passwordReset: true });
@@ -120,7 +120,7 @@ test('email verification and password reset', async t => {
 
   await t.test('failed delivery is reported and leaves no usable code', async () => {
     rl.reset(); await ageCodes();
-    const code2 = await f.approve('556002', 72);
+    const code2 = await f.approve('55600200', 72);
     f.mail.fail = true;
     try {
       const r = await api('register', null, { email: 'late@example.test', password, inviteCode: code2 });

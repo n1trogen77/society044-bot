@@ -22,7 +22,7 @@ test('security hardening', async t => {
   };
 
   const password = 'correct-horse-9';
-  const code1 = await f.approve('555001', 61);
+  const code1 = await f.approve('55500100', 61);
   const user = await api('register', null, { email: 'Trader@Example.test', password, inviteCode: code1 });
   assert.equal(user.ok, true);
 
@@ -73,7 +73,7 @@ test('security hardening', async t => {
   await t.test('email is case-insensitive and normalized; password policy enforced', async () => {
     rl.reset();
     assert.equal((await api('login', null, { email: 'TRADER@example.TEST', password })).ok, true);
-    const code2 = await f.approve('555002', 62);
+    const code2 = await f.approve('55500200', 62);
     assert.equal((await api('register', null, { email: 'trader@EXAMPLE.test', password, inviteCode: code2 })).error, 'email_taken');
     assert.equal((await api('register', null, { email: 'new@example.test', password: 'short7!', inviteCode: code2 })).error, 'password_too_short');
     assert.equal((await api('register', null, { email: 'not-an-email', password, inviteCode: code2 })).error, 'invalid_email');
