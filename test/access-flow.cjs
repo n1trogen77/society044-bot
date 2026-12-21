@@ -25,7 +25,7 @@ async function run() {
     const data = f.sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data;
     assert.equal(data,'join_team');
     await bot.processUpdate({callback_query:{id:'test',data,from:{id},message:{chat:{id,type:'private'}}}});
-    assert.match(f.sent.at(-1).caption,/8 или 9 цифр/);
+    assert.match(f.sent.at(-1).caption,/123456789/);
     assert.match(f.sent.at(-1).caption,/депозит|Пополни счёт/);
     const url = new URL(f.sent.at(-1).reply_markup.inline_keyboard[0][0].url);
     const tag = url.searchParams.get('sub_id1');

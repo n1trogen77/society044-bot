@@ -10,7 +10,7 @@ test('Telegram UID limits and eligibility',async t=>{
   assert.doesNotMatch(await send(79,'/start'),/\$/,'welcome shows no conditions');
   await require('../lib/tg-bot').processUpdate({callback_query:{id:'deposit',data:'join_team',from:{id:79},message:{chat:{id:79,type:'private'}}}});
   assert.match(f.sent.at(-1).caption,/10 \$/,'default deposit is shown on the access step');
-  assert.match(await send(80,'привет'),/8 или 9 цифр.*123456789/s);
+  assert.match(await send(80,'привет'),/номер счёта.*123456789/s);
   assert.equal(await state(80),undefined);
   assert.match(await send(80,'1234567'),/3 попытки/);
   await f.sql.exec(f.schema);
