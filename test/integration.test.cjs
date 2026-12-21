@@ -2,6 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fixture=require('./fixture.cjs');
+const said=m=>m?.text??m?.caption??m?.media?.caption??'';
 
 test('Telegram → registration → terminal → logout',async t=>{
   const f=await fixture();
@@ -25,12 +26,12 @@ test('Telegram → registration → terminal → logout',async t=>{
   await t.test('preview requires an admin in a private chat, including direct links and callbacks',async()=>{
     for (const command of ['/preview','/start preview','/preview@Society044_bot']) {
       await f.message(45,command);
-      assert.match(f.sent.at(-1).text,/только администратору/);
+      assert.match(said(f.sent.at(-1)),/только администратору/);
     }
     await f.message(45,'/help');
-    assert.doesNotMatch(f.sent.at(-1).text,/preview/);
+    assert.doesNotMatch(said(f.sent.at(-1)),/preview/);
     await f.message(91,'/help');
-    assert.match(f.sent.at(-1).text,/\/preview/);
+    assert.match(said(f.sent.at(-1)),/\/preview/);
     const before=f.sent.length;
     await bot.processUpdate({message:{chat:{type:'group',id:-99},from:{id:91},text:'/preview'}});
     assert.equal(f.sent.length,before);
@@ -39,9 +40,9 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.match(page.caption,/1 из 6/);
     await previewClick(page,'preview:1',45);
     assert.equal(f.telegram.methods.at(-1),'answerCallbackQuery');
-    assert.match(f.sent.at(-1).text,/Только для администраторов/);
+    assert.match(said(f.sent.at(-1)),/Только для администраторов/);
     await previewClick(page,'preview:5');
-    assert.match(f.sent.at(-1).text,/заново/);
+    assert.match(said(f.sent.at(-1)),/заново/);
   });
   await t.test('six preview pages reuse one message and never issue a real invite or open links',async()=>{
     await f.message(91,'/preview');
@@ -80,7 +81,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     try { await f.message(91,'/preview'); } finally { f.telegram.failPhotos=false; }
     await previewClick(f.sent.at(-1),'preview:1',91,false);
     assert.equal(f.telegram.methods.at(-1),'editMessageText');
-    assert.match(f.sent.at(-1).text,/2 из 6/);
+    assert.match(said(f.sent.at(-1)),/2 из 6/);
     await previewClick(f.sent.at(-1),'preview:close',91,false);
     assert.deepEqual(f.sent.at(-1).reply_markup.inline_keyboard,[]);
   });
@@ -93,7 +94,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     process.env.MIN_DEPOSIT='35';
     await bot.processUpdate({message:{chat:{id:45,type:'private'},from:{id:45,first_name:'A & <B>'},text:'/start'}});
     const welcome=f.sent.at(-1);
-    assert.match(welcome.photo,/tg-welcome\.png\?v=[0-9a-f]{10}$/);
+    assert.match(welcome.photo,/tg-welcome\.jpg\?v=[0-9a-f]{10}$/);
     assert.match(welcome.caption,/A &amp; &lt;B&gt;/);
     assert.ok(!welcome.caption.includes('$'),'no conditions on the first screen');
     assert.equal(welcome.reply_markup.inline_keyboard[0][0].callback_data,'join_team');
@@ -103,7 +104,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.equal(f.sent.length,before+2);
     assert.equal(f.sent.at(-2).callback_query_id,'test-callback');
     const instructions=f.sent.at(-1);
-    assert.match(instructions.photo,/tg-access\.png\?v=[0-9a-f]{10}$/);
+    assert.match(instructions.photo,/tg-access\.jpg\?v=[0-9a-f]{10}$/);
     assert.match(instructions.caption,/номер счёта/);
     assert.ok(instructions.caption.includes('35 $'));
     assert.deepEqual(instructions.reply_markup.inline_keyboard.flat().map(b=>b.url),
@@ -113,7 +114,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     delete process.env.PARTNER_LINK_RU;
     f.telegram.failPhotos=true;
     try { await join(); } finally { f.telegram.failPhotos=false; }
-    assert.equal(f.sent.at(-1).text,f.sent.at(-2).caption);
+    assert.equal(said(f.sent.at(-1)),f.sent.at(-2).caption);
     assert.deepEqual(f.sent.at(-1).reply_markup.inline_keyboard.flat().map(b=>b.url),[process.env.PARTNER_LINK]);
   });
   await f.message(45,'77777700');
@@ -121,7 +122,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     const before=f.sent.length;
     await f.message(45,'/start');
     assert.equal(f.sent.length,before+1);
-    assert.match(f.sent.at(-1).text,/Автоматическая выдача временно недоступна/);
+    assert.match(said(f.sent.at(-1)),/Автоматическая выдача временно недоступна/);
     assert.equal((await f.sql.query('SELECT attempts_today FROM partner_requests')).rows[0].attempts_today,1);
   });
   await f.message(47,'/approve 77777700');
@@ -129,7 +130,7 @@ test('Telegram → registration → terminal → logout',async t=>{
   const inviteCode=await f.approve();
   await t.test('approved banner and private recovery open the registration page',async()=>{
     const banner=f.sent.find(x=>x.chat_id==45 && x.caption?.includes(inviteCode));
-    assert.match(banner.photo,/\/tg-approved\.png\?v=[0-9a-f]{10}$/);
+    assert.match(banner.photo,/\/tg-approved\.jpg\?v=[0-9a-f]{10}$/);
     await f.message(45,'/start');
     assert.ok(f.sent.at(-1).caption.includes(inviteCode));
     assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].url,'https://terminal.example.test/#/register');
@@ -158,7 +159,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     await f.message(48,'12345600');
     await f.message(91,'/reject 12345600 A < B & C');
     assert.equal(f.sent.at(-1).chat_id,'48');
-    assert.match(f.sent.at(-1).text,/A &lt; B &amp; C/);
+    assert.match(said(f.sent.at(-1)),/A &lt; B &amp; C/);
     assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data,'join_team');
     await f.message(48,'12345600');
     assert.equal((await f.sql.query("SELECT status FROM partner_requests WHERE tg_user_id='48'")).rows[0].status,'pending');

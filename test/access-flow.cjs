@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const {randomBytes} = require('node:crypto');
 const fixture = require('./fixture.cjs');
+const said=m=>m?.text??m?.caption??m?.media?.caption??'';
 
 async function run() {
   console.log('STEP база');
@@ -15,8 +16,8 @@ async function run() {
   try {
     const bot = require('../lib/tg-bot');
     await f.message(91,'/diagnostics');
-    assert.match(f.sent.at(-1).text,/База и таблицы — доступны/);
-    assert.match(f.sent.at(-1).text,/Ключ постбэков — настроен/);
+    assert.match(said(f.sent.at(-1)),/База и таблицы — доступны/);
+    assert.match(said(f.sent.at(-1)),/Ключ постбэков — настроен/);
     const uid = '123456789', id = 61;
     console.log('STEP ссылка');
     await f.message(id,'/start');
@@ -35,21 +36,21 @@ async function run() {
     await f.message(id,uid);
     assert.equal(f.sent.length,before+1);
     assert.equal(f.sent.at(-1).chat_id,id);
-    assert.doesNotMatch(f.sent.at(-1).text,/Pocket Partners|постбэк|метк/i);
+    assert.doesNotMatch(said(f.sent.at(-1)),/Pocket Partners|постбэк|метк/i);
     const refresh = f.sent.at(-1).reply_markup.inline_keyboard[0][0];
     assert.equal(refresh.text,'Обновить статус');
-    assert.match(f.sent.at(-1).text,/UID пока не найден/);
+    assert.match(said(f.sent.at(-1)),/UID пока не найден/);
     await f.sql.query('INSERT INTO partner_legacy_referrals (po_uid) VALUES ($1)',[uid]);
     await f.message(id,'/start');
-    assert.match(f.sent.at(-1).text,/UID найден/);
-    assert.doesNotMatch(f.sent.at(-1).text,/Pocket Partners|подтвердил регистрацию|S044-/);
+    assert.match(said(f.sent.at(-1)),/UID найден/);
+    assert.doesNotMatch(said(f.sent.at(-1)),/Pocket Partners|подтвердил регистрацию|S044-/);
     assert.equal((await f.sql.query('SELECT code FROM invite_codes')).rows.length,0);
     await f.sql.query('DELETE FROM partner_legacy_referrals WHERE po_uid=$1',[uid]);
     console.log('STEP партнёрская регистрация');
     const registration=new URLSearchParams({event:'registration',uid,tag,key});
     assert.equal((await fetch(f.url+'/api/partner/credit?'+registration)).status,200);
     await bot.processUpdate({callback_query:{id:'refresh',data:refresh.callback_data,from:{id},message:{chat:{id,type:'private'}}}});
-    assert.match(f.sent.at(-1).text,/UID найден/);
+    assert.match(said(f.sent.at(-1)),/UID найден/);
     assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].text,'Проверить депозит');
     await f.message(91,'/approve '+uid);
     await f.message(91,'/reject '+uid);
@@ -97,7 +98,7 @@ async function run() {
     await f.sql.query('INSERT INTO partner_legacy_referrals (po_uid) VALUES ($1)',[old]);
     await f.message(77,old);
     await f.message(91,'/pending');
-    assert.match(f.sent.at(-1).text,/00123456.*77.*Проверь владельца/);
+    assert.match(said(f.sent.at(-1)),/00123456.*77.*Проверь владельца/);
     await f.message(91,'/bindlegacy '+old+' 77');
     const untagged=async usd=>{
       const q=new URLSearchParams({uid:old,key,usd,event:'first',tag:''});
