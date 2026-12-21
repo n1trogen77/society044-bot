@@ -20,11 +20,13 @@ async function run() {
     const uid = '123456789', id = 61;
     console.log('STEP ссылка');
     await f.message(id,'/start');
-    assert.match(f.sent.at(-1).caption,/8 или 9 цифр/);
+    assert.doesNotMatch(f.sent.at(-1).caption,/депозит|UID|\$/,'conditions are revealed step by step');
     assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].text,'Получить доступ');
     const data = f.sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data;
     assert.equal(data,'join_team');
     await bot.processUpdate({callback_query:{id:'test',data,from:{id},message:{chat:{id,type:'private'}}}});
+    assert.match(f.sent.at(-1).caption,/8 или 9 цифр/);
+    assert.match(f.sent.at(-1).caption,/депозит|Пополни счёт/);
     const url = new URL(f.sent.at(-1).reply_markup.inline_keyboard[0][0].url);
     const tag = url.searchParams.get('sub_id1');
     assert.match(tag,/^[a-f0-9]{32}$/);

@@ -95,7 +95,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     const welcome=f.sent.at(-1);
     assert.match(welcome.photo,/tg-welcome\.png\?v=[0-9a-f]{10}$/);
     assert.match(welcome.caption,/A &amp; &lt;B&gt;/);
-    assert.ok(welcome.caption.includes('35 $'));
+    assert.ok(!welcome.caption.includes('$'),'no conditions on the first screen');
     assert.equal(welcome.reply_markup.inline_keyboard[0][0].callback_data,'join_team');
     assert.equal(welcome.reply_markup.inline_keyboard[1][0].url,'https://terminal.example.test/#/login');
     const before=f.sent.length;
