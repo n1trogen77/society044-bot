@@ -61,6 +61,17 @@ body:has(#chooser[open]) {overflow:hidden}
 
 .workspace-bar .mobile-brand,.cinema-nav .brand {font-size:clamp(16px,1.3vw,20px);letter-spacing:-.03em;word-spacing:.04em}
 .brand b {font-weight:550;color:#a6a7af}
+.brand img {display:block;flex:none;height:auto}
+.cinema-nav .brand {gap:clamp(10px,1vw,16px)}
+.cinema-nav .brand img {width:clamp(48px,4.2vw,68px)}
+.footer-brand {display:inline-flex;align-items:center;gap:16px}
+@media(max-width:860px) {
+  .workspace-bar .brand img {width:32px}
+}
+@media(max-width:780px) {
+  .cinema-nav .brand img {width:44px}
+  .footer-brand {flex-direction:column;gap:12px}
+}
 .market-column,.pulse {min-width:0;position:static}
 #marketSearch,.pair-panel .search {min-height:46px;max-width:none;flex:1;min-width:0;padding:0 15px;border:1px solid #34363a;background:#111214;border-radius:13px;font:400 16px var(--font);color:var(--ink)}
 .pair-panel .search svg {flex:none;width:19px;height:19px}

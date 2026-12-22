@@ -52,9 +52,42 @@ test('public HTML identifies the brand, official channels and crawlable logo wit
   }
   const logo = new URL(org.logo);
   assert.equal(logo.origin, new URL(home).origin);
+  assert.ok(html.includes('property="og:image" content="' + logo.href + '"'));
   const image = await get(logo.pathname);
   assert.equal(image.status, 200);
   assert.match(image.headers.get('content-type'), /^image\/png/);
+  const png = Buffer.from(await image.arrayBuffer());
+  assert.equal(png.readUInt32BE(16), 1024);
+  assert.equal(png.readUInt32BE(20), 1024);
+});
+
+test('homepage exposes the seal and correctly sized icons without login or JavaScript', async () => {
+  const html = await (await get('/')).text();
+  assert.match(html, /<meta name="google-site-verification" content="[^"]+"/);
+  for (const [file, size, rel] of [
+    ['/icon-192.png', 192, 'icon'],
+    ['/favicon-32.png', 32, 'icon'],
+    ['/apple-touch-icon.png', 180, 'apple-touch-icon'],
+  ]) {
+    const tag = html.match(/<link [^>]+>/g).find(link => link.includes('href="' + file + '"'));
+    assert.ok(tag?.includes('rel="' + rel + '"') && tag.includes('sizes="' + size + 'x' + size + '"'), file);
+    const image = await get(file);
+    assert.equal(image.status, 200);
+    assert.match(image.headers.get('content-type'), /^image\/png/);
+    assert.doesNotMatch(image.headers.get('x-robots-tag') || '', /noindex/);
+    const png = Buffer.from(await image.arrayBuffer());
+    assert.equal(png.readUInt32BE(16), size);
+    assert.equal(png.readUInt32BE(20), size);
+  }
+  const icon = await get('/favicon.ico');
+  assert.equal(icon.status, 200);
+  assert.match(icon.headers.get('content-type'), /^image\/(x-icon|vnd\.microsoft\.icon)/);
+  for (const file of ['/club-seal.svg', '/club-mark.svg']) {
+    assert.ok(html.includes('src="' + file + '"'));
+    const image = await get(file);
+    assert.equal(image.status, 200);
+    assert.match(image.headers.get('content-type'), /^image\/svg\+xml/);
+  }
 });
 
 test('duplicates redirect locally, missing URLs and API responses stay out of search', async () => {
