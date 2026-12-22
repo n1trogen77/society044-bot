@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const tokenKey = 's044_token';
 const userKey = 's044_user';
 const apiBase = location.origin;
+const homeTitle = document.title;
 const routes = {
   '#/profile': ['profile', 'profileView', 'Профиль'],
   '#/terminal': ['home', 'welcomeView', 'Обзор'],
@@ -54,7 +55,8 @@ function renderRoute() {
   if (page && lastRoute !== route && !authRoutes.includes(lastRoute) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     visible.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
   }
-  document.title = (page?.[2] || (authPage ? authTitles[route] : 'AI Trading Terminal')) + ' — SOCIETY 044';
+  const viewTitle = page?.[2] || authTitles[route];
+  document.title = viewTitle ? viewTitle + ' — SOCIETY 044' : homeTitle;
 
   if (page) {
     $('topbarPair').textContent = page[2];

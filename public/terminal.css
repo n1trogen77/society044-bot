@@ -78,6 +78,7 @@ svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; s
 .chart-foot { border-top: 1px solid var(--line); min-height: 39px; padding-inline: 17px; }
 .faq { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: 32px; padding-block: clamp(56px, 9vw, 124px); scroll-margin-top: 24px; }
 .faq h2 { font-size: clamp(36px, 4.5vw, 65px); line-height: 1; letter-spacing: -.055em; font-weight: 570; margin-bottom: 22px; }
+.faq-intro p { max-width: 39ch; margin-bottom: 18px; color: var(--muted); text-wrap: pretty; }
 .faq a, .invite-link a, .form-link a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--dim); }
 .faq a:hover, .invite-link a:hover, .form-link a:hover { text-decoration-color: currentColor; }
 .faq details { border-top: 1px solid var(--line); }
@@ -89,6 +90,7 @@ svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; s
 .faq details p { padding: 0 24px 18px 0; color: var(--muted); max-width: 66ch; }
 .public-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .public-footer .public-inner { min-height: 72px; justify-content: space-between; }
+.not-found { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 20px; padding: 24px; text-align: center; }
 
 .auth-form > p, .back-link { color: var(--muted); }
 .back-link:hover { color: var(--ink); }
@@ -470,7 +472,9 @@ body:not(.still) .hub .mascot{animation:club-breathe 5s ease-in-out infinite}
 }
 
 /* Cinematic Reveal — 1440 × 810 master */
-.public-footer .public-inner { display:flex; align-items:center; gap:20px; }
+.public-footer .public-inner { display:flex; align-items:center; gap:20px; padding-block:16px; }
+.public-footer nav { display:flex; flex-wrap:wrap; justify-content:center; gap:4px clamp(14px, 3vw, 32px); }
+.public-footer nav a { padding-block:7px; }
 
 
 body:has(#terminal[hidden]) { background:#020203; }

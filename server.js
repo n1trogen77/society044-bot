@@ -60,7 +60,9 @@ app.use((req, res, next) => {
     'Cross-Origin-Resource-Policy': 'same-origin',
   });
   if (req.secure) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
+  if (req.path.startsWith('/api/')) {
+    res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+  }
   next();
 });
 
@@ -88,6 +90,10 @@ app.use('/api/', rl.limiter({ name: 'api', limit: 300, windowMs: MIN, keyFn: req
 
 app.get('/api/partner/credit', tgBot.partnerPostback);
 
+app.get('/index.html', (req, res) => {
+  const query = req.originalUrl.slice(req.path.length);
+  res.redirect(301, '/' + query);
+});
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
 // ── Auth helpers ─────────────────────────────────────────
@@ -433,9 +439,14 @@ app.get('/api/analysis/history', requireAuth, async (req, res) => {
 // ── Unknown API routes: JSON 404 (never the SPA shell) ───
 app.use('/api/', (req, res) => res.status(404).json({ error: 'not_found' }));
 
-// ── SPA fallback ─────────────────────────────────────────
+// All SPA routes are fragments on /. Unknown paths must not duplicate the homepage.
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.status(404).set('X-Robots-Tag', 'noindex').send(
+    '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>Страница не найдена — SOCIETY 044</title><link rel="stylesheet" href="/terminal.css">' +
+    '<main class="not-found"><p>SOCIETY 044</p><h1>404 — Страница не найдена</h1>' +
+    '<a class="button primary" href="/">На главную</a></main></html>'
+  );
 });
 
 // ── Error handler: no stack traces or internals to clients ──
