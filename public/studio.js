@@ -2,7 +2,7 @@
    The head, ears and shoulders are ellipsoids. Fur grows along their normals. */
 const StudioBear = (() => {
   const surface = document.createElement('canvas');
-  const gl = surface.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:true });
+  let gl;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const instances = new Map();
   const question = ['01110','11011','00001','00011','00110','00000','00100'];
@@ -145,8 +145,12 @@ const StudioBear = (() => {
       gl.drawArrays(gl.LINES,model.triangles,model.strands);
     };
   }
+  // Keep the large fur buffers out of the landing page. Initialise on first visible portrait.
   let draw;
-  try { draw=renderer(); } catch(error) { console.warn(error.message); }
+  function initPortrait() {
+    gl = surface.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:true });
+    try { draw=renderer(); } catch(error) { draw=null; console.warn(error.message); }
+  }
   // Draw a transparent, shaded portrait on devices with WebGL disabled.
   function fallback(ctx,size,tone,turn) {
     ctx.save();
@@ -224,6 +228,7 @@ const StudioBear = (() => {
       const x=still?0:item.yaw+.17*Math.sin(t*.95),y=still?0:item.pitch+.045*Math.sin(t*1.4);
       if(item.canvas.width!==size)item.canvas.width=item.canvas.height=size;
       item.ctx.clearRect(0,0,size,size);
+      if(draw===undefined)initPortrait();
       if(draw&&!gl.isContextLost()){
         draw(size,x,y,.016*Math.sin(t*1.8),item.tone,progress);
         item.ctx.drawImage(surface,0,0);

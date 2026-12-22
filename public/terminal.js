@@ -78,8 +78,8 @@ function renderRoute() {
     refreshMarket();
   }
 
-  if (route === '#faq') {
-    $('faq').scrollIntoView();
+  if (['#faq', '#overview', '#access', '#top'].includes(route)) {
+    $(route.slice(1)).scrollIntoView();
   } else if (route !== lastRoute && (page || authPage || lastRoute?.startsWith('#/'))) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     const heading = visible.querySelector('h1');

@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#09090b">
+  <meta name="theme-color" content="#030303">
   <meta name="description" content="SOCIETY 044 — торговые сигналы, AI-анализ графиков и расчёт ставок.">
   <title>SOCIETY 044 — AI Trading Terminal</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/home/onest.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/home/space.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/terminal.css">
   <link rel="stylesheet" href="/studio.css">
   <script src="/studio.js" defer></script>
@@ -15,8 +17,295 @@
   <script src="/terminal.js" defer></script>
   <link rel="stylesheet" href="/hybrid.css">
   <script src="/hybrid.js" defer></script>
+  <link rel="stylesheet" href="/home/home.css">
+  <script src="/home/home.js" defer></script>
+  <script src="/home/silver.js" defer></script>
 </head>
 <body data-design="hybrid">
+  <div id="landing">
+    <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="platinum" x1="0%" y1="0%" x2="95%" y2="100%">
+          <stop stop-color="#fcfcfc" />
+          <stop offset=".23" stop-color="#dedede" />
+          <stop offset=".54" stop-color="#737377" />
+          <stop offset=".73" stop-color="#fff" />
+          <stop offset="1" stop-color="#777" />
+        </linearGradient>
+        <linearGradient id="chrome" x1=".2" y1="0" x2=".8" y2="1">
+          <stop stop-color="#777" />
+          <stop offset=".24" stop-color="#fff" />
+          <stop offset=".48" stop-color="#ababaf" />
+          <stop offset=".61" stop-color="#67676a" />
+          <stop offset=".86" stop-color="#ececec" />
+          <stop offset="1" stop-color="#bbb" />
+        </linearGradient>
+        <symbol id="mascot" viewBox="0 0 40 40">
+          <path
+            fill="url(#chrome)"
+            d="M5 15A7.1 7.1 0 1 1 15 5.9a18 18 0 0 1 10 0A7.1 7.1 0 1 1 35 15a16.6 16.6 0 1 1-30 0Z"
+          />
+          <path d="M14 15v-2h3v-2h8v2h2v7h-3v2h-2v3h-4v-5h3v-2h2v-3h-5v2h-4zm4 12h4v4h-4z" fill="#060607" />
+        </symbol>
+        <symbol id="ne" viewBox="0 0 24 24"><path d="M5.5 18.5 18 6M6 6h12v12" /></symbol>
+        <symbol id="down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7" /></symbol>
+        <symbol id="spark" viewBox="0 0 48 48">
+          <path
+            d="M24 0C27.5 17 31 21 48 24 31 28 27.5 31 24 48 21 31 17 28 0 24 17 21 21 17 24 0Z"
+            fill="url(#platinum)"
+          />
+        </symbol>
+        <symbol id="btc" viewBox="0 0 24 24">
+          <path
+            d="M9 2v3m5-3v3M9 19v3m5-3v3M5 5h9a3.45 3.45 0 0 1 0 7H8m0 0h7a3.5 3.5 0 0 1 0 7H5M8 5v14"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            transform="rotate(13 12 12)"
+          />
+        </symbol>
+        <symbol id="time" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </symbol>
+        <symbol id="wave" viewBox="0 0 64 64">
+          <g stroke="url(#platinum)" stroke-linecap="round" stroke-width="3">
+            <path d="M12 25v29m20-44v36m20-29v36" />
+          </g>
+          <g stroke="url(#platinum)" stroke-width="1" fill="url(#chrome)">
+            <rect x="6" y="33" width="12" height="15" rx="2.5" />
+            <rect x="26" y="17" width="12" height="21" rx="2.5" />
+            <rect x="46" y="26" width="12" height="17" rx="2.5" />
+          </g>
+        </symbol>
+        <symbol id="neural" viewBox="0 0 64 64">
+          <g fill="none" stroke-width="1.45" stroke="url(#platinum)" id="knot"></g>
+        </symbol>
+        <symbol id="ratio" viewBox="0 0 64 64">
+          <g stroke="url(#platinum)" fill="none" stroke-width="3.3">
+            <rect x="8" y="8" width="48" height="48" rx="13" />
+          </g>
+          <g stroke="url(#chrome)" fill="none" stroke-width="4" stroke-linecap="round">
+            <path d="M22 42 42 22" />
+            <circle cx="23" cy="23" r="3.8" />
+            <circle cx="41" cy="41" r="3.8" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+    <div class="landing-body" id="top">
+      <header>
+        <div class="wrap">
+          <a class="wordmark" href="#top"
+            ><svg class="emblem"><use href="#mascot" /></svg><span>SOCIETY <b>044</b></span></a
+          >
+          <nav id="menu" aria-label="Главное меню">
+            <a href="#overview">Терминал</a><a href="#access">Как получить доступ</a><a href="#faq">Вопросы</a>
+          </nav>
+          <div class="navend">
+            <a class="login" href="#/login"
+              >Войти <svg class="icon"><use href="#ne" /></svg></a
+            ><button aria-controls="menu" aria-label="Меню" aria-expanded="false" class="burger"></button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <section class="showcase" aria-labelledby="heroTitle">
+          <div class="visual">
+            <div class="scene">
+              <img
+                src="/home/mascot.webp"
+                width="1448"
+                height="1086"
+                alt="Чёрный медведь SOCIETY 044 со знаком вопроса"
+                fetchpriority="high"
+              />
+            </div>
+          </div>
+          <div class="wrap copy">
+            <div class="kicker">
+              <svg><use href="#spark" /></svg> AI-терминал
+            </div>
+            <h1 id="heroTitle">
+              <span class="shine">SOCI<span class="kern-e">E</span><span class="kern-t">T</span>Y</span>
+              <span class="numbers">044</span>
+            </h1>
+            <p class="lead">Сигналы по валютным парам, разбор графиков с ИИ и расчёт позиции в одном окне.</p>
+            <div class="actions">
+              <a class="silver" href="#access"
+                >Получить доступ <svg class="icon"><use href="#ne" /></svg
+              ></a>
+              <a class="see" data-choice="0" href="#overview"
+                ><span class="play"
+                  ><svg viewBox="0 0 12 12">
+                    <path
+                      d="M2 1.7A1 1 0 0 1 3.5.9l7 4.2a1 1 0 0 1 0 1.8l-7 4.2a1 1 0 0 1-1.5-.8Z"
+                    /></svg></span
+                >Обзор терминала</a
+              >
+            </div>
+          </div>
+        </section>
+        <section class="trio">
+          <div class="wrap">
+            <a class="module" href="#overview" data-choice="1"
+              ><svg viewBox="0 0 64 64"><use href="#wave" /></svg>
+              <div><strong>Сигналы</strong><small>По паре и времени сделки</small></div></a
+            >
+            <a class="module" href="#overview" data-choice="0"
+              ><svg viewBox="0 0 64 64"><use href="#neural" /></svg>
+              <div><strong>AI-анализ</strong><small>Разбор графика по снимку</small></div></a
+            >
+            <a class="module" href="#overview" data-choice="2"
+              ><svg viewBox="0 0 64 64"><use href="#ratio" /></svg>
+              <div><strong>Калькулятор</strong><small>Расчёт размера позиции</small></div></a
+            >
+          </div>
+        </section>
+        <section class="product wrap" id="overview">
+          <div class="cap">
+            <h2 class="shine">Внутри терминала</h2>
+            <div class="tabs">
+              <button class="active" data-choice="0">AI-анализ</button><button data-choice="1">Сигналы</button
+              ><button data-choice="2">Расчёт</button>
+            </div>
+          </div>
+          <div class="frame">
+            <div class="example-terminal">
+              <div class="appbar">
+                <div class="pair">
+                  <div class="symbol">
+                    <span class="coin"
+                      ><svg width="23" height="23"><use href="#btc" /></svg></span
+                    >BTC/USDT<svg class="icon"><use href="#down" /></svg>
+                  </div>
+                  <span class="tf"
+                    >5 мин <svg class="icon"><use href="#down" /></svg
+                  ></span>
+                </div>
+                <div class="paper">
+                  <svg class="icon"><use href="#time" /></svg>Архив · 05.03.24
+                </div>
+              </div>
+              <div class="work">
+                <div class="graph" id="chart"></div>
+                <div class="side" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+          <div class="footnote">
+            <span>Пример на исторических данных. Сигнал не гарантирует результат.</span
+            ><button id="next">
+              Следующий пример <svg class="icon"><use href="#arrow" /></svg>
+            </button>
+          </div>
+        </section>
+        <section class="access wrap" id="access">
+          <div class="pass">
+            <div class="engraved">
+              <div class="face">
+                <svg viewBox="0 0 600 357" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <filter id="metal">
+                      <feTurbulence
+                        type="fractalNoise"
+                        baseFrequency=".85"
+                        numOctaves="3"
+                        stitchTiles="stitch"
+                      />
+                    </filter>
+                    <linearGradient id="ink" x1="0" x2="1" y1="0" y2=".2">
+                      <stop stop-color="#fff" stop-opacity=".07" />
+                      <stop offset=".5" stop-color="#a7a7ac" stop-opacity=".4" />
+                      <stop offset=".72" stop-color="#b9b9ba" stop-opacity=".97" />
+                      <stop offset="1" stop-color="white" stop-opacity=".32" />
+                    </linearGradient>
+                  </defs>
+                  <g id="guilloche" fill="none" stroke="url(#ink)" stroke-width="1.15"></g>
+                  <rect width="100%" height="100%" filter="url(#metal)" opacity=".095" />
+                  <use href="#mascot" x="41" y="41" width="56" height="56" />
+                  <text
+                    font-family="Space"
+                    font-size="32"
+                    fill="#e1e1e3"
+                    font-weight="650"
+                    x="42"
+                    y="276"
+                    letter-spacing="-2"
+                  >
+                    SOCIETY 044
+                  </text>
+                  <text x="44" y="311" fill="#ddd" font-family="Space" font-size="14" letter-spacing="4">
+                    ACCESS PASS
+                  </text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <article>
+            <h2 class="shine">Доступ по коду</h2>
+            <p>
+              Бот в Telegram выдаёт код после регистрации в Pocket Option по партнёрской ссылке. Для этого нужно
+              пополнить счёт одним платежом от 10 $ и отправить боту свой UID.
+            </p>
+            <p>Абонентской платы нет. SOCIETY 044 может получать вознаграждение от брокера.</p>
+            <div class="actions">
+              <a class="silver" href="https://t.me/Society044_bot" target="_blank" rel="noopener noreferrer"
+                >Перейти в Telegram <svg class="icon"><use href="#ne" /></svg></a
+              ><a class="link" href="#/register">У меня есть код</a>
+            </div>
+          </article>
+        </section>
+        <section class="questions wrap" id="faq">
+          <h2 class="shine">Вопросы и ответы</h2>
+          <div>
+            <details>
+              <summary>Как работает AI-анализ?</summary>
+              <p>
+                Загрузите скриншот графика в терминал. ИИ отмечает уровни и описывает возможный сценарий
+                движения цены. Важно, чтобы на снимке были видны инструмент и таймфрейм.
+              </p>
+            </details>
+            <details>
+              <summary>Можно ли пользоваться терминалом с телефона?</summary>
+              <p>
+                Да, терминал работает в браузере. Для входа понадобятся почта и пароль от аккаунта SOCIETY 044.
+              </p>
+            </details>
+            <details>
+              <summary>Что делать, если уже есть аккаунт Pocket Option?</summary>
+              <p>
+                Если регистрировались по нашей ссылке, отправьте боту UID. В остальных случаях уточните условия
+                у поддержки до пополнения счёта.
+              </p>
+            </details>
+            <details>
+              <summary>Что произойдёт, если сигнал не сработает?</summary>
+              <p>
+                Если вы открыли сделку по бинарному опциону и прогноз оказался неверным, можно потерять всю
+                сумму ставки. ИИ тоже ошибается.
+              </p>
+            </details>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer>
+      <div class="wrap">
+        <a class="wordmark" href="#top"
+          ><svg class="emblem"><use href="#mascot" /></svg><span>SOCIETY <b>044</b></span></a
+        ><a class="support" href="https://t.me/society044" target="_blank" rel="noopener noreferrer"
+          >Поддержка <svg class="icon"><use href="#ne" /></svg
+        ></a>
+      </div>
+      <div class="wrap disclaimer">
+        Бинарные опционы связаны с высоким риском потери средств. Материалы SOCIETY 044 носят информационный
+        характер.
+      </div>
+    </footer>
+  </div>
   <div class="cinema">
     <header class="cinema-nav">
       <a href="#/" aria-label="Society 044" class="brand"><span>SOCIETY <b>044</b></span></a>
@@ -24,36 +313,6 @@
     </header>
     <div class="cinema-art"><div data-bear></div></div>
   </div>
-  <div id="landing">
-    <main>
-      <section class="hero" aria-labelledby="heroTitle">
-        <div class="hero-copy">
-          <p>AI TRADING TERMINAL</p>
-          <h1 id="heroTitle">SOCIETY <em>044</em></h1>
-          <div class="hero-actions">
-            <a class="button primary" href="#/login">Войти</a>
-            <a href="#/register">Регистрация</a>
-          </div>
-        </div>
-      </section>
-      <section class="faq public-inner" id="faq" aria-labelledby="faqTitle">
-        <div class="faq-intro">
-          <h2 id="faqTitle">Вопросы<br> и ответы</h2>
-          <a href="https://t.me/Society044_bot" target="_blank" rel="noopener noreferrer">Получить инвайт-код</a>
-        </div>
-        <div class="faq-list">
-          <details><summary>Что такое Society 044?</summary><p>Терминал для анализа финансовых рынков. Он позволяет запрашивать сигналы по выбранной паре и экспирации, отправлять скриншоты графиков на AI-анализ и рассчитывать ставки по стратегии Мартингейла.</p></details>
-          <details><summary>Как получить доступ?</summary><p>Инвайт-код можно получить через <a href="https://t.me/Society044_bot" target="_blank" rel="noopener noreferrer">бота в Telegram</a>. Зарегистрируйтесь у брокера по партнёрской ссылке и отправьте боту свой ID.</p></details>
-          <details><summary>Это бесплатно?</summary><p>Доступ к терминалу бесплатный, подписка не требуется.</p></details>
-          <details><summary>Нужен ли опыт в трейдинге?</summary><p>Для работы в терминале опыт не обязателен. Сигнал сопровождается показаниями индикаторов, а решение о сделке остаётся за вами.</p></details>
-          <details><summary>Сколько нужно для старта?</summary><p>Минимальный депозит у брокера — $10.</p></details>
-          <details><summary>Где посмотреть статистику сигналов?</summary><p>Статистика публикуется в <a href="https://t.me/+Zxi1UmeuXek4MDI0" target="_blank" rel="noopener noreferrer">Telegram-канале Society 044</a>.</p></details>
-        </div>
-      </section>
-    </main>
-    <footer class="public-footer"><div class="public-inner"><span>© 2026 Society 044</span><a href="https://t.me/society044" target="_blank" rel="noopener noreferrer">Связаться с менеджером</a></div></footer>
-  </div>
-
   <main class="auth-view" id="authView" hidden>
     <div class="auth-main">
       <a class="back-link" href="#/">На главную</a>
