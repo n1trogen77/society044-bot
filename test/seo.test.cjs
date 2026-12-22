@@ -20,6 +20,8 @@ test('crawler instructions and sitemap resolve to the one public page', async ()
   const rules = await robots.text();
   assert.match(rules, /^Allow: \/$/m);
   assert.match(rules, /^Disallow: \/api\/$/m);
+  // Some crawlers stop at the first matching rule.
+  assert.ok(rules.indexOf('Disallow: /api/') < rules.indexOf('Allow: /'));
   assert.ok(rules.includes('Sitemap: ' + home + 'sitemap.xml'));
 
   const sitemap = await get('/sitemap.xml');
