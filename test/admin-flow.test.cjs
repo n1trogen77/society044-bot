@@ -25,5 +25,5 @@ test('admin-only simulation and diagnostics', async t=>{
   assert.match(f.sent.at(-1).text,/Симуляция пройдена/);
   for (const table of ['users','invite_codes','sessions','partner_requests','partner_link_tags','partner_credits','email_codes'])
     assert.equal((await f.sql.query('SELECT * FROM '+table)).rows.length,0);
-  console.log('S044_ADMIN_FLOW_OK simulated Telegram, UID, $5 pending, $10 approved, single invite, email, login, me, isolated DB');
+  console.log('S044_ADMIN_FLOW_OK simulated Telegram, UID, $5 pending, $10 pending, admin approval, single invite, email, login, me, isolated DB');
 });

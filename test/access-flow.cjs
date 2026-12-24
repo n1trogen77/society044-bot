@@ -34,15 +34,15 @@ async function run() {
     console.log('STEP заявка');
     const before = f.sent.length;
     await f.message(id,uid);
-    assert.equal(f.sent.length,before+1);
+    assert.equal(f.sent.length,before+2);
     assert.equal(f.sent.at(-1).chat_id,id);
     assert.doesNotMatch(said(f.sent.at(-1)),/Pocket Partners|постбэк|метк/i);
     const refresh = f.sent.at(-1).reply_markup.inline_keyboard[0][0];
     assert.equal(refresh.text,'Обновить статус');
-    assert.match(said(f.sent.at(-1)),/UID пока не найден/);
+    assert.match(said(f.sent.at(-1)),/Заявка на проверке/);
     await f.sql.query('INSERT INTO partner_legacy_referrals (po_uid) VALUES ($1)',[uid]);
     await f.message(id,'/start');
-    assert.match(said(f.sent.at(-1)),/UID найден/);
+    assert.match(said(f.sent.at(-1)),/Заявка на проверке/);
     assert.doesNotMatch(said(f.sent.at(-1)),/Pocket Partners|подтвердил регистрацию|S044-/);
     assert.equal((await f.sql.query('SELECT code FROM invite_codes')).rows.length,0);
     await f.sql.query('DELETE FROM partner_legacy_referrals WHERE po_uid=$1',[uid]);
@@ -50,10 +50,15 @@ async function run() {
     const registration=new URLSearchParams({event:'registration',uid,tag,key});
     assert.equal((await fetch(f.url+'/api/partner/credit?'+registration)).status,200);
     await bot.processUpdate({callback_query:{id:'refresh',data:refresh.callback_data,from:{id},message:{chat:{id,type:'private'}}}});
-    assert.match(said(f.sent.at(-1)),/UID найден/);
-    assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].text,'Проверить депозит');
-    await f.message(91,'/approve '+uid);
-    await f.message(91,'/reject '+uid);
+    assert.match(said(f.sent.at(-1)),/Заявка на проверке/);
+    assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].text,'Обновить статус');
+    const card = f.sent[before];
+    assert.equal(String(card.chat_id),'91');
+    assert.ok(card.text.includes(uid));
+    const tap = (data,actor=91)=>bot.processUpdate({callback_query:{id:'check',from:{id:actor},data,
+      message:{...card,message_id:7,chat:{id:91,type:'private'}}}});
+    const approve = card.reply_markup.inline_keyboard[0][0].callback_data;
+    await tap(approve,id);
     const status = async () => (await f.sql.query('SELECT status FROM partner_requests WHERE po_uid=$1',[uid])).rows[0].status;
     assert.equal(await status(),'pending');
     const credit = async (usd,event,marker=tag) => {
@@ -69,6 +74,14 @@ async function run() {
     console.log('STEP зачисление 10 $');
     await credit('10.00','repeat');
     await credit('10.00','repeat');
+    await f.message(id,'/start');
+    assert.equal(await status(),'pending');
+    assert.equal((await f.sql.query('SELECT code FROM invite_codes')).rows.length,0);
+    console.log('STEP ручное одобрение');
+    await tap(card.reply_markup.inline_keyboard[1][0].callback_data);
+    assert.match(said(f.sent.at(-1)),/10\.00 \$/);
+    await tap(approve);
+    await tap(approve);
     assert.equal(await status(),'approved');
     const invites = f.sent.filter(x=>x.chat_id==id && /S044-/.test(x.caption||x.text));
     assert.equal(invites.length,1);
@@ -98,7 +111,7 @@ async function run() {
     await f.sql.query('INSERT INTO partner_legacy_referrals (po_uid) VALUES ($1)',[old]);
     await f.message(77,old);
     await f.message(91,'/pending');
-    assert.match(said(f.sent.at(-1)),/00123456.*77.*Проверь владельца/);
+    assert.match(f.sent.at(-1).reply_markup.inline_keyboard[0][0].text,/00123456.*77.*Проверь владельца/);
     await f.message(91,'/bindlegacy '+old+' 77');
     const untagged=async usd=>{
       const q=new URLSearchParams({uid:old,key,usd,event:'first',tag:''});
@@ -108,6 +121,8 @@ async function run() {
     assert.equal((await f.sql.query('SELECT code FROM invite_codes')).rows.length,1);
     await untagged('10');
     await untagged('10');
+    assert.equal((await f.sql.query('SELECT code FROM invite_codes')).rows.length,1);
+    await f.message(91,'/approve '+old);
     assert.equal((await f.sql.query('SELECT code FROM invite_codes')).rows.length,2);
     assert.equal(f.sent.filter(m=>m.chat_id==77 && /S044-/.test(m.caption||m.text)).length,1);
   } finally { await f.close(); }
