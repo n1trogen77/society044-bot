@@ -303,7 +303,6 @@ body:has(#pairSheet[open]) { overflow:hidden; }
   .pair-panel .pair-filters #filterStars { padding-inline:12px; }
 }
 
-.hero-steps { font-size:clamp(14px,1.1vw,18px); line-height:1.5; color:#d4d6db; margin:0 0 24px; padding-left:1.3em; max-width:44ch; pointer-events:auto; }
 .hero-risk { display:block; font-size:13px; line-height:1.4; color:#a4a7af; margin-top:14px; max-width:44ch; }
 .hero-actions .primary { white-space:nowrap; }
-@media (max-width:760px) { .hero-steps,.hero-risk { margin-inline:auto; } .hero-steps { text-align:left; width:fit-content; } }
+@media (max-width:760px) { .hero-risk { margin-inline:auto; } }
