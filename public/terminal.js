@@ -9,6 +9,7 @@ const routes = {
   '#/profile': ['profile', 'profileView', 'Профиль'],
   '#/terminal': ['home', 'welcomeView', 'Обзор'],
   '#/signals': ['signals', 'chat-signals', 'Сигналы'],
+  '#/scanner': ['scanner', 'scannerView', 'Сканер'],
   '#/chat/analysis': ['analysis', 'chat-analysis', 'AI-анализ'],
   '#/martingale': ['martingale', 'chat-martingale', 'Калькулятор позиций'],
   '#/socials': ['socials', 'chat-socials', 'Соцсети'],
@@ -119,7 +120,7 @@ function endSession(route) {
   renderRoute();
 }
 
-async function api(path, { method = 'GET', body, privateRoute = false } = {}) {
+async function api(path, { method = 'GET', body, privateRoute = false, signal } = {}) {
   const token = localStorage.getItem(tokenKey);
   const revision = sessionRevision;
   const headers = {};
@@ -127,7 +128,7 @@ async function api(path, { method = 'GET', body, privateRoute = false } = {}) {
   if (body) headers['Content-Type'] = 'application/json';
   const response = await fetch(apiBase + path, {
     method, headers, body: body && JSON.stringify(body), cache:'no-store',
-    signal: AbortSignal.timeout(path==='/api/analysis'?70000:15000),
+    signal: signal || AbortSignal.timeout(path==='/api/analysis'?70000:15000),
     keepalive:path==='/api/logout'
   });
   if (response.status === 401 && privateRoute && revision === sessionRevision) {

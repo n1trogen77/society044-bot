@@ -9,6 +9,7 @@ const auth = require('./lib/auth');
 const codes = require('./lib/codes');
 const signals = require('./lib/signals');
 const analyzer = require('./lib/analyzer');
+const scanner = require('./lib/scanner');
 const otc = require('./lib/otc-archive');
 const telegram = require('./lib/telegram');
 const tgBot = require('./lib/tg-bot');
@@ -324,6 +325,11 @@ app.get('/api/codes', requireAdmin, async (req, res) => {
 app.get('/api/signals', requireAuth, byUser('signals', 120, MIN), (req, res) => {
   res.set('Cache-Control','no-store');
   res.json({ signals: signals.getState() });
+});
+
+app.get('/api/scanner', requireAuth, byUser('scanner', 60, MIN), (req, res) => {
+  const result = scanner.scan(req.query);
+  res.status(result.error ? 400 : 200).json(result);
 });
 
 // On-demand signal for a pair and trade duration: /api/signal?pair=EUR/USD%20OTC&expiry=60

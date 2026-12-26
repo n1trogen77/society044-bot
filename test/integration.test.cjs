@@ -13,7 +13,7 @@ test('Telegram → registration → terminal → logout',async t=>{
   };
   const signal='signal?pair='+encodeURIComponent(f.pair)+'&expiry=';
   await t.test('protected routes reject anonymous requests',async()=>{
-    for(const route of ['me','signals',signal+60,'analysis','analysis/history','logout']){
+    for(const route of ['me','signals',signal+60,'scanner?expiry=15','analysis','analysis/history','logout']){
       assert.equal((await api(route,null,['analysis','logout'].includes(route)?{}:null)).status,401);
     }
   });
@@ -220,6 +220,12 @@ test('Telegram → registration → terminal → logout',async t=>{
   });
   await t.test('signal engine, Telegram notification and five durations',async()=>{
     assert.ok((await api('signals',token)).signals[f.pair].live);
+    assert.equal((await api('scanner?expiry=60&threshold=20',token)).status,400);
+    const scan=await api('scanner?expiry=60&market=otc',token);
+    assert.equal(scan.checked,1);
+    assert.equal(scan.best,(await api(signal+60,token)).pct);
+    assert.equal(scan.threshold,85);
+    assert.equal((await api('scanner?expiry=60&market=regular',token)).checked,0);
     const notice=f.sent.find(m=>m.chat_id==='test-channel'&&m.text.includes(f.pair));
     assert.match(notice.text,/ВВЕРХ|ВНИЗ/);
     assert.doesNotMatch(notice.text,/%|LONG|SHORT/);

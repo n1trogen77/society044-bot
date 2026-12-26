@@ -60,6 +60,8 @@
   <script src="/terminal.js" defer></script>
   <link rel="stylesheet" href="/hybrid.css">
   <script src="/hybrid.js" defer></script>
+  <link rel="stylesheet" href="/scanner.css">
+  <script src="/scanner.js" defer></script>
 </head>
 <body data-design="hybrid">
   <div class="cinema">
@@ -173,6 +175,7 @@
       <nav class="workspace-nav" aria-label="Разделы терминала">
         <a class="nav-link" href="#/terminal" data-nav="home"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Обзор</span></a>
         <a class="nav-link" href="#/signals" data-nav="signals"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Сигналы</span></a>
+        <a class="nav-link" href="#/scanner" data-nav="scanner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 9.5A10 10 0 1 1 14.5 2.3M17.9 11a6 6 0 1 1-4.9-4.9M12 12 21 3"/><circle cx="12" cy="12" r="1"/></svg><span>Сканер</span></a>
         <a class="nav-link" href="#/chat/analysis" data-nav="analysis"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M7 12h10M12 7v10"/></svg><span>AI-анализ</span></a>
         <a class="nav-link" href="#/martingale" data-nav="martingale"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="1"/><path d="M8 7h8m-8 5h1m6 0h1m-8 5h1m6 0h1"/></svg><span>Расчёт</span></a>
         <a class="nav-link" href="#/socials" data-nav="socials"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11.5h8"/></svg><span>Соцсети</span></a>
@@ -300,6 +303,77 @@
               </section>
 
             </div>
+          </div>
+        </section>
+
+        <section class="view" id="scannerView" hidden aria-labelledby="scanTitle" data-phase="idle">
+          <div class="scan-visual">
+            <div class="scan-dial">
+              <svg viewBox="0 0 320 320" aria-hidden="true">
+                <defs>
+                  <linearGradient id="scanMetal" x1="0" x2="1" y1="0.8" y2="0.1">
+                    <stop stop-color="#777e88"/><stop offset=".46" stop-color="#fff"/><stop offset="1" stop-color="#c1cad6"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="160" cy="160" r="149" stroke="#282a2e" stroke-width="1"/>
+                <g id="scanTicks"></g>
+                <circle cx="160" cy="160" r="117" stroke="#303238" stroke-width="3" pathLength="400" stroke-dasharray="300 100" transform="rotate(135 160 160)"/>
+                <circle id="scanArc" cx="160" cy="160" r="117" stroke="url(#scanMetal)" stroke-width="3" pathLength="400" stroke-dasharray="255 400" transform="rotate(135 160 160)"/>
+                <circle class="scan-sweep" cx="160" cy="160" r="149" stroke="#fff" stroke-width="1.5" pathLength="400" stroke-dasharray="18 382"/>
+              </svg>
+              <div class="scan-readout">
+                <span id="scanMetric">Порог сигнала</span>
+                <strong id="scanValue">85</strong>
+                <span>из 100</span>
+              </div>
+              <img src="/club-mark.svg" width="38" height="38" alt="">
+            </div>
+          </div>
+          <div class="scan-controls">
+            <h1 id="scanTitle">Сканер</h1>
+            <p id="scanStatus" role="status">Найдите пару с нужной силой сигнала.</p>
+            <div id="scanSettings">
+              <div role="group" aria-labelledby="scanMarketLabel">
+                <h2 id="scanMarketLabel">Рынок</h2>
+                <div class="scan-segments" id="scanMarkets">
+                  <button type="button" value="all" aria-pressed="true">Все</button>
+                  <button type="button" value="otc" aria-pressed="false">OTC</button>
+                  <button type="button" value="regular" aria-pressed="false">Обычный</button>
+                </div>
+              </div>
+              <div role="group" aria-labelledby="scanTimeLabel">
+                <h2 id="scanTimeLabel">Время сделки</h2>
+                <div class="scan-segments" id="scanTimes"></div>
+              </div>
+              <div class="scan-threshold" role="group" aria-label="Минимальная сила сигнала">
+                <h2>Сила сигнала от</h2>
+                <div>
+                  <button type="button" id="scanMinus" aria-label="Уменьшить порог">−</button>
+                  <output id="scanMin" aria-live="polite">85</output>
+                  <button type="button" id="scanPlus" aria-label="Увеличить порог">+</button>
+                </div>
+              </div>
+            </div>
+            <div id="scanProgress" hidden>
+              <dl class="scan-list">
+                <div><dt>Проверено пар</dt><dd id="scanCount">—</dd></div>
+                <div><dt>Время сделки</dt><dd id="scanDuration"></dd></div>
+                <div><dt>Сила сигнала от</dt><dd id="scanTarget"></dd></div>
+                <div><dt>В поиске</dt><dd id="scanElapsed"></dd></div>
+              </dl>
+            </div>
+            <div id="scanResult" hidden>
+              <h2 id="scanPair" aria-live="polite"></h2>
+              <dl class="scan-list">
+                <div><dt>Направление</dt><dd id="scanDirection"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg><span></span></dd></div>
+                <div><dt>Время сделки</dt><dd id="scanTerm"></dd></div>
+                <div><dt>Выплата</dt><dd id="scanPay"></dd></div>
+                <div><dt>Сигнал получен</dt><dd id="scanStamp"></dd></div>
+              </dl>
+            </div>
+            <button type="button" class="button primary wide" id="scanAction">Начать поиск</button>
+            <button type="button" id="scanEdit" hidden>Изменить параметры</button>
+            <p class="scan-note">Баллы показывают силу сигнала по индикаторам. Они не гарантируют выигрыш.</p>
           </div>
         </section>
 
