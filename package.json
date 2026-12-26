@@ -5,15 +5,16 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test test/integration.test.cjs test/security.test.cjs test/feed.test.cjs test/uid.test.cjs test/email.test.cjs test/admin-flow.test.cjs test/seo.test.cjs"
+    "test": "node --test test/integration.test.cjs test/security.test.cjs test/feed.test.cjs test/uid.test.cjs test/email.test.cjs test/admin-flow.test.cjs test/seo.test.cjs test/otc.test.cjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",
-    "express": "^4.21.0",
-    "pg": "^8.13.0",
-    "ws": "^8.18.0",
+    "aws4fetch": "1.0.20",
     "bcryptjs": "^2.4.3",
     "dotenv": "^16.4.5",
-    "https-proxy-agent": "^7.0.4"
+    "express": "^4.21.0",
+    "https-proxy-agent": "^7.0.4",
+    "pg": "^8.13.0",
+    "ws": "^8.18.0"
   }
 }

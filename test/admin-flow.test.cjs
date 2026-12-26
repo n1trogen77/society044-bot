@@ -9,12 +9,14 @@ test('admin-only simulation and diagnostics', async t=>{
   const f = await fixture({market:false});
   t.after(f.close);
   const bot = require('../lib/tg-bot');
-  for (const text of ['/testflow','/diagnostics']) {
+  for (const text of ['/testflow','/diagnostics','/ticks']) {
     await f.message(85,text);
     for (const chat of [{id:91,type:'group'},{id:85,type:'private'}])
       await bot.processUpdate({message:{chat,from:{id:91},text}});
     assert.equal(f.sent.length,0);
   }
+  await f.message(91,'/ticks');
+  assert.match(f.sent.at(-1).text,/Архив OTC отключён/);
   await f.message(91,'/diagnostics@ExampleBot');
   const report = f.sent.at(-1).text;
   assert.match(report,/База и таблицы — доступны/);

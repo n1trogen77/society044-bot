@@ -9,6 +9,7 @@ const auth = require('./lib/auth');
 const codes = require('./lib/codes');
 const signals = require('./lib/signals');
 const analyzer = require('./lib/analyzer');
+const otc = require('./lib/otc-archive');
 const telegram = require('./lib/telegram');
 const tgBot = require('./lib/tg-bot');
 const aiAnalysis = require('./lib/ai-analysis');
@@ -360,6 +361,7 @@ app.get('/api/signals/status', requireAdmin, (req, res) => {
   res.json({
     running: true,
     feed: require('./lib/po-feed').diagnostics(),
+    otcArchive: otc.status(),
     threshold: parseInt(process.env.SIGNAL_NOTIFY_THRESHOLD, 10) || 80,
     cooldownSec: (parseInt(process.env.SIGNAL_COOLDOWN_MS, 10) || 300000) / 1000,
     telegramConfigured: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
@@ -483,6 +485,7 @@ if (require.main === module && process.env.RAILWAY_SERVICE_NAME === 'society044-
 
     // Start signal engine (analyzer listens to the same PO feed)
     analyzer.init();
+    otc.start(require('./lib/po-feed'));
     signals.start();
     if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
       console.log('[Startup] Telegram notifications enabled');
@@ -498,11 +501,16 @@ if (require.main === module && process.env.RAILWAY_SERVICE_NAME === 'society044-
     });
   })();
 
-  const shutdown = () => {
+  let closing = false;
+  const shutdown = async () => {
+    if (closing) return;
+    closing = true;
+    setTimeout(() => process.exit(0), 8000).unref();
     console.log('Shutting down...');
     tgBot.stop();
     signals.stop();
     require('./lib/po-feed').stop();
+    await otc.stop();
     process.exit(0);
   };
   process.on('SIGINT', shutdown);
