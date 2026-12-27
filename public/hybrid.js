@@ -27,7 +27,7 @@
     const rows=records.slice(0,expanded?20:limit).map(r=>{
       const row=document.createElement('button');
       row.className='journal-row';
-      row.disabled=busy||!pairs.some(p=>live(p)&&p.id===r.pair);
+      row.disabled=busy||!expiries.has(r.expiry)||!pairs.some(p=>live(p)&&p.id===r.pair);
       const asset=document.createElement('span');
       asset.textContent=r.pair;
       const duration=document.createElement('small');
@@ -286,7 +286,7 @@
     records=[];
     if(sessionUser)try{
       const data=JSON.parse(localStorage.getItem(storeKey()));
-      if(Array.isArray(data))records=data.filter(r=>r&&typeof r.pair==='string'&&Number.isFinite(r.at)&&expiries.has(r.expiry)).slice(0,20);
+      if(Array.isArray(data))records=data.filter(r=>r&&typeof r.pair==='string'&&Number.isFinite(r.at)&&(r.expiry===15||expiries.has(r.expiry))).slice(0,20);
     }catch{}
     pair='';
     expiry=60;

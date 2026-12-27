@@ -3,7 +3,7 @@
   const view = $('scannerView');
   const action = $('scanAction');
   const status = $('scanStatus');
-  let expiry = 15, market = 'all', threshold = 85;
+  let expiry = 30, market = 'all', threshold = 85;
   let revision = 0, pending, nextScan, timer;
   let started, pausedAt;
   const isSearching = () => view.dataset.phase === 'searching';
@@ -119,6 +119,9 @@
       if (data.error === 'rate_limited') {
         delay = Math.max(3, data.retryAfter || 5)*1000;
         waiting('Лимит запросов. Продолжим автоматически.');
+      } else if (data.error === 'session_unavailable' || data.error === 'server_error') {
+        delay = 4000;
+        waiting('Сервис временно недоступен. Повторим поиск через 4 секунды.');
       } else if (data.error) {
         idle('Параметры недоступны. Обновите страницу.');
         return;
@@ -194,7 +197,7 @@
     }
   });
   document.addEventListener('terminal-session', () => {
-    expiry = 15; market = 'all'; threshold = 85;
+    expiry = 30; market = 'all'; threshold = 85;
     idle();
   });
   window.addEventListener('hashchange', () => { if (location.hash !== '#/scanner') idle(); });

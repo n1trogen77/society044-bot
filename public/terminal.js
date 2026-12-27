@@ -409,7 +409,7 @@ for (const button of document.querySelectorAll('.logout')) {
 }
 
 const statusLabels = { live: 'Открыт', closed: 'Закрыт', warming: 'Загрузка', offline: 'Нет связи' };
-const expiries = new Map([[15, '15 сек'], [30, '30 сек'], [60, '1 мин'], [120, '2 мин'], [300, '5 мин']]);
+const expiries = new Map([[30, '30 сек'], [60, '1 мин'], [120, '2 мин'], [300, '5 мин']]);
 const signalErrors = {
   market_closed: 'Рынок по этой паре сейчас закрыт.',
   warming_up: 'Недостаточно данных для этого времени сделки. Попробуйте через минуту.',

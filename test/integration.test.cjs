@@ -179,6 +179,15 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.ok((await api('logout',login.token,{})).ok);
     assert.equal((await api('me',login.token)).status,401);
   });
+  // A closure can coincide with the engine's 500 ms refresh. Wait for the
+  // next live snapshot after reopening before checking payout metadata.
+  async function waitForReopen(){
+    for(let i=0;i<15;i++){
+      if((await api('signals',token)).signals[f.pair].live)return;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    assert.fail('Reopened pair did not become live');
+  }
   await t.test('member payout excludes account data, invalid and stale quotes',async()=>{
     const asset='EURUSD_otc';
     const payout=async()=>(await api('signals',token)).signals[f.pair].payout;
@@ -194,6 +203,7 @@ test('Telegram → registration → terminal → logout',async t=>{
       assert.equal(await payout(),null);
     }
     f.feed._dispatch('updateAssets',[{asset,percentProfit:92}]);
+    await waitForReopen();
     assert.equal(await payout(),92);
     f.feed._payouts.get(f.pair).expiresAt=Date.now()-1;
     assert.equal(await payout(),null);
@@ -204,6 +214,7 @@ test('Telegram → registration → terminal → logout',async t=>{
     const read=async()=> (await api('signals',token)).signals[f.pair];
     f.feed._handleText('451-["updateAssets",{"_placeholder":true,"num":0}]');
     f.feed._handleBinary(Buffer.from(JSON.stringify([row])));
+    await waitForReopen();
     assert.equal((await read()).payout,87);
     for (const bad of [row.slice(0,6),row.with(5,1146),row.with(14,'unknown')]) {
       f.feed._dispatch('updateAssets',[bad]);
@@ -215,10 +226,10 @@ test('Telegram → registration → terminal → logout',async t=>{
     assert.equal(closed.payout,null);
     assert.equal((await api(signal+60,token)).reason,'market_closed');
     f.feed._dispatch('assetsUpdated',[row.with(5,88)]);
-    for(let i=0;i<15 && !(await read()).live;i++) await new Promise(resolve=>setTimeout(resolve,100));
+    await waitForReopen();
     assert.equal((await read()).payout,88);
   });
-  await t.test('signal engine, Telegram notification and five durations',async()=>{
+  await t.test('signal engine, Telegram notification and four durations',async()=>{
     assert.ok((await api('signals',token)).signals[f.pair].live);
     assert.equal((await api('scanner?expiry=60&threshold=20',token)).status,400);
     const scan=await api('scanner?expiry=60&market=otc',token);
@@ -229,7 +240,11 @@ test('Telegram → registration → terminal → logout',async t=>{
     const notice=f.sent.find(m=>m.chat_id==='test-channel'&&m.text.includes(f.pair));
     assert.match(notice.text,/ВВЕРХ|ВНИЗ/);
     assert.doesNotMatch(notice.text,/%|LONG|SHORT/);
-    for(const seconds of [15,30,60,120,300]){
+    for(const seconds of [5,15,29]){
+      assert.equal((await api(signal+seconds,token)).reason,'bad_expiry');
+      assert.equal((await api('scanner?expiry='+seconds,token)).status,400);
+    }
+    for(const seconds of [30,60,120,300]){
       const result=await api(signal+seconds,token);
       assert.ok(result.available);
       assert.equal(result.expiry,seconds);
@@ -244,8 +259,14 @@ test('Telegram → registration → terminal → logout',async t=>{
     const image='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aYZkAAAAASUVORK5CYII=';
     const result=await api('analysis',token,{image,mediaType:'image/png'});
     assert.equal(result.analysis.direction,'CALL');
+    assert.equal(result.analysis.expiry,'30 сек');
+    f.mockAI.expiry='15 сек';
+    const short=await api('analysis',token,{image,mediaType:'image/png'});
+    assert.equal(short.analysis.direction,'NEUTRAL');
+    assert.equal(short.analysis.expiry,undefined);
+    f.mockAI.expiry='30 сек';
     assert.equal(f.requests[0].messages[0].content[0].source.data,image);
-    assert.equal((await api('analysis/history',token)).analyses[0].id,result.id);
+    assert.equal((await api('analysis/history',token)).analyses[0].id,short.id);
     const second=await api('register',null,{email:'second@example.test',password,inviteCode:await f.approve('99999900',49)});
     assert.equal((await api('analysis/history',second.token)).analyses.length,0);
     delete process.env.ANTHROPIC_API_KEY;

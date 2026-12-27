@@ -32,7 +32,7 @@ module.exports = async function fixture({market = true} = {}) {
     const client=await db.pool.connect();
     try{return await client.query(q,p);}finally{client.release();}
   };
-  const sent=[],requests=[];
+  const sent=[],requests=[],mockAI={expiry:'30 сек'};
   const telegram={failPhotos:false,methods:[]};
   const mails=[],mail={fail:false};
   const request=https.request;
@@ -59,7 +59,7 @@ module.exports = async function fixture({market = true} = {}) {
         assert.equal(opts.hostname,'api.anthropic.com');
         assert.equal(opts.path,'/v1/messages');
         requests.push(body);
-        const analysis={pair:'EUR/USD',timeframe:'M1',direction:'CALL',confidence:79,indicators:{rsi:56},reasoning:'Тестовый разбор.'};
+        const analysis={...mockAI,pair:'EUR/USD',timeframe:'M1',direction:'CALL',confidence:79,indicators:{rsi:56},reasoning:'Тестовый разбор.'};
         result={content:[{text:JSON.stringify(analysis)}],usage:{input_tokens:1,output_tokens:2}};
       }
       res.emit('data',Buffer.from(JSON.stringify(result)));
@@ -98,7 +98,7 @@ module.exports = async function fixture({market = true} = {}) {
     server.close();
     await sql.close();
   };
-  return {url,close,feed,pair,requests,sent,sql,schema,message,telegram,mails,mail,async approve(uid='77777700',id=45){
+  return {url,close,feed,pair,mockAI,requests,sent,sql,schema,message,telegram,mails,mail,async approve(uid='77777700',id=45){
     await message(id,uid);
     await message(91,'/approve '+uid);
     const msg=sent.findLast(x=>x.chat_id==id && (x.caption||x.text||'').includes('S044-'));
