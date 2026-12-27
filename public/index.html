@@ -62,6 +62,8 @@
   <script src="/hybrid.js" defer></script>
   <link rel="stylesheet" href="/scanner.css">
   <script src="/scanner.js" defer></script>
+  <link rel="stylesheet" href="/demo24.css">
+  <script src="/demo24.js" defer></script>
 </head>
 <body data-design="hybrid">
   <div class="cinema">
@@ -178,6 +180,7 @@
         <a class="nav-link" href="#/chat/analysis" data-nav="analysis"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M7 12h10M12 7v10"/></svg><span>AI-анализ</span></a>
         <a class="nav-link" href="#/martingale" data-nav="martingale"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="1"/><path d="M8 7h8m-8 5h1m6 0h1m-8 5h1m6 0h1"/></svg><span>Расчёт</span></a>
         <a class="nav-link" href="#/socials" data-nav="socials"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11.5h8"/></svg><span>Соцсети</span></a>
+        <a class="nav-link" href="#/demo" id="demoNav" data-nav="demo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l3-9 4 16 2-7h4"/><circle cx="12" cy="12" r="11"/></svg><span>Демо</span></a>
       </nav>
       <div class="side-account">
         <a class="account-avatar" href="#/profile" aria-label="Профиль"><span data-bear></span></a>
@@ -305,6 +308,17 @@
           </div>
         </section>
 
+        <section id="demoView" class="view" hidden aria-labelledby="demoTitle">
+          <div class="dtop"><div><small>POCKET OPTION　/　OTC</small><h1 id="demoTitle">Демо 24 ч</h1></div>
+            <button type="button" id="dStop" disabled>Остановить</button></div>
+          <div id="dStatus" role="status">Проверяем подключение…</div>
+          <div class="dbar"><i id="dProgress"></i></div>
+          <div class="dnote">100 на вход · 250 после первого минуса · выплата от 90% · одна позиция на модель</div>
+          <div id="dCards"></div>
+          <div class="dtop"><h2>Последние сделки</h2><button id="dExport" type="button">Скачать CSV</button></div>
+          <div id="dHistory"></div>
+          <p class="dnote">Суммы в единицах демосчёта. Винрейт без возвратов. Учтены только подтверждённые закрытия этого теста.</p>
+        </section>
         <section class="view" id="scannerView" hidden aria-labelledby="scanTitle" data-phase="idle">
           <div class="scan-visual">
             <div class="scan-dial">

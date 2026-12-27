@@ -9,6 +9,7 @@ const routes = {
   '#/profile': ['profile', 'profileView', 'Профиль'],
   '#/terminal': ['home', 'welcomeView', 'Обзор'],
   '#/signals': ['signals', 'chat-signals', 'Сигналы'],
+  '#/demo': ['demo','demoView','Демо 24 ч'],
   '#/scanner': ['scanner', 'scannerView', 'Сканер'],
   '#/chat/analysis': ['analysis', 'chat-analysis', 'AI-анализ'],
   '#/martingale': ['martingale', 'chat-martingale', 'Калькулятор позиций'],
@@ -34,6 +35,8 @@ function renderRoute() {
   const route = aliases[hash] || hash;
   const authPage = authRoutes.includes(route);
   const page = routes[route];
+  $('demoNav').hidden=String(sessionUser?.id)!=='1';
+  if(route==='#/demo'&&sessionUser&&$('demoNav').hidden){ location.replace('#/terminal');return }
   if (page && !sessionUser) {
     nextAfterLogin = route;
     location.replace('#/login');

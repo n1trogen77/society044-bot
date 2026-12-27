@@ -10,6 +10,7 @@ const codes = require('./lib/codes');
 const signals = require('./lib/signals');
 const analyzer = require('./lib/analyzer');
 const scanner = require('./lib/scanner');
+const demo24 = require('./lib/po-demo-bot');
 const otc = require('./lib/otc-archive');
 const telegram = require('./lib/telegram');
 const tgBot = require('./lib/tg-bot');
@@ -327,6 +328,8 @@ app.get('/api/signals', requireAuth, byUser('signals', 120, MIN), (req, res) => 
   res.json({ signals: signals.getState() });
 });
 
+demo24.mount(app,requireAuth,byUser('demo24',60,MIN));
+
 app.get('/api/scanner', requireAuth, byUser('scanner', 60, MIN), (req, res) => {
   const result = scanner.scan(req.query);
   res.status(result.error ? 400 : 200).json(result);
@@ -490,6 +493,7 @@ if (require.main === module && process.env.RAILWAY_SERVICE_NAME === 'society044-
     console.log('[Startup] Email:', mailer.enabled() ? 'enabled via ' + mailer.provider() : 'disabled (set RESEND_API_KEY or BREVO_API_KEY + MAIL_FROM)');
 
     // Start signal engine (analyzer listens to the same PO feed)
+    demo24.start(require('./lib/po-feed'));
     analyzer.init();
     otc.start(require('./lib/po-feed'));
     signals.start();
