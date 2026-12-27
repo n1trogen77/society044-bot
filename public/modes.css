@@ -1,0 +1,63 @@
+.workspace-content:has(#welcomeView:not([hidden])){max-width:1090px;padding-top:clamp(20px,5vh,68px)}
+#modeTitle{text-align:center;font:550 clamp(34px,4vw,54px)/1.08 var(--font);letter-spacing:-.05em;margin:0 0 clamp(26px,5vh,52px);text-wrap:balance}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.mode{
+  --inset:clamp(26px,3vw,42px);
+  display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;
+  padding:0 var(--inset) var(--inset);color:#fafafa;border:1px solid transparent;border-radius:32px;
+  background:linear-gradient(155deg,#18191e,#0e0f12 66%) padding-box,
+    linear-gradient(140deg,#64676f,#292b31 35%,#1d1e23 80%,#505157) border-box;
+  box-shadow:0 18px 48px #0003;text-decoration:none;
+}
+.mode-art{height:clamp(198px,31vh,300px);display:grid;place-items:center;position:relative;margin:0 calc(-1 * var(--inset));background:radial-gradient(ellipse at 50% 40%,#888c9b42,transparent 68%)}
+.mode-bear{width:auto;height:100%;max-width:94%;position:absolute;top:3%;mask-image:linear-gradient(black 66%,transparent 98%)}
+.mode-art .orb{width:auto;height:84%;position:absolute;filter:drop-shadow(0 10px 12px #0009)}
+.mode-copy{margin:18px 0 28px;flex:1}
+.mode h2{font-size:clamp(26px,2.7vw,35px);line-height:1.15;letter-spacing:-.045em;font-weight:550;margin:0 0 12px}
+.mode-copy p{font-size:16px;line-height:1.55;color:#b1b2bc;margin:0;max-width:38ch;text-wrap:pretty}
+.mode-action{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;min-height:54px;border-radius:17px}
+.mode-action svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.by-hand .mode-action{background:linear-gradient(115deg,#fff,#c8cbd3);color:#0a0a0c;box-shadow:inset 0 1px #fff}
+.automated .mode-action{border:1px solid #ffffff14;color:#aaacb5;background:#ffffff04}
+.automated .mode-art{background:radial-gradient(ellipse,#61657230,transparent 70%)}
+@media(prefers-reduced-motion:no-preference){
+ .mode{animation:mode-in .55s cubic-bezier(.15,.7,.25,1) backwards}
+ .automated{animation-delay:.09s}
+ .by-hand,.mode-action svg{transition:transform .28s}
+ body:not(.still) .mode-art .orb{animation:orbit-turn 38s linear infinite}
+ @media(hover:hover){
+  .by-hand:hover{transform:translateY(-4px)}
+  .by-hand:hover .mode-action svg{transform:translateX(5px)}
+ }
+ .by-hand:active{transform:scale(.99)}
+}
+@keyframes mode-in{from{opacity:0;transform:translateY(14px)}}
+@keyframes orbit-turn{to{transform:rotate(360deg)}}
+.pair-line,#manualLog form,#logRows>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#showLog,#manualLog button{display:grid;place-items:center;border:0;background:none;color:#bfc0c7;min-width:40px;height:42px;font-size:24px}
+#showLog{border-left:1px solid #ffffff12}
+#manualLog{background:#121316;color:#eee;border:1px solid #34353a;border-radius:22px;margin:auto;padding:16px;width:min(94vw,480px);max-height:70dvh}
+#manualLog::backdrop{background:#000a;backdrop-filter:blur(6px)}
+#manualLog h2{font-size:19px;margin:0}
+#logRows{font-size:14px;color:#bcbec7;padding-top:10px}
+#logRows>div{padding:15px 0;border-top:1px solid #ffffff12;font-size:clamp(11px,3.35vw,14px)}
+#logRows b{color:#fafafa;flex:1}
+@media(max-width:860px){
+ .workspace-content:has(#welcomeView:not([hidden])){padding:clamp(14px,4svh,48px) 16px calc(80px + env(safe-area-inset-bottom));max-width:590px}
+ #modeTitle{font-size:clamp(28px,6.6vw,36px);max-width:14em;margin:0 auto 24px}
+ .modes{grid-template-columns:1fr;gap:14px}
+ .mode{--inset:20px;border-radius:25px;padding-top:var(--inset)}
+ .mode-copy{margin:5px 0 20px;width:62%;min-height:clamp(117px,16svh,165px)}
+ .mode h2{font-size:clamp(20px,5.4vw,29px);margin-bottom:10px}
+ .mode-copy p{font-size:clamp(13px,3.48vw,16px);line-height:1.46}
+ .mode-art{position:absolute;right:-5%;width:48%;top:0;bottom:62px;height:auto;margin:0;z-index:-1}
+ .mode-bear{height:auto;width:100%;top:auto}
+ .mode-art .orb{width:88%;height:auto}
+ .mode-action{min-height:46px;font-size:15px;border-radius:15px}
+}
+@media(max-width:375px){
+ .mode{--inset:16px}
+ .mode-copy{width:66%}
+ .mode-art{width:43%}
+ #modeTitle{font-size:25px}
+}

@@ -29,6 +29,7 @@ function identify(userId,email) {
 }
 
 function renderRoute() {
+  if ($('manualLog').open) $('manualLog').close();
   if ($('pairSheet').open) $('pairSheet').close();
   const hash = location.hash;
   const route = aliases[hash] || hash;
@@ -74,13 +75,13 @@ function renderRoute() {
     $('userNumber').textContent=id??'—';
     copyId.disabled=id==null;
     $('userMail').textContent=account.textContent;
-    $('starCount').textContent=favorites().size;
+
     if(activeView==='profile') playCard();
     if(authRoutes.includes(lastRoute)){
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
         [document.querySelector('.sidebar'),document.querySelector('.workspace-bar'),visible,...visible.querySelectorAll('.hub .row')].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:520,delay:i*92,easing:'ease-out',fill:'backwards'}));
     }
-    refreshMarket();
+    if(activeView==='signals') refreshMarket();
   }
 
   if (route === '#faq') {
@@ -450,8 +451,6 @@ function emptyText(text, className = 'empty-state') {
 }
 
 function renderMarket() {
-  const live = pairs.filter(pair => pair.status === 'live');
-  $('availability').textContent = feed === 'offline' ? 'Котировки недоступны' : live.length ? 'Доступно валютных пар' : 'Нет открытых пар';
   $('feedState').dataset.state = feed;
   $('feedState').lastElementChild.textContent = feed === 'offline' ? 'Нет связи' : '';
   document.dispatchEvent(new Event('terminal-market'));
@@ -504,7 +503,7 @@ function renderPairLists() {
       star.onclick=()=>{
         if(saved.has(pair.id))saved.delete(pair.id);else saved.add(pair.id);
         localStorage.setItem(starKey(),JSON.stringify([...saved]));
-        $('starCount').textContent=saved.size;
+
         renderPairLists();
       };
       const entry=document.createElement('div');
@@ -600,7 +599,7 @@ async function refreshMarket() {
 }
 
 setInterval(() => {
-  if (!document.hidden && (activeView === 'home' || activeView === 'signals')) refreshMarket();
+  if (!document.hidden && activeView === 'signals') refreshMarket();
 }, 15000);
 
 function fmtPrice(pair, value) {
