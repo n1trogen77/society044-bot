@@ -6,13 +6,26 @@ test('Positive broker confirmation only. Client flags and mismatched accounts fa
  assert(demo.confirmed(d));
  for(const patch of [{event:'successauth'},{modePresent:false},{demo:false},{balance:null},{identityPresent:true,matching:false},{currencyPresent:true,usd:false}])assert(!demo.confirmed({...d,...patch}))
 });
-test('one recovery, refunds, independent progression and expiry',()=>{
- const s=demo.initial(),m=s[30];s.start=1000;
- for(const [p,n] of [[-100,250],[0,250],[-250,100],[-100,250],[230,100],[92,100]]){
-   m.pending={amount:m.next};demo.settle(m,p);assert.equal(m.next,n);assert.equal(s[60].next,100)
+test('fixed stakes after any outcome, independent strategies and expiry',()=>{
+ const s=demo.initial(),m=s.select;s.start=1000;
+ for(const p of [-100,0,-100,92]){
+   m.pending={amount:m.next};demo.settle(m,p);assert.equal(m.next,100);assert.equal(s.reversal.next,100)
  }
- assert.equal(m.net,-128);assert.equal(m.dd,450);
- assert(demo.within(s,30,1500));assert(!demo.within(s,60,86400000-30000));s.stop='manual';assert(!demo.within(s,30,2000))
+ assert.equal(m.net,-108);assert.equal(m.dd,200);
+ m.pending={amount:250};assert.throws(()=>demo.settle(m,230));
+ assert(demo.within(s,60,1500));assert(!demo.within(s,60,86400000-30000));s.stop='manual';assert(!demo.within(s,60,2000))
+});
+test('V2 selection and reversal',()=>{
+ const {filterV2:f}=require('../lib/demo-models'),a='AUD/CHF OTC';
+ assert.equal(f('select',a,.3,.46,-1),'put');
+ assert.equal(f('select',a,.7,.54,1),'call');
+ assert.equal(f('select',a,.3,.46,1),null);
+ assert.equal(f('select',a,.3,.44,-1),null);
+ assert.equal(f('select',a,.7,.46,-1),null);
+ assert.equal(f('reversal',a,.7,.46,1),'put');
+ assert.equal(f('reversal',a,.7,.47,1),null);
+ assert.equal(f('reversal','EUR/USD OTC',.7,.46,1),null);
+ assert.equal(f('reversal',a,.7,.46,-1),null)
 });
 test('owner check for every endpoint',()=>{
  const routes=[],reg=(...args)=>routes.push(args);
@@ -33,7 +46,7 @@ test('mock demo transport, confirmation, stop and pending timer',async t=>{
  Object.assign(process.env,env);
  Object.assign(f,{ws:{readyState:1,url:'wss://demo-api-eu.po.market/socket.io/?EIO=4&transport=websocket',send:v=>sent.push(JSON.parse(v.slice(2))[1])},ssid:'fixture',uid:111,connected:true,poNow:x=>x,status:()=> 'live',getPayout:()=>92});
  db.query=async()=>({rowCount:1});db.getOne=async()=>({data:demo.initial(),rev:0});
- models.load=async()=>({});models.predict=()=> 'call';
+ models.load=async()=>({});models.predictV2=(_,h)=>h==='select'?'call':null;
  delete require.cache[require.resolve('../lib/po-demo-bot')];
  const worker=require('../lib/po-demo-bot');
  function reg(path,...handlers){routes[path]=handlers.at(-1)}
@@ -51,6 +64,6 @@ test('mock demo transport, confirmation, stop and pending timer',async t=>{
  f.emit('demoReceipt',{event:'successopenOrder',data:{...p,id:'a',openPrice:1}});
  f.emit('demoReceipt',{event:'successcloseOrder',data:{deals:[{id:'a',asset:p.asset,profit:-100,closePrice:.98}]}});
  await new Promise(resolve=>setImmediate(resolve));
- await routes['/api/demo24/stop']({},{json:s=>{assert.equal(s.stop,'manual');assert.equal(s[p.time].next,250)}});
+ await routes['/api/demo24/stop']({query:{run:'v2'}},{json:s=>{assert.equal(s.stop,'manual');assert.equal(s.select.next,100);assert.equal(s.select.l,1);assert.equal(p.time,60)}});
  for(let i=0;i<100;i++)await step();assert.equal(sent.length,1);
 });

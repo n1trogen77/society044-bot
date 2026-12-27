@@ -20,3 +20,8 @@
 @media(min-width:861px) and (max-width:1230px){.workspace-nav:has(#demoNav:not([hidden])) .nav-link{padding-inline:7px;font-size:12px}}
 @media(max-width:860px){.workspace-nav:has(#demoNav:not([hidden])){grid-template-columns:repeat(7,minmax(0,1fr))}.workspace-nav:has(#demoNav:not([hidden])) .nav-link{font-size:clamp(8px,2.18vw,11px)}}
 @media(max-width:660px){#dCards{grid-template-columns:1fr;gap:12px}#dCards article{padding:17px}#demoView h2{font-size:17px}#demoView button{padding:10px 12px}.dline{font-size:13px}}
+.d-tabs{display:flex;gap:4px;padding:4px;margin-top:18px;border:1px solid #ffffff24;background:#101114;width:fit-content;border-radius:28px;max-width:100%}
+#demoView .d-tabs button{font-weight:550;border:none;color:#b9bbc2;background:transparent}
+#demoView .d-tabs button[aria-pressed=true]{color:#111318;background:linear-gradient(130deg,#fff,#bfc1c8)}
+#dCards .d-rule{display:block;min-height:40px;margin-top:9px}
+@media(max-width:470px){#demoView .d-tabs{display:grid;grid-template-columns:1.55fr 1fr;width:100%}#demoView .d-tabs button{font-size:11px;padding:10px 3px}}

@@ -62,8 +62,8 @@
   <script src="/hybrid.js" defer></script>
   <link rel="stylesheet" href="/scanner.css">
   <script src="/scanner.js" defer></script>
-  <link rel="stylesheet" href="/demo24.css">
-  <script src="/demo24.js" defer></script>
+  <link rel="stylesheet" href="/demo24.css?v=2">
+  <script src="/demo24.js?v=2" defer></script>
 </head>
 <body data-design="hybrid">
   <div class="cinema">
@@ -311,9 +311,13 @@
         <section id="demoView" class="view" hidden aria-labelledby="demoTitle">
           <div class="dtop"><div><small>POCKET OPTION　/　OTC</small><h1 id="demoTitle">Демо 24 ч</h1></div>
             <button type="button" id="dStop" disabled>Остановить</button></div>
+          <div class="d-tabs" role="group" aria-label="Тесты на демосчёте">
+            <button type="button" id="dNew" aria-pressed="true">SELECT + REVERSAL V2</button>
+            <button type="button" id="dOld" aria-pressed="false">CNN + Personal</button>
+          </div>
           <div id="dStatus" role="status">Проверяем подключение…</div>
           <div class="dbar"><i id="dProgress"></i></div>
-          <div class="dnote">100 на вход · 250 после первого минуса · выплата от 90% · одна позиция на модель</div>
+          <div class="dnote" id="dTerms">Фиксированная ставка 100 · без догонов · 60 сек · выплата от 90%</div>
           <div id="dCards"></div>
           <div class="dtop"><h2>Последние сделки</h2><button id="dExport" type="button">Скачать CSV</button></div>
           <div id="dHistory"></div>
