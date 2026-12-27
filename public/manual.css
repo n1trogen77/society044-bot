@@ -24,8 +24,26 @@
 .m-turn{display:grid;gap:18px;padding-top:16px}
 .m-mine,.m-reply{background:#1b1c21;color:#f1f1f5;padding:12px 17px;border-radius:20px 20px 5px 20px;font-size:14px;justify-self:end}
 .m-reply{justify-self:start;border-radius:20px 20px 20px 5px;color:#c5c7ce;background:#111216}
-.thinking:after{content:' • • •';animation:thought 1s ease-in-out infinite alternate}
-@keyframes thought{to{opacity:.25}}
+.m-reply.thinking{display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;padding:12px 16px 12px 10px;background:linear-gradient(115deg,#1c1d22,#101114);border:1px solid #ffffff12;font-size:clamp(12px,3.5vw,14px)}
+.thinking::before{content:'';width:28px;height:28px;background:url('/club-mark.svg') center/contain no-repeat}
+.m-dots{display:flex;gap:4px;align-items:center}
+.m-dots i{width:4px;height:4px;border-radius:50%;background:#eef1fa}
+@property --score {syntax:'<percentage>';inherits:false;initial-value:0%}
+@media(prefers-reduced-motion:no-preference){
+ .thinking{animation:manual-in .25s ease-out}
+ .thinking::before{animation:bear-pulse 1s ease-in-out infinite alternate}
+ .thinking::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff0d,transparent 70%);animation:glint 1.85s ease-in-out infinite}
+ .m-dots i{animation:dot-hop .92s ease-in-out infinite}
+ .m-dots i:nth-child(2){animation-delay:.13s}
+ .m-dots i:nth-child(3){animation-delay:.26s}
+ .m-dial{animation:fill-score .72s cubic-bezier(.22,.7,.25,1)}
+ .m-main h2,.m-metrics{animation:manual-in .35s ease-out .09s backwards}
+ .m-metrics{animation-delay:.17s}
+}
+@keyframes fill-score{from{--score:0%}}
+@keyframes dot-hop{0%,60%,100%{opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+@keyframes bear-pulse{from{opacity:.65}to{transform:scale(1.09)}}
+@keyframes glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .m-answer{--accent:#bec2cc;--tint:#c6cae516;width:100%;max-width:515px;position:relative;background:radial-gradient(ellipse at 90% 0%,var(--tint),transparent 74%),linear-gradient(148deg,#17181d,#0c0d10 78%);border:1px solid #ffffff20;border-radius:24px 24px 24px 6px;padding:clamp(16px,2.4vw,26px);box-shadow:inset 0 1px #ffffff0a}
 .m-answer.rise{--accent:#75efbf;--tint:#35d5982e}
 .m-answer.fall{--accent:#ff8aa9;--tint:#ee407f33}

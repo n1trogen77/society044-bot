@@ -687,6 +687,10 @@ async function sendManual(){
   if(signalBusy||!selectedPair||!selectedExpiry||!sessionUser)return;
   const pair=selectedPair,expiry=selectedExpiry,rev=sessionRevision;
   const log=$('sxResult'),reply=chatNode('div','m-reply thinking','Анализирую котировки');
+  const dots=chatNode('span','m-dots');
+  dots.setAttribute('aria-hidden','true');
+  dots.append(...Array.from({length:3},()=>chatNode('i','')));
+  reply.append(dots);
   signalBusy=true;
   renderSignalControls();
   $('mIntro').hidden=true;
@@ -696,7 +700,11 @@ async function sendManual(){
   if(log.children.length>21)log.children[1].remove();
   log.scrollTop=log.scrollHeight;
   try{
-    const s=await requestSignal(pair,expiry);
+    // Ask for current prices near the end of the animation.
+    const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    await delay(1800);
+    if(rev!==sessionRevision)return;
+    const [s]=await Promise.all([requestSignal(pair,expiry),delay(200)]);
     if(rev!==sessionRevision)return;
     reply.className='m-reply';
     if(s.available)showManual(s,reply);
