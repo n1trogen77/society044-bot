@@ -67,3 +67,13 @@ test('mock demo transport, confirmation, stop and pending timer',async t=>{
  await routes['/api/demo24/stop']({query:{run:'v2'}},{json:s=>{assert.equal(s.stop,'manual');assert.equal(s.select.next,100);assert.equal(s.select.l,1);assert.equal(p.time,60)}});
  for(let i=0;i<100;i++)await step();assert.equal(sent.length,1);
 });
+test('evening resume only once, never with pending orders or after cutoff',()=>{
+ const s=demo.initial(),now=Date.parse('2026-12-28T13:32Z'),end=Date.parse('2026-12-28T19:00Z');
+ s.start=Date.parse('2026-12-27T14:11Z');s.select.w=10;s.stop='uncertain';
+ assert(!demo.resumeOnce(s,now));s.stop='manual';
+ assert(!demo.resumeOnce(s,end));s.reversal.pending={amount:100};
+ assert(!demo.resumeOnce(s,now));s.reversal.pending=null;
+ assert(demo.resumeOnce(s,now));assert.equal(s.select.w,10);
+ assert(demo.within(s,60,end-63000));assert(!demo.within(s,60,end-62000));
+ assert(!demo.within(s,60,end+1));s.stop='manual';assert(!demo.resumeOnce(s,now+60000))
+});

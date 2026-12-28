@@ -7,18 +7,19 @@
  const run=()=>previous?'?run=previous':'?run=v2';
  const nam=h=>({30:'CNN',60:'Personal',select:'SELECT V2',reversal:'REVERSAL V2'})[h];
  const clock=t=>new Date(t).toLocaleTimeString('ru-RU');
- const msgs={manual:'Остановлено владельцем',finished:'Сутки завершены',uncertain:'Проверить открытую сделку в Pocket Option',rejected:'Заявка отклонена',mismatch:'Ответ не соответствует заявке',expired:'Запуск просрочен',error:'Проверка не пройдена'};
+ const msgs={manual:'Остановлено владельцем',finished:'Тест завершён',uncertain:'Проверить открытую сделку в Pocket Option',rejected:'Заявка отклонена',mismatch:'Ответ не соответствует заявке',expired:'Запуск просрочен',error:'Проверка не пройдена'};
  function el(tag,text,cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
  function line(a,b,cls=''){
   const l=el('div','','dline');l.append(el('span',a),el('span',b,cls));return l
  }
  function show(s){
-  const progress=previous?0:s.start?Math.max(0,Math.min(1,(s.now-s.start)/86400000)):0;
+  const progress=previous?0:s.start?Math.max(0,Math.min(1,(s.now-(s.resumedAt||s.start))/(s.end-(s.resumedAt||s.start)))):0;
   $('dProgress').style.width=progress*100+'%';
   $('dStop').disabled=!!s.stop||!s.loaded||progress>=1;
   $('dStatus').textContent=(s.stop?msgs[s.stop]||'Остановлено':!s.verified?'Пауза · ждём подтверждения демосчёта':!s.loaded?'Загрузка моделей':!s.start?'Подготовка':progress>=1?'Завершение':'Демосчёт подтверждён · тест идёт')+
-   (s.start?'  ·  '+clock(s.start)+' → '+new Date(s.end).toLocaleString('ru-RU'):'');
+   (s.start?'  ·  '+clock(s.resumedAt||s.start)+' → '+new Date(s.end).toLocaleString('ru-RU'):'');
   if(previous)$('dStatus').textContent='Архив · входы остановлены · учтены подтверждённые закрытия'+([30,60].some(h=>s[h].pending)?' · последнюю позицию проверьте в Pocket Option':'');
+  if(!previous&&s.resumedAt)$('dStatus').textContent+=' · Итоги за оба периода';
   $('dCards').replaceChildren();$('dHistory').replaceChildren();
   for(const h of previous?[30,60]:['select','reversal']){
    const m=s[h],p=m.pending,n=m.w+m.l;
